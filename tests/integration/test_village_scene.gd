@@ -84,10 +84,10 @@ func test_tapping_a_spot_collects_its_material() -> void:
 	_open(new_session())
 	var simulation := _scene.session.simulation
 	var spot: Dictionary = simulation.get_gathering_spots()[0]
-	var stock := simulation.get_stock(spot["resource_id"])
+	var stock := simulation.get_amount(spot["resource_id"])
 	var expected := mini(spot["amount"], simulation.get_capacity(spot["resource_id"]) - stock)
 	assert_true(expected > 0, "the spot starts with something to collect")
 	_scene.interaction.ground_tapped.emit(spot["cell"])
-	assert_equal(simulation.get_stock(spot["resource_id"]), stock + expected, "the tap moves the material to storage")
+	assert_equal(simulation.get_amount(spot["resource_id"]), stock + expected, "the tap moves the material to storage")
 	_scene.interaction.ground_tapped.emit(spot["cell"])
-	assert_equal(simulation.get_stock(spot["resource_id"]), stock + expected, "an empty spot gives nothing")
+	assert_equal(simulation.get_amount(spot["resource_id"]), stock + expected, "an empty spot gives nothing")
