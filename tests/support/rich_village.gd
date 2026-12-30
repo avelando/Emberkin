@@ -20,6 +20,7 @@ static func create() -> VillageState:
 	state.amounts = {&"wood": 40, &"food": 25}
 	state.reserved = {&"wood": 12}
 	state.protected_stock = {&"food": 10}
+	state.overflow_allowance = {&"wood": 40}
 	var worker := VillagerState.new()
 	worker.id = 1
 	worker.given_name = "Aurélia \"Ember\"\nJoão"

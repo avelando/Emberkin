@@ -161,7 +161,8 @@ func _get_stock_score(recipe: RecipeDefinition, capacities: Dictionary[StringNam
 	for resource_id in recipe.outputs:
 		var capacity: int = capacities.get(resource_id, 0)
 		if capacity > 0:
-			score = mini(score, _ledger.get_amount(resource_id) * SimulationContext.WORK_SCALE / capacity)
+			var priority := maxi(1, _context.catalog.get_resource(resource_id).automatic_priority)
+			score = mini(score, _ledger.get_amount(resource_id) * SimulationContext.WORK_SCALE / (capacity * priority))
 	return score
 
 

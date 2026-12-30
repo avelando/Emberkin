@@ -6,7 +6,9 @@ static func validate(state: VillageState, catalog: GameCatalog) -> PackedStringA
 	var errors: PackedStringArray = []
 	if state.season_index >= catalog.seasons.size():
 		errors.append("unknown season index %d" % state.season_index)
-	for counts: Dictionary in [state.amounts, state.reserved, state.protected_stock]:
+	for counts: Dictionary in [
+		state.amounts, state.reserved, state.protected_stock, state.overflow_allowance
+	]:
 		_check_resources(counts, catalog, errors)
 	for villager in state.villagers:
 		if villager.profession_id != &"" and catalog.get_profession(villager.profession_id) == null:

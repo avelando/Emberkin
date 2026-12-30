@@ -50,6 +50,9 @@ func _check_area(area: Rect2i) -> CommandResult:
 	for water_cell in _context.catalog.map.water_cells:
 		if area.has_point(water_cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)
+	for camp_cell in _context.catalog.map.camp_cells:
+		if area.has_point(camp_cell):
+			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "camp"})
 	for tree in _context.state.trees:
 		if area.has_point(tree.cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)

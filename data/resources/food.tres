@@ -8,3 +8,4 @@ id = &"food"
 name_key = "resource.food"
 initial_amount = 120
 base_capacity = 100
+automatic_priority = 4

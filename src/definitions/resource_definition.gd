@@ -7,3 +7,4 @@ extends Resource
 @export var initial_amount: int = 0
 @export var base_capacity: int = 0
 @export var default_protected_stock: int = 0
+@export var automatic_priority: int = 1

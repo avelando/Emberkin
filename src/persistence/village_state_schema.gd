@@ -44,6 +44,7 @@ const FIELDS := {
 		&"amounts": [Kind.COUNTS],
 		&"reserved": [Kind.COUNTS],
 		&"protected_stock": [Kind.COUNTS],
+		&"overflow_allowance": [Kind.COUNTS],
 		&"villagers": [Kind.ENTITY_LIST, VILLAGER],
 		&"buildings": [Kind.ENTITY_LIST, BUILDING],
 		&"trees": [Kind.ENTITY_LIST, TREE],
