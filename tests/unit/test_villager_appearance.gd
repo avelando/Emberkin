@@ -1,0 +1,155 @@
+extends TestCase
+
+const DATA: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
+const VISUAL_SCENE := preload("res://src/presentation/villagers/villager_visual.tscn")
+const ART := "res://assets/characters/"
+const VIEWS: Array[String] = ["front", "back"]
+const BODY_PARTS: Array[String] = ["arm_near", "arm_far", "leg_near", "leg_far", "torso"]
+const PROFESSION_OUTFITS: Array[StringName] = [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner"]
+const PROFESSION_TOOLS: Array[StringName] = [&"hoe", &"axe", &"hammer", &"needle", &"rod", &"herbs", &"lute", &"saw", &"pickaxe"]
+const MOODS: Array[StringName] = [&"neutral", &"closed", &"happy", &"sad", &"tired", &"hungry", &"cold", &"surprised", &"sleeping", &"effort"]
+const UNBOUNDED_KEYS: Array[StringName] = [&"body", &"skin", &"hair", &"hair_color", &"eyes", &"eye_color", &"mouth", &"accessory", &"clothes"]
+
+var _visual: VillagerVisual
+
+
+func after_each() -> void:
+	if _visual != null:
+		_visual.free()
+		_visual = null
+
+
+func test_every_feature_offers_enough_variety() -> void:
+	assert_true(DATA.skin_tones.size() >= 8, "skin tones")
+	assert_true(DATA.eye_styles.size() >= 8, "eye shapes")
+	assert_true(DATA.mouth_styles.size() >= 8, "mouths")
+	assert_true(DATA.hair_styles.size() >= 12, "hair styles")
+	assert_true(DATA.accessories.size() >= 10, "accessories")
+	assert_true(DATA.hair_colors.size() >= 8, "hair colours")
+	assert_true(DATA.clothes.size() >= 4, "everyday clothes")
+
+
+func test_every_variant_has_art() -> void:
+	var missing: PackedStringArray = []
+	for view in VIEWS:
+		for style in DATA.hair_styles:
+			_expect(missing, "%s/hair/%s_front" % [view, style])
+		for outfit: StringName in DATA.clothes + PROFESSION_OUTFITS + [&"winter"]:
+			for part in BODY_PARTS:
+				if outfit == &"winter" and part.begins_with("leg"):
+					continue
+				_expect(missing, "outfits/%s/%s/%s" % [outfit, view, part])
+	for eyes in DATA.eye_styles:
+		_expect(missing, "faces/eyes/%s_iris" % eyes)
+		_expect(missing, "faces/eyes/%s_lines" % eyes)
+	for mouth in DATA.mouth_styles:
+		_expect(missing, "faces/mouths/%s" % mouth)
+	for accessory in DATA.accessories:
+		_expect(missing, "front/accessories/%s" % accessory.id)
+	for expression in DATA.expressions:
+		if expression.eyes != &"":
+			_expect(missing, "faces/eyes/%s_lines" % expression.eyes)
+		if expression.mouth != &"":
+			_expect(missing, "faces/mouths/%s" % expression.mouth)
+		if expression.brows != &"":
+			_expect(missing, "faces/brows/%s" % expression.brows)
+		if expression.effect != &"":
+			_expect(missing, "faces/effects/%s" % expression.effect)
+		_expect(missing, "faces/blush/%s" % expression.blush)
+	for tool_id in PROFESSION_TOOLS:
+		_expect(missing, "tools/%s" % DATA.tool_art_of(tool_id))
+	assert_equal(missing, PackedStringArray(), "art files")
+
+
+func test_every_mood_is_defined() -> void:
+	for mood in MOODS:
+		assert_true(DATA.expression_of(mood) != null, "expression %s" % mood)
+
+
+func test_any_index_resolves_to_a_variant() -> void:
+	for index: int in [-999, -1, 0, 7, 100000]:
+		var appearance: Dictionary[StringName, int] = {}
+		for key in UNBOUNDED_KEYS:
+			appearance[key] = index
+		var look := DATA.look_of(appearance)
+		assert_true(DATA.skin_tones.has(look.skin), "skin %d" % index)
+		assert_true(DATA.hair_styles.has(look.hair_style), "hair %d" % index)
+		assert_true(DATA.hair_colors.has(look.hair_color), "hair colour %d" % index)
+		assert_true(DATA.eye_styles.has(look.eyes), "eyes %d" % index)
+		assert_true(DATA.eye_colors.has(look.eye_color), "eye colour %d" % index)
+		assert_true(DATA.mouth_styles.has(look.mouth), "mouth %d" % index)
+		assert_true(DATA.clothes.has(DATA.clothes_of(appearance)), "clothes %d" % index)
+		assert_true(DATA.body_scale_of(appearance) > 0.0, "body %d" % index)
+
+
+func test_missing_keys_are_filled_the_same_way_every_time() -> void:
+	var appearance: Dictionary[StringName, int] = {}
+	var eyes := {}
+	for seed_value in range(1, 60):
+		var first := DATA.look_of(appearance, seed_value)
+		assert_true(first.matches(DATA.look_of(appearance, seed_value)), "stable for %d" % seed_value)
+		assert_true(first.accessory == null, "no accessory unless chosen")
+		eyes[first.eyes] = true
+	assert_true(eyes.size() > 4, "old villagers still differ from each other")
+
+
+func test_accessory_zero_means_none_and_rules_exclude_hair() -> void:
+	assert_true(DATA.accessory_of({&"accessory": 0}) == null, "index zero")
+	for index in DATA.accessories.size():
+		var accessory := DATA.accessories[index]
+		for hair in DATA.hair_styles.size():
+			var picked := DATA.accessory_of({&"accessory": index + 1, &"hair": hair})
+			assert_equal(picked == null, accessory.excluded_hair.has(DATA.hair_styles[hair]), "%s with %s" % [accessory.id, DATA.hair_styles[hair]])
+
+
+func test_hats_hide_head_accessories_and_tall_hair() -> void:
+	_visual = VISUAL_SCENE.instantiate()
+	for style in DATA.hair_styles.size():
+		for index in DATA.accessories.size():
+			var accessory := DATA.accessories[index]
+			if accessory.slot != &"head":
+				continue
+			_visual.set_look(DATA.look_of({&"hair": style, &"accessory": index + 1}))
+			_visual.set_outfit(&"farmer")
+			assert_true(_visual.is_hat_shown(), "farmer hat")
+			assert_true(_visual.get_part_texture(&"accessory") == null, "%s under a hat" % accessory.id)
+			assert_true(_visual.get_part_texture(&"hair_top") == null, "%s pokes through" % DATA.hair_styles[style])
+
+
+func test_carpenter_and_miner_keep_their_headgear_in_winter() -> void:
+	_visual = VISUAL_SCENE.instantiate()
+	_visual.set_winter_layer(true)
+	_visual.set_outfit(&"everyday")
+	var shared := _visual.get_part_texture(&"hat")
+	for outfit: StringName in [&"carpenter", &"miner"]:
+		_visual.set_outfit(outfit)
+		var winter := _visual.get_part_texture(&"hat")
+		assert_true(winter != null and winter != shared, "%s winter headgear" % outfit)
+
+
+func test_neck_accessories_give_way_to_the_scarf() -> void:
+	_visual = VISUAL_SCENE.instantiate()
+	var index := 0
+	while DATA.accessories[index].slot != &"neck":
+		index += 1
+	_visual.set_look(DATA.look_of({&"accessory": index + 1}))
+	_visual.set_outfit(&"everyday")
+	assert_true(_visual.get_part_texture(&"neck_accessory") != null, "shown")
+	_visual.set_winter_layer(true)
+	assert_true(_visual.get_part_texture(&"neck_accessory") == null, "hidden by the scarf")
+
+
+func test_blinking_closes_only_the_villagers_own_eyes() -> void:
+	_visual = VISUAL_SCENE.instantiate()
+	_visual.set_look(DATA.look_of({&"eyes": 1}))
+	_visual.playing = true
+	_visual.set_phase(0.1)
+	var open := _visual.get_part_texture(&"eye_iris")
+	_visual.set_phase(VillagerVisual.BLINK_PERIOD - VillagerVisual.BLINK_LENGTH * 0.5)
+	assert_true(open != null, "open eyes have an iris")
+	assert_true(_visual.get_part_texture(&"eye_iris") == null, "blink")
+
+
+func _expect(missing: PackedStringArray, path: String) -> void:
+	if not ResourceLoader.exists(ART + path + ".svg"):
+		missing.append(path)
