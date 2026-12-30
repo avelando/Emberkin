@@ -314,8 +314,9 @@ def drifts(svg, spots):
 		snow_blob(svg, x, y, size, size * 0.42)
 
 
-def save_building(svg, name):
-	svg.save(f"buildings/{name}/level_1{'_winter' if svg.winter else ''}.svg")
+def save_building(svg, name, level=1, season=""):
+	suffix = "_winter" if svg.winter else season
+	svg.save(f"buildings/{name}/level_{level}{suffix}.svg")
 
 
 def cottage_roof(svg):

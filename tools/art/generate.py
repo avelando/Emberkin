@@ -4,6 +4,7 @@ import homestead
 import icons
 import outfits
 import terrain
+import workshops
 import world
 
 
@@ -25,8 +26,10 @@ def build_characters():
 
 if __name__ == "__main__":
 	build_characters()
-	buildings.build_buildings()
 	homestead.build_homestead()
+	workshops.build_workshops()
+	for level in (2, 3):
+		buildings.house(level)
 	terrain.build_terrain()
 	world.build_world()
 	icons.build_icons()
