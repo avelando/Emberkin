@@ -3,53 +3,11 @@ import math
 from svg import Svg, smooth_d, ellipse_d, capsule_d
 from iso import Building, at, edge_point, WOOD, STONE, SHADOW, LINE
 from buildings import HOUSE, house_roof, dormer
+from homestead import CHIMNEY, cottage_roof
 
 GREY = ("#F4F4F2", "#D2D4D0", "#8F948C", "#FFFFFF")
 SNOW = ("#F4F8FF", "#C9DAF0", "#8FA3C4")
 BARK = ("#B87E54", "#935C3B", "#5E3626")
-
-
-def diamond(grow=0.0):
-	return [(0, -32 - grow / 2), (64 + grow, 0), (0, 32 + grow / 2), (-64 - grow, 0)]
-
-
-def tile_canvas():
-	return Svg(-66, -34, 132, 68, 2)
-
-
-def tuft_mark(svg, x, y, color, width=2.4):
-	svg.line([(x - 5, y - 5), (x - 2, y), (x, y - 7), (x + 2, y), (x + 5, y - 5)], color, width)
-
-
-def ground():
-	svg = tile_canvas()
-	svg.poly(diamond(1.2), GREY[0])
-	for x, y, rx in ((-20, -8, 17), (22, 10, 20), (8, -16, 9)):
-		svg.ellipse(x, y, rx, rx * 0.45, "#ECEDE9")
-	for x, y in ((-30, 4), (14, -6), (6, 20), (36, 2), (-6, -17)):
-		tuft_mark(svg, x, y, "#DADCD6")
-	svg.save("world/ground.svg")
-
-
-def dirt_path():
-	svg = tile_canvas()
-	svg.poly(diamond(1.2), "#D8B98C")
-	for x, y, rx in ((-18, 4, 22), (20, -6, 18), (6, 16, 12)):
-		svg.ellipse(x, y, rx, rx * 0.45, "#CFAD80")
-	for x, y, r in ((-34, -2, 4), (-6, -16, 3), (14, 8, 5), (36, 4, 3), (-12, 14, 3.5), (24, -12, 2.5)):
-		svg.ellipse(x, y, r, r * 0.6, "#E9D5B5", "#A9855F", 1.4)
-	svg.save("world/path.svg")
-
-
-def water():
-	svg = tile_canvas()
-	svg.poly(diamond(1.2), "#6FA8C9")
-	svg.ellipse(-4, 2, 38, 17, "#66A0C3")
-	for x, y, w in ((-28, -4, 18), (6, 12, 22), (16, -12, 14)):
-		svg.curve([(x, y), (x + w / 2, y + 4), (x + w, y)], "#C9DAF0", 3)
-	for x, y in ((-6, -18), (34, 4), (-20, 14)):
-		svg.line([(x, y), (x + 6, y)], "#F4F8FF", 2.4)
-	svg.save("world/water.svg")
 
 
 def plant_canvas():
@@ -227,10 +185,33 @@ def snow_house(with_dormer):
 	svg.save(f"world/{name}.svg")
 
 
+def cottage_snow():
+	svg = Building(2, 320)
+	roof = cottage_roof(svg)
+	surface = roof.slope()
+	edge = [surface(1 - i / 14, 0.5 + (0.11 if i % 2 else -0.05)) for i in range(15)]
+	ridge = [surface(i / 8, 1.0) for i in range(9)]
+	right = [surface(1.0, d) for d in (0.9, 0.75, 0.62)]
+	left = [surface(0.0, d) for d in (0.62, 0.75, 0.9)]
+	cap = [(x, y - 7) for x, y in ridge] + right + edge + left
+	svg.poly([(x, y + 4) for x, y in cap], SHADOW, opacity=0.22)
+	svg.blob(cap, SNOW[0], SNOW[2], LINE, tension=0.6)
+	svg.curve([(x, y + 3) for x, y in ridge[1:-1]], SNOW[1], 4)
+	svg.curve([(x, y - 6) for x, y in edge[2:-2]], SNOW[1], 3, 0.8)
+	for s, d in ((0.18, 0.2), (0.52, 0.12), (0.8, 0.24), (0.36, 0.06)):
+		x, y = surface(s, d)
+		svg.ellipse(x, y, 10, 4.5, SNOW[0], SNOW[2], 1.6)
+	for far in (True, False):
+		line = roof.rake_line(far)[4:]
+		svg.line([(x, y - 4) for x, y in line], SNOW[2], 8)
+		svg.line([(x, y - 4) for x, y in line], SNOW[0], 5)
+	u, v, size, top = CHIMNEY
+	x, y = at(u + size / 2, v + size / 2, top + 19)
+	svg.ellipse(x, y, 13, 6, SNOW[0], SNOW[2], 2)
+	svg.save("world/snow_house_level_1.svg")
+
+
 def build_world():
-	ground()
-	dirt_path()
-	water()
 	trunk()
 	canopy()
 	snow_tree()
@@ -240,3 +221,4 @@ def build_world():
 	rock()
 	snow_house(False)
 	snow_house(True)
+	cottage_snow()
