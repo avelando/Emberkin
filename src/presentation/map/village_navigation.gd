@@ -11,6 +11,9 @@ var _grid := AStarGrid2D.new()
 var _blockers: Dictionary[Vector2i, int] = {}
 var _buildings: Dictionary[int, Rect2i] = {}
 var _trees: Dictionary[Vector2i, bool] = {}
+var _areas: Dictionary[Vector2i, int] = {}
+var _largest_area := 0
+var _are_areas_stale := true
 
 
 func _init(map: MapDefinition, catalog: GameCatalog) -> void:
@@ -40,6 +43,22 @@ func sync_buildings(buildings: Array[BuildingState]) -> bool:
 
 func is_walkable(cell: Vector2i) -> bool:
 	return _region.has_point(cell) and not _grid.is_point_solid(cell)
+
+
+func are_connected(from: Vector2i, to: Vector2i) -> bool:
+	_update_areas()
+	return _areas.has(from) and _areas.get(from) == _areas.get(to)
+
+
+func is_open_ground(cell: Vector2i) -> bool:
+	_update_areas()
+	return _areas.get(cell, -1) == _largest_area
+
+
+func direct_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
+	if not is_walkable(from) or not is_walkable(to):
+		return []
+	return _grid.get_id_path(from, to)
 
 
 func access_cells(building_id: int) -> Array[Vector2i]:
@@ -148,6 +167,7 @@ func _change_rect_blockers(rect: Rect2i, amount: int) -> void:
 func _change_blockers(cell: Vector2i, amount: int) -> void:
 	if not _region.has_point(cell):
 		return
+	_are_areas_stale = true
 	var count: int = _blockers.get(cell, 0) + amount
 	_blockers[cell] = count
 	_grid.set_point_solid(cell, count > 0)
@@ -156,6 +176,27 @@ func _change_blockers(cell: Vector2i, amount: int) -> void:
 func _append_walkable(cells: Array[Vector2i], cell: Vector2i) -> void:
 	if is_walkable(cell):
 		cells.append(cell)
+
+
+func _update_areas() -> void:
+	if not _are_areas_stale:
+		return
+	_are_areas_stale = false
+	_areas.clear()
+	var area := 0
+	var largest_size := 0
+	for y in range(_region.position.y, _region.end.y):
+		for x in range(_region.position.x, _region.end.x):
+			var cell := Vector2i(x, y)
+			if _areas.has(cell) or not is_walkable(cell):
+				continue
+			var members := _reachable_from(cell)
+			for member in members:
+				_areas[member] = area
+			if members.size() > largest_size:
+				largest_size = members.size()
+				_largest_area = area
+			area += 1
 
 
 func _reachable_from(start: Vector2i) -> Dictionary[Vector2i, bool]:

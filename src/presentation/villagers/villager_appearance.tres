@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VillagerAppearance" format=3]
+
+[ext_resource type="Script" path="res://src/presentation/villagers/villager_appearance.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skin_tones = PackedColorArray(1, 0.851, 0.741, 1, 0.941, 0.749, 0.592, 1, 0.725, 0.502, 0.361, 1, 0.561, 0.369, 0.267, 1)
+hair_colors = PackedColorArray(0.643, 0.431, 0.282, 1, 1, 0.78, 0.361, 1, 0.439, 0.337, 0.518, 1, 0.957, 0.463, 0.361, 1, 0.353, 0.263, 0.29, 1)
+hair_styles = Array[StringName]([&"short", &"bob", &"tails"])
+body_scales = PackedFloat32Array(1, 0.94)
+default_outfit = &"everyday"
+tool_aliases = Dictionary[StringName, StringName]({
+&"needle": &"scissors"
+})
