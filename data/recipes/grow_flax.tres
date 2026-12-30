@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_tfsp4"]
+
+[resource]
+script = ExtResource("1_tfsp4")
+id = &"grow_flax"
+name_key = "recipe.grow_flax"
+outputs = Dictionary[StringName, int]({
+&"fiber": 8
+})
+work_seconds = 240
+season_permille = Dictionary[StringName, int]({
+&"autumn": 800,
+&"spring": 1000,
+&"summer": 1100,
+&"winter": 200
+})

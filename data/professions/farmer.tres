@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ProfessionDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/profession_definition.gd" id="1_mf5jn"]
+
+[resource]
+script = ExtResource("1_mf5jn")
+id = &"farmer"
+name_key = "profession.farmer"
+outfit_id = &"farmer"
+tool_id = &"hoe"

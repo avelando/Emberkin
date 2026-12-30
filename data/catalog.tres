@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="GameCatalog" format=3]
+
+[ext_resource type="Resource" path="res://data/balance.tres" id="1_cta3b"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_wwfey"]
+[ext_resource type="Resource" path="res://data/buildings/campfire.tres" id="3_rhhc8"]
+[ext_resource type="Resource" path="res://data/buildings/warehouse.tres" id="4_gx03v"]
+[ext_resource type="Resource" path="res://data/buildings/house.tres" id="5_dxvgn"]
+[ext_resource type="Resource" path="res://data/buildings/farm.tres" id="6_qdmq8"]
+[ext_resource type="Resource" path="res://data/buildings/lumber_hut.tres" id="7_oyiyi"]
+[ext_resource type="Resource" path="res://data/buildings/builder_workshop.tres" id="8_m07uu"]
+[ext_resource type="Resource" path="res://data/buildings/textile_workshop.tres" id="9_3onb0"]
+[ext_resource type="Resource" path="res://data/map.tres" id="10_itf3g"]
+[ext_resource type="Script" path="res://src/definitions/profession_definition.gd" id="11_8rrav"]
+[ext_resource type="Resource" path="res://data/professions/farmer.tres" id="12_ebbrn"]
+[ext_resource type="Resource" path="res://data/professions/lumberjack.tres" id="13_7dp55"]
+[ext_resource type="Resource" path="res://data/professions/builder.tres" id="14_kl665"]
+[ext_resource type="Resource" path="res://data/professions/tailor.tres" id="15_hop4q"]
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="16_mh6wi"]
+[ext_resource type="Resource" path="res://data/recipes/gather_supplies.tres" id="17_t4alv"]
+[ext_resource type="Resource" path="res://data/recipes/grow_grain.tres" id="18_nr6ma"]
+[ext_resource type="Resource" path="res://data/recipes/grow_flax.tres" id="19_fm0ko"]
+[ext_resource type="Resource" path="res://data/recipes/fell_timber.tres" id="20_jw1ee"]
+[ext_resource type="Resource" path="res://data/recipes/split_firewood.tres" id="21_7lq7g"]
+[ext_resource type="Resource" path="res://data/recipes/weave_cloth.tres" id="22_li7eu"]
+[ext_resource type="Resource" path="res://data/recipes/sew_winter_clothes.tres" id="23_6lk3i"]
+[ext_resource type="Script" path="res://src/definitions/resource_definition.gd" id="24_r6own"]
+[ext_resource type="Resource" path="res://data/resources/food.tres" id="25_xkmi7"]
+[ext_resource type="Resource" path="res://data/resources/wood.tres" id="26_b8vgd"]
+[ext_resource type="Resource" path="res://data/resources/firewood.tres" id="27_dxta2"]
+[ext_resource type="Resource" path="res://data/resources/fiber.tres" id="28_v70pv"]
+[ext_resource type="Resource" path="res://data/resources/cloth.tres" id="29_ulwcb"]
+[ext_resource type="Resource" path="res://data/resources/winter_clothes.tres" id="30_ok07u"]
+[ext_resource type="Script" path="res://src/definitions/game_catalog.gd" id="31_j7fk3"]
+[ext_resource type="Script" path="res://src/definitions/season_definition.gd" id="32_kkrt3"]
+[ext_resource type="Resource" path="res://data/seasons/spring.tres" id="33_fmj7f"]
+[ext_resource type="Resource" path="res://data/seasons/summer.tres" id="34_hvkc2"]
+[ext_resource type="Resource" path="res://data/seasons/autumn.tres" id="35_0rtos"]
+[ext_resource type="Resource" path="res://data/seasons/winter.tres" id="36_ca5rl"]
+
+[resource]
+script = ExtResource("31_j7fk3")
+balance = ExtResource("1_cta3b")
+map = ExtResource("10_itf3g")
+resources = Array[ExtResource("24_r6own")]([ExtResource("25_xkmi7"), ExtResource("26_b8vgd"), ExtResource("27_dxta2"), ExtResource("28_v70pv"), ExtResource("29_ulwcb"), ExtResource("30_ok07u")])
+professions = Array[ExtResource("11_8rrav")]([ExtResource("12_ebbrn"), ExtResource("13_7dp55"), ExtResource("14_kl665"), ExtResource("15_hop4q")])
+recipes = Array[ExtResource("16_mh6wi")]([ExtResource("17_t4alv"), ExtResource("18_nr6ma"), ExtResource("19_fm0ko"), ExtResource("20_jw1ee"), ExtResource("21_7lq7g"), ExtResource("22_li7eu"), ExtResource("23_6lk3i")])
+buildings = Array[ExtResource("2_wwfey")]([ExtResource("3_rhhc8"), ExtResource("4_gx03v"), ExtResource("5_dxvgn"), ExtResource("6_qdmq8"), ExtResource("7_oyiyi"), ExtResource("8_m07uu"), ExtResource("9_3onb0")])
+seasons = Array[ExtResource("32_kkrt3")]([ExtResource("33_fmj7f"), ExtResource("34_hvkc2"), ExtResource("35_0rtos"), ExtResource("36_ca5rl")])

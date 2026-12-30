@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_jw8np"]
+
+[resource]
+script = ExtResource("1_jw8np")
+id = &"weave_cloth"
+name_key = "recipe.weave_cloth"
+inputs = Dictionary[StringName, int]({
+&"fiber": 4
+})
+outputs = Dictionary[StringName, int]({
+&"cloth": 1
+})
+work_seconds = 90

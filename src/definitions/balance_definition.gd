@@ -24,3 +24,5 @@ extends Resource
 @export var season_warning_seconds: int = 300
 @export var offline_limit_seconds: int = 28800
 @export var autosave_interval_seconds: int = 30
+@export var villager_names: PackedStringArray = []
+@export var appearance_variants: Dictionary[StringName, int] = {}
