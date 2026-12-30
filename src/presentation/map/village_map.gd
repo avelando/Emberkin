@@ -5,7 +5,15 @@ const NOTHING := -1
 
 @export_group("World textures")
 @export var ground_texture: Texture2D
+@export var ground_variant_textures: Array[Texture2D] = []
+@export var ground_patch_texture: Texture2D
+@export var ground_decor_texture: Texture2D
 @export var water_texture: Texture2D
+@export var water_ripple_texture: Texture2D
+@export var river_atlas_texture: Texture2D
+@export var mountain_rock_texture: Texture2D
+@export var mountain_crags_texture: Texture2D
+@export var mountain_props_texture: Texture2D
 @export var sapling_texture: Texture2D
 @export var young_tree_texture: Texture2D
 @export var mature_tree_texture: Texture2D
@@ -45,9 +53,15 @@ var _building_cells: Dictionary[Vector2i, int] = {}
 var _tree_cells: Dictionary[Vector2i, int] = {}
 var _water_cells: Dictionary[Vector2i, bool] = {}
 var _camp_cells: Dictionary[Vector2i, bool] = {}
+var _mountain_tiles: Dictionary[Vector2i, MountainTile] = {}
 
 @onready var _ground: TileLayer = %Ground
 @onready var _water: TileLayer = %Water
+@onready var _banks: BankLayer = %Banks
+@onready var _bank_grass: BankLayer = %BankGrass
+@onready var _patches: ScatterLayer = %Patches
+@onready var _decor: ScatterLayer = %Decor
+@onready var _ripples: Array[RippleLayer] = [%Ripples, %LateRipples]
 @onready var _entities: Node2D = %Entities
 
 
@@ -61,19 +75,61 @@ func _process(delta: float) -> void:
 
 func configure(game_catalog: GameCatalog) -> void:
 	catalog = game_catalog
-	_water_cells.clear()
 	_camp_cells.clear()
 	for cell in catalog.map.camp_cells:
 		_camp_cells[cell] = true
+	set_water_cells(catalog.map.water_cells)
+	set_mountain_cells(MountainShape.cells_of(catalog.map))
+
+
+func set_water_cells(cells: Array[Vector2i]) -> void:
+	_water_cells.clear()
+	var area := Rect2i(Vector2i.ZERO, catalog.map.size)
+	var water: Array[Vector2i] = []
+	for cell in cells:
+		if area.has_point(cell) and not _water_cells.has(cell):
+			_water_cells[cell] = true
+			water.append(cell)
+	water.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
 	var land: Array[Vector2i] = []
-	for cell in catalog.map.water_cells:
-		_water_cells[cell] = true
 	for y in catalog.map.size.y:
 		for x in catalog.map.size.x:
 			if not _water_cells.has(Vector2i(x, y)):
 				land.append(Vector2i(x, y))
-	_ground.show_tiles(land, ground_texture, ground_color, tile_overlap)
-	_water.show_tiles(catalog.map.water_cells, water_texture, water_color, tile_overlap)
+	_ground.show_tiles(land, ground_texture, ground_color, tile_overlap, ground_variant_textures)
+	_patches.show_scatter(land, ground_patch_texture)
+	_decor.show_scatter(land, ground_decor_texture)
+	_water.show_tiles(water, water_texture, water_color, tile_overlap)
+	_banks.show_banks(water, _is_river, river_atlas_texture, false)
+	_bank_grass.show_banks(water, _is_river, river_atlas_texture, true)
+	for layer in _ripples:
+		layer.show_ripples(water, water_ripple_texture)
+
+
+func set_mountain_cells(cells: Array[Vector2i]) -> void:
+	for cell in _mountain_tiles:
+		_discard(_mountain_tiles[cell])
+	_mountain_tiles.clear()
+	var area := Rect2i(Vector2i.ZERO, catalog.map.size)
+	var inside: Array[Vector2i] = []
+	inside.assign(cells.filter(func(cell: Vector2i) -> bool: return area.has_point(cell)))
+	var shape := MountainShape.new(inside)
+	for cell in inside:
+		if _mountain_tiles.has(cell):
+			continue
+		var tile := MountainTile.new()
+		tile.setup(shape, cell)
+		tile.rock_texture = mountain_rock_texture
+		tile.crags_texture = mountain_crags_texture
+		tile.props_texture = mountain_props_texture
+		tile.is_snowy = _is_snowy
+		tile.ground_tint = _tint.ground
+		_mountain_tiles[cell] = tile
+		_entities.add_child(tile)
+
+
+func get_mountain_tile(cell: Vector2i) -> MountainTile:
+	return _mountain_tiles.get(cell)
 
 
 func sync(state: VillageState) -> void:
@@ -150,9 +206,13 @@ func find_building_at(world_position: Vector2) -> int:
 func is_cell_blocked(cell: Vector2i) -> bool:
 	if catalog == null or not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell):
 		return true
-	if _water_cells.has(cell) or _camp_cells.has(cell):
+	if _water_cells.has(cell) or _camp_cells.has(cell) or _mountain_tiles.has(cell):
 		return true
 	return _tree_cells.has(cell) or _building_cells.has(cell)
+
+
+func _is_river(cell: Vector2i) -> bool:
+	return _water_cells.has(cell) or not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell)
 
 
 func _sync_buildings(buildings: Array[BuildingState]) -> void:
@@ -275,8 +335,15 @@ func _update_tree(tree: TreeState) -> void:
 func _apply_tint() -> void:
 	modulate = _tint.ambient
 	_ground.self_modulate = _tint.ground
+	_patches.self_modulate = _tint.ground
+	_bank_grass.self_modulate = _tint.ground
 	for id in _tree_views:
 		_tint_tree(_tree_views[id])
+	for cell in _mountain_tiles:
+		var tile := _mountain_tiles[cell]
+		if tile.ground_tint != _tint.ground:
+			tile.ground_tint = _tint.ground
+			tile.queue_redraw()
 	RenderingServer.set_default_clear_color(_tint.ground * _tint.ambient)
 
 
@@ -292,6 +359,10 @@ func _set_snowy(is_snowy: bool) -> void:
 	if _is_snowy == is_snowy:
 		return
 	_is_snowy = is_snowy
+	_decor.visible = not is_snowy
+	for cell in _mountain_tiles:
+		_mountain_tiles[cell].is_snowy = is_snowy
+		_mountain_tiles[cell].queue_redraw()
 	for id in _tree_views:
 		_tree_views[id].is_snowy = is_snowy
 		_tree_views[id].queue_redraw()

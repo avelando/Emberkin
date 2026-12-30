@@ -24,7 +24,7 @@ func _init(map: MapDefinition, catalog: GameCatalog) -> void:
 	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.update()
-	for cell in map.water_cells:
+	for cell in map.water_cells + MountainShape.cells_of(map):
 		_change_blockers(cell, 1)
 	for cell in map.tree_cells:
 		_trees[cell] = true

@@ -13,6 +13,18 @@
 [ext_resource type="Texture2D" path="res://assets/world/snow_tree.svg" id="snow_tree"]
 [ext_resource type="Texture2D" path="res://assets/world/snow_house.svg" id="snow_house"]
 [ext_resource type="Texture2D" path="res://assets/world/snow_house_level_3.svg" id="snow_house_3"]
+[ext_resource type="Texture2D" path="res://assets/world/ground_tufts.svg" id="ground_tufts"]
+[ext_resource type="Texture2D" path="res://assets/world/ground_clover.svg" id="ground_clover"]
+[ext_resource type="Texture2D" path="res://assets/world/ground_patch.svg" id="ground_patch"]
+[ext_resource type="Texture2D" path="res://assets/world/decor.svg" id="decor"]
+[ext_resource type="Texture2D" path="res://assets/world/water_ripple.svg" id="ripple"]
+[ext_resource type="Texture2D" path="res://assets/world/river.svg" id="river"]
+[ext_resource type="Texture2D" path="res://assets/world/snow_house_level_1.svg" id="snow_house_1"]
+
+[ext_resource type="Texture2D" path="res://assets/world/rock_face.svg" id="rock_face"]
+[ext_resource type="Texture2D" path="res://assets/world/mountain_props.svg" id="mountain_props"]
+
+[ext_resource type="Texture2D" path="res://assets/world/mountain_crags.svg" id="mountain_crags"]
 
 [node name="VillageScene" type="Node2D"]
 script = ExtResource("scene")
@@ -21,6 +33,14 @@ script = ExtResource("scene")
 unique_name_in_owner = true
 texture_filter = 4
 ground_texture = ExtResource("ground")
+ground_variant_textures = Array[Texture2D]([ExtResource("ground_tufts"), ExtResource("ground_clover")])
+ground_patch_texture = ExtResource("ground_patch")
+ground_decor_texture = ExtResource("decor")
+water_ripple_texture = ExtResource("ripple")
+mountain_rock_texture = ExtResource("rock_face")
+mountain_props_texture = ExtResource("mountain_props")
+mountain_crags_texture = ExtResource("mountain_crags")
+river_atlas_texture = ExtResource("river")
 water_texture = ExtResource("water")
 sapling_texture = ExtResource("sapling")
 stump_texture = ExtResource("stump")
@@ -28,7 +48,7 @@ tree_trunk_texture = ExtResource("trunk")
 tree_canopy_texture = ExtResource("canopy")
 tree_snow_texture = ExtResource("snow_tree")
 building_snow_textures = Dictionary[String, Texture2D]({
-"house_1": ExtResource("snow_house"),
+"house_1": ExtResource("snow_house_1"),
 "house_2": ExtResource("snow_house"),
 "house_3": ExtResource("snow_house_3")
 })
