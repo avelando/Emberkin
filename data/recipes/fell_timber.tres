@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_r2rqc"]
+
+[resource]
+script = ExtResource("1_r2rqc")
+id = &"fell_timber"
+name_key = "recipe.fell_timber"
+outputs = Dictionary[StringName, int]({
+&"wood": 10
+})
+work_seconds = 180
+requires_mature_tree = true
+season_permille = Dictionary[StringName, int]({
+&"winter": 900
+})

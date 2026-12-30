@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SeasonDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/season_definition.gd" id="1_a0y44"]
+
+[resource]
+script = ExtResource("1_a0y44")
+id = &"summer"
+name_key = "season.summer"
+ground_tint = Color(0.9490196, 0.9607843, 0.78431374, 1)
+foliage_tint = Color(0.9019608, 0.9411765, 0.7058824, 1)
+ambient_tint = Color(1, 0.95686275, 0.8627451, 1)

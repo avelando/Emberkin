@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_ibwtu"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_rg1el"]
+
+[sub_resource type="Resource" id="Resource_f54g4"]
+script = ExtResource("1_ibwtu")
+cost = Dictionary[StringName, int]({
+&"wood": 50
+})
+construction_work_seconds = 180
+concurrent_construction_bonus = 1
+construction_speed_bonus_permille = 150
+
+[sub_resource type="Resource" id="Resource_hedsp"]
+script = ExtResource("1_ibwtu")
+cost = Dictionary[StringName, int]({
+&"wood": 90
+})
+construction_work_seconds = 300
+concurrent_construction_bonus = 1
+construction_speed_bonus_permille = 300
+
+[sub_resource type="Resource" id="Resource_jqadi"]
+script = ExtResource("1_ibwtu")
+cost = Dictionary[StringName, int]({
+&"cloth": 8,
+&"wood": 150
+})
+construction_work_seconds = 480
+concurrent_construction_bonus = 2
+construction_speed_bonus_permille = 500
+
+[resource]
+script = ExtResource("2_rg1el")
+id = &"builder_workshop"
+name_key = "building.builder_workshop"
+category = &"support"
+footprint = Vector2i(3, 3)
+max_count = 1
+levels = Array[ExtResource("1_ibwtu")]([SubResource("Resource_f54g4"), SubResource("Resource_hedsp"), SubResource("Resource_jqadi")])

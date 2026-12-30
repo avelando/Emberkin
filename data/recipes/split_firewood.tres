@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_mxn3k"]
+
+[resource]
+script = ExtResource("1_mxn3k")
+id = &"split_firewood"
+name_key = "recipe.split_firewood"
+inputs = Dictionary[StringName, int]({
+&"wood": 1
+})
+outputs = Dictionary[StringName, int]({
+&"firewood": 3
+})
+work_seconds = 30

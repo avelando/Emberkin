@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BalanceDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/balance_definition.gd" id="1_2gprt"]
+
+[resource]
+script = ExtResource("1_2gprt")
+villager_names = PackedStringArray("Ada", "Alba", "Aldo", "Alma", "Amos", "Anya", "Arlo", "Asa", "Astra", "Aven", "Bea", "Bram", "Briar", "Bruno", "Cade", "Cara", "Cass", "Cedric", "Celia", "Cora", "Dain", "Daisy", "Dara", "Dell", "Dorian", "Edda", "Edric", "Elin", "Ella", "Elio", "Ember", "Emmet", "Enid", "Erin", "Esme", "Ewan", "Fabian", "Fay", "Fern", "Finn", "Flora", "Freya", "Gale", "Gemma", "Gil", "Greta", "Gwen", "Hal", "Hana", "Hazel", "Hollis", "Hugo", "Ida", "Ilan", "Ines", "Ingrid", "Iris", "Ivo", "Jana", "Jarek", "Jesse", "Joan", "Jonas", "Juno", "Kai", "Kara", "Kell", "Kira", "Koen", "Lark", "Leif", "Lena", "Leon", "Lia", "Linus", "Lior", "Lotte", "Luca", "Mabel", "Mae", "Magnus", "Mara", "Marlo", "Mats", "Maya", "Merle", "Mila", "Milo", "Moss", "Nell", "Nico", "Nils", "Nina", "Noa", "Nora", "Odette", "Olin", "Olive", "Orin", "Otto", "Pax", "Pearl", "Perrin", "Petra", "Pia", "Quill", "Rafe", "Reed", "Remy", "Ren", "Rhea", "Robin", "Roan", "Rosa", "Rowan", "Runa", "Sabe", "Saga", "Sam", "Selma", "Senna", "Silas", "Sol", "Sorrel", "Tabor", "Tansy", "Teo", "Thea", "Tilde", "Tobin", "Una", "Vada", "Vera", "Vigo", "Wade", "Wilma", "Wren", "Yara", "Yves", "Zelda", "Zia")
+appearance_variants = Dictionary[StringName, int]({
+&"body": 2,
+&"hair": 6,
+&"hair_color": 5,
+&"skin": 4
+})

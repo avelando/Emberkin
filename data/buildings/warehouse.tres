@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_qj2nf"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_7o37a"]
+
+[sub_resource type="Resource" id="Resource_8hlgv"]
+script = ExtResource("1_qj2nf")
+cost = Dictionary[StringName, int]({
+&"wood": 40
+})
+construction_work_seconds = 90
+storage_bonus = Dictionary[StringName, int]({
+&"cloth": 100,
+&"fiber": 100,
+&"firewood": 100,
+&"food": 100,
+&"winter_clothes": 50,
+&"wood": 100
+})
+
+[sub_resource type="Resource" id="Resource_k1ra8"]
+script = ExtResource("1_qj2nf")
+cost = Dictionary[StringName, int]({
+&"wood": 100
+})
+construction_work_seconds = 240
+storage_bonus = Dictionary[StringName, int]({
+&"cloth": 250,
+&"fiber": 250,
+&"firewood": 250,
+&"food": 250,
+&"winter_clothes": 125,
+&"wood": 250
+})
+
+[sub_resource type="Resource" id="Resource_mmb14"]
+script = ExtResource("1_qj2nf")
+cost = Dictionary[StringName, int]({
+&"cloth": 10,
+&"wood": 180
+})
+construction_work_seconds = 420
+storage_bonus = Dictionary[StringName, int]({
+&"cloth": 500,
+&"fiber": 500,
+&"firewood": 500,
+&"food": 500,
+&"winter_clothes": 250,
+&"wood": 500
+})
+
+[resource]
+script = ExtResource("2_7o37a")
+id = &"warehouse"
+name_key = "building.warehouse"
+category = &"support"
+footprint = Vector2i(3, 3)
+max_count = 1
+is_demolishable = false
+levels = Array[ExtResource("1_qj2nf")]([SubResource("Resource_8hlgv"), SubResource("Resource_k1ra8"), SubResource("Resource_mmb14")])

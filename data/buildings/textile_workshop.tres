@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_amrwr"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_8aa7x"]
+
+[sub_resource type="Resource" id="Resource_27u0a"]
+script = ExtResource("1_amrwr")
+cost = Dictionary[StringName, int]({
+&"wood": 60
+})
+construction_work_seconds = 180
+worker_slots = 2
+recipe_ids = Array[StringName]([&"weave_cloth", &"sew_winter_clothes"])
+
+[sub_resource type="Resource" id="Resource_gcwxy"]
+script = ExtResource("1_amrwr")
+cost = Dictionary[StringName, int]({
+&"cloth": 5,
+&"wood": 90
+})
+construction_work_seconds = 270
+worker_slots = 3
+productivity_permille = 1150
+recipe_ids = Array[StringName]([&"weave_cloth", &"sew_winter_clothes"])
+
+[sub_resource type="Resource" id="Resource_k7rl7"]
+script = ExtResource("1_amrwr")
+cost = Dictionary[StringName, int]({
+&"cloth": 12,
+&"wood": 140
+})
+construction_work_seconds = 420
+worker_slots = 4
+productivity_permille = 1300
+recipe_ids = Array[StringName]([&"weave_cloth", &"sew_winter_clothes"])
+
+[resource]
+script = ExtResource("2_8aa7x")
+id = &"textile_workshop"
+name_key = "building.textile_workshop"
+category = &"production"
+footprint = Vector2i(3, 3)
+profession_id = &"tailor"
+levels = Array[ExtResource("1_amrwr")]([SubResource("Resource_27u0a"), SubResource("Resource_gcwxy"), SubResource("Resource_k7rl7")])

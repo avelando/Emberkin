@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ProfessionDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/profession_definition.gd" id="1_l6kn7"]
+
+[resource]
+script = ExtResource("1_l6kn7")
+id = &"builder"
+name_key = "profession.builder"
+outfit_id = &"builder"
+tool_id = &"hammer"

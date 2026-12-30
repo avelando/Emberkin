@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SeasonDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/season_definition.gd" id="1_847hn"]
+
+[resource]
+script = ExtResource("1_847hn")
+id = &"autumn"
+name_key = "season.autumn"
+firewood_per_ten_villagers = 2
+tree_growth_permille = 800
+ground_tint = Color(0.9098039, 0.8117647, 0.627451, 1)
+foliage_tint = Color(0.8784314, 0.627451, 0.3764706, 1)
+ambient_tint = Color(1, 0.9098039, 0.8, 1)
