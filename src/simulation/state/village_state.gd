@@ -17,6 +17,7 @@ var next_construction_sequence: int = 1
 var amounts: Dictionary[StringName, int] = {}
 var reserved: Dictionary[StringName, int] = {}
 var protected_stock: Dictionary[StringName, int] = {}
+var overflow_allowance: Dictionary[StringName, int] = {}
 var villagers: Array[VillagerState] = []
 var buildings: Array[BuildingState] = []
 var trees: Array[TreeState] = []
