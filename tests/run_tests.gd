@@ -8,13 +8,14 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var filter := _read_filter()
+	var filter := _read_option("--filter=")
+	var shard := _read_option("--shard=").split("/")
 	var executed := 0
 	var assertions := 0
 	var failed := 0
-	for path in _find_test_scripts(ROOT):
-		if not filter.is_empty() and not path.contains(filter):
-			continue
+	var paths := _select_scripts(filter, shard)
+	print("%d test files" % paths.size())
+	for path in paths:
 		var script := load(path) as GDScript
 		if script == null or not script.can_instantiate():
 			printerr("FAIL %s could not be loaded" % path)
@@ -42,11 +43,23 @@ func _run() -> void:
 	quit(1 if failed > 0 or executed == 0 else 0)
 
 
-func _read_filter() -> String:
+func _read_option(prefix: String) -> String:
 	for argument in OS.get_cmdline_user_args():
-		if argument.begins_with("--filter="):
-			return argument.trim_prefix("--filter=")
+		if argument.begins_with(prefix):
+			return argument.trim_prefix(prefix)
 	return ""
+
+
+func _select_scripts(filter: String, shard: PackedStringArray) -> PackedStringArray:
+	var selected: PackedStringArray = []
+	var position := 0
+	for path in _find_test_scripts(ROOT):
+		if not filter.is_empty() and not path.contains(filter):
+			continue
+		if shard.size() != 2 or position % int(shard[1]) == int(shard[0]):
+			selected.append(path)
+		position += 1
+	return selected
 
 
 func _find_test_scripts(directory: String) -> PackedStringArray:

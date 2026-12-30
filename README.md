@@ -16,7 +16,7 @@ Open the repository folder in Godot and run the main scene.
 
 ```
 godot --headless --path . --import
-godot --headless --path . --script res://tests/run_tests.gd
+python tools/run_tests.py --godot path/to/godot
 ```
 
 ## Documentation
