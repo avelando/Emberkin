@@ -111,5 +111,9 @@ func _on_villager_selected(villager_id: int) -> void:
 	interface.open_panel(Hud.POPULATION)
 
 
-func _on_ground_tapped(_cell: Vector2i) -> void:
+func _on_ground_tapped(cell: Vector2i) -> void:
 	interface.close_panels()
+	for spot in session.simulation.get_gathering_spots():
+		if spot["cell"] == cell:
+			interface.show_collection(session.collect_spot(spot["id"]))
+			return

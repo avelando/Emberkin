@@ -229,6 +229,7 @@ toast.villager_arrived,{name} joined the village!,{name} chegou à vila!
 toast.season_changed,{season} has arrived. Year {year}.,{season} chegou. Ano {year}.
 toast.season_warning,{season} arrives in {time}. Get ready!,{season} chega em {time}. Prepare-se!
 toast.clothes_worn,Coats worn out this winter: {count},Agasalhos gastos neste inverno: {count}
+toast.collected,+{count} {name},+{count} {name}
 toast.storage_full,{name}: storage is full.,{name}: estoque cheio.
 toast.shortage,The village ran out of: {name},Acabou na vila: {name}
 toast.save_failed,The village could not be saved. We will try again.,Não foi possível salvar a vila. Vamos tentar de novo.

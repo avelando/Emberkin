@@ -140,6 +140,14 @@ func cancel_placement() -> void:
 	placement_cancelled.emit()
 
 
+func show_collection(result: CommandResult) -> void:
+	if result.is_ok():
+		toasts.push(UiText.translate("toast.collected", {
+			"count": result.details["amount"],
+			"name": UiText.resource_name(session.catalog, result.details["resource_id"]),
+		}))
+
+
 func describe_result(result: CommandResult) -> String:
 	return UiText.describe_result(session.catalog, result)
 
