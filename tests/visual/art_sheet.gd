@@ -28,6 +28,11 @@ const BUILDINGS: Array[Array] = [
 	["house", 2, Vector2(12, 856)],
 	["house", 3, Vector2(256, 856)],
 ]
+const SNOW_ROOFS: Dictionary[int, String] = {
+	1: "snow_house_level_1",
+	2: "snow_house",
+	3: "snow_house_level_3",
+}
 const TREES: Array[Vector2] = [
 	Vector2(-700, 190), Vector2(-570, 140), Vector2(-440, 120), Vector2(-310, 130), Vector2(-240, 200),
 	Vector2(230, 170), Vector2(330, 110), Vector2(610, 150), Vector2(730, 230), Vector2(-710, 470),
@@ -171,7 +176,7 @@ func _build_village(season: Dictionary) -> Node2D:
 		var holder := _add_holder(objects, entry[2])
 		_add_building(holder, "res://assets/buildings/%s/level_%d.svg" % [entry[0], entry[1]])
 		if winter and entry[0] == "house":
-			_add_building(holder, "res://assets/world/snow_house%s.svg" % ("_level_3" if entry[1] == 3 else ""))
+			_add_building(holder, "res://assets/world/%s.svg" % SNOW_ROOFS[entry[1]])
 	for index: int in TREES.size():
 		var tree := _add_holder(objects, TREES[index])
 		var size := 0.86 + 0.07 * (index * 3 % 5)

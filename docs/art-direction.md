@@ -47,3 +47,24 @@ Todos os assets são SVG próprios em `assets/`. Peças de personagem compartilh
 Vistas desenhadas: frente e costas em três quartos, voltadas para a direita. As voltadas para a esquerda usam espelhamento.
 
 Edificações: a origem é o canto sul do losango da base. Cada nível acrescenta elementos ao anterior sem mudar a silhueta principal.
+
+## Volume e materiais
+
+Os materiais são desenhados pelo gerador em coordenadas de face (parede, telhado ou piso), em `tools/art/materials.py`, com variação pseudoaleatória de semente fixa. As edificações com o novo volume ficam em `tools/art/homestead.py`; o terreno, o rio e a montanha, em `tools/art/terrain.py`.
+
+- Parede sudoeste clara e parede sudeste visivelmente mais escura.
+- Telhado em fiadas de peças individuais, com borda espessa, beiral e sombra projetada na parede.
+- Base de pedra saliente, oclusão junto ao chão e sombra para sudeste em três camadas suaves.
+- Sem losango de contorno duro sob a edificação: o chão é uma mancha orgânica.
+
+## Rio
+
+O mapa desenha o rio a partir de um conjunto de células de água: `MapDefinition.water_cells` por padrão, ou `VillageMap.set_water_cells(cells)`. A borda do mapa conta como água.
+
+`RiverShape` escolhe as peças pela máscara de vizinhos: margens retas, cantos externos arredondados e cantos internos. As margens norte e oeste mostram o barranco; as margens sul e leste mostram só a borda de grama. A terra mantém a própria cor e a grama recebe o tom da estação. As ondulações se movem apenas por posição e opacidade, sem redesenho.
+
+## Montanha
+
+A montanha usa a mesma forma de interface: `VillageMap.set_mountain_cells(cells)`, preenchida por `MapDefinition.mountain_cells` quando o campo existir. Essas células bloqueiam construção e passagem.
+
+`MountainShape` monta um campo de altura com meia célula de resolução: a borda encosta no chão e a altura cresce para dentro. Cada célula é um `MountainTile` na camada ordenada das entidades, com facetas de luz, textura de rocha, rochedos pintados, pedras soltas na base e neve no inverno. Regiões com menos de duas células de largura ficam baixas.
