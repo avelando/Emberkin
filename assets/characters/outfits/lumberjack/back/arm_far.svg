@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="360" viewBox="-192 -448 384 480">
+<defs><clipPath id="c1"><path d="M-54.05 -166.01 L-71.56 -131.71 A20 20 0 0 0 -36.92 -111.69 L-15.95 -143.99 A22 22 0 0 0 -54.05 -166.01 Z"/></clipPath><clipPath id="c2"><path d="M-54.05 -166.01 L-71.56 -131.71 A20 20 0 0 0 -36.92 -111.69 L-15.95 -143.99 A22 22 0 0 0 -54.05 -166.01 Z"/></clipPath></defs>
+<path d="M-60.00 -154.34 L-71.56 -131.71 A20 20 0 0 0 -36.92 -111.69 L-23.08 -133.01" fill="none" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(1.7 2.8)"/>
+<path d="M-54.05 -166.01 L-71.56 -131.71 A20 20 0 0 0 -36.92 -111.69 L-15.95 -143.99 A22 22 0 0 0 -54.05 -166.01 Z" fill="#D9654F"/>
+<g clip-path="url(#c1)">
+<path d="M-27.05 -166.99 L-47.01 -132.6 A20 20 0 0 0 -13.47 -110.8 L9.85 -143.01 A22 22 0 0 0 -27.05 -166.99 Z" fill="#B14A45"/>
+</g>
+<path d="M-60.00 -154.34 L-71.56 -131.71 A20 20 0 0 0 -36.92 -111.69 L-23.08 -133.01" fill="none" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g clip-path="url(#c2)">
+<path d="M-70.2 -154 L-10.2 -138" fill="none" stroke="#B14A45" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
+<path d="M-81.12 -135.1 L-21.12 -119.1" fill="none" stroke="#B14A45" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
+<path d="M-35 -155 L-54.24 -121.7" fill="none" stroke="#B14A45" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity="0.7"/>
+</g>
+<path d="M-33.67 -113.33 C-35.87 -115.81 -68.52 -134.67 -71.77 -135.34 C-75.02 -136 -79.24 -124.7 -77.04 -122.22 C-74.84 -119.73 -45.66 -102.87 -42.41 -102.2 C-39.15 -101.54 -31.47 -110.84 -33.67 -113.33 Z" fill="#7A2F35" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(1.7 2.8)"/>
+<path d="M-33.67 -113.33 C-35.87 -115.81 -68.52 -134.67 -71.77 -135.34 C-75.02 -136 -79.24 -124.7 -77.04 -122.22 C-74.84 -119.73 -45.66 -102.87 -42.41 -102.2 C-39.15 -101.54 -31.47 -110.84 -33.67 -113.33 Z" fill="#B14A45" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="360" viewBox="-192 -448 384 480">
+<defs><clipPath id="c1"><path d="M15.95 -143.99 L36.92 -111.69 A20 20 0 0 0 71.56 -131.71 L54.05 -166.01 A22 22 0 0 0 15.95 -143.99 Z"/></clipPath><clipPath id="c2"><path d="M15.95 -143.99 L36.92 -111.69 A20 20 0 0 0 71.56 -131.71 L54.05 -166.01 A22 22 0 0 0 15.95 -143.99 Z"/></clipPath></defs>
+<path d="M23.08 -133.01 L36.92 -111.69 A20 20 0 0 0 71.56 -131.71 L60.00 -154.34" fill="none" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(1.7 2.8)"/>
+<path d="M15.95 -143.99 L36.92 -111.69 A20 20 0 0 0 71.56 -131.71 L54.05 -166.01 A22 22 0 0 0 15.95 -143.99 Z" fill="#D9654F"/>
+<g clip-path="url(#c1)">
+<path d="M41.77 -145.07 L60.39 -112.67 A20 20 0 0 0 96.09 -130.73 L81.03 -164.93 A22 22 0 0 0 41.77 -145.07 Z" fill="#B14A45"/>
+</g>
+<path d="M23.08 -133.01 L36.92 -111.69 A20 20 0 0 0 71.56 -131.71 L60.00 -154.34" fill="none" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<g clip-path="url(#c2)">
+<path d="M10.2 -154 L70.2 -138" fill="none" stroke="#B14A45" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
+<path d="M21.12 -135.1 L81.12 -119.1" fill="none" stroke="#B14A45" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" opacity="0.8"/>
+<path d="M35 -155 L54.24 -121.7" fill="none" stroke="#B14A45" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" opacity="0.7"/>
+</g>
+<path d="M71.77 -135.34 C68.52 -134.67 35.87 -115.81 33.67 -113.33 C31.47 -110.84 39.15 -101.54 42.41 -102.2 C45.66 -102.87 74.84 -119.73 77.04 -122.22 C79.24 -124.7 75.02 -136 71.77 -135.34 Z" fill="#7A2F35" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(1.7 2.8)"/>
+<path d="M71.77 -135.34 C68.52 -134.67 35.87 -115.81 33.67 -113.33 C31.47 -110.84 39.15 -101.54 42.41 -102.2 C45.66 -102.87 74.84 -119.73 77.04 -122.22 C79.24 -124.7 75.02 -136 71.77 -135.34 Z" fill="#B14A45" stroke="#7A2F35" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
