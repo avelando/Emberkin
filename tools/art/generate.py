@@ -1,5 +1,8 @@
+import accessories
 import buildings
 import characters
+import faces
+import hair
 import homestead
 import icons
 import outfits
@@ -10,16 +13,10 @@ import world
 def build_characters():
 	for view in characters.VIEWS:
 		characters.body_parts(view)
-		outfits.everyday(view)
-		outfits.farmer(view)
-		outfits.lumberjack(view)
-		outfits.builder(view)
-		outfits.tailor(view)
-		outfits.winter(view)
-	characters.faces()
-	for style in ("short", "bob", "tails"):
-		characters.hair_front_view(style)
-		characters.hair_back_view(style)
+		hair.build_hair(view)
+		accessories.build_accessories(view)
+		outfits.build_outfits(view)
+	faces.faces()
 	outfits.tools()
 
 

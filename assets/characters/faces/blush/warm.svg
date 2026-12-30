@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="384" viewBox="-192 -480 384 512">
+<defs><radialGradient id="g1"><stop offset="0" stop-color="#F4677A" stop-opacity="0.75"/><stop offset="0.55" stop-color="#F4677A" stop-opacity="0.52"/><stop offset="1" stop-color="#F4677A" stop-opacity="0"/></radialGradient><radialGradient id="g2"><stop offset="0" stop-color="#F4677A" stop-opacity="0.75"/><stop offset="0.55" stop-color="#F4677A" stop-opacity="0.52"/><stop offset="1" stop-color="#F4677A" stop-opacity="0"/></radialGradient></defs>
+<path d="M-107 -196 A27 17 0 1 0 -53 -196 A27 17 0 1 0 -107 -196 Z" fill="url(#g1)"/>
+<path d="M-86 -201 L-91 -192" fill="none" stroke="#F4677A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+<path d="M-76 -201 L-81 -192" fill="none" stroke="#F4677A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+<path d="M-66 -201 L-71 -192" fill="none" stroke="#F4677A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+<path d="M78 -196 A22 17 0 1 0 122 -196 A22 17 0 1 0 78 -196 Z" fill="url(#g2)"/>
+<path d="M94 -201 L89 -192" fill="none" stroke="#F4677A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+<path d="M104 -201 L99 -192" fill="none" stroke="#F4677A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+<path d="M114 -201 L109 -192" fill="none" stroke="#F4677A" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/>
+</svg>

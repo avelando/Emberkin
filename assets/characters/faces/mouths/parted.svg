@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="384" viewBox="-192 -480 384 512">
+<defs><clipPath id="c1"><path d="M-1 -192 Q9 -195 19 -192 Q17 -178 9 -178 Q1 -178 -1 -192 Z"/></clipPath></defs>
+<path d="M-1 -192 Q9 -195 19 -192 Q17 -178 9 -178 Q1 -178 -1 -192 Z" fill="#93324A" stroke="#462629" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g clip-path="url(#c1)">
+<path d="M1 -178 A8 5 0 1 0 17 -178 A8 5 0 1 0 1 -178 Z" fill="#F4868F"/>
+</g>
+<path d="M-1 -192 Q9 -195 19 -192 Q17 -178 9 -178 Q1 -178 -1 -192 Z" fill="none" stroke="#462629" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

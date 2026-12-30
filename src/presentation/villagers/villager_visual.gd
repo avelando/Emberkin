@@ -4,17 +4,18 @@ extends Node2D
 enum Facing { FRONT, BACK }
 
 const PARTS_ROOT: String = "res://assets/characters/"
-const PART_SCALE: float = 1.0 / 3.0
+const DATA: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
+const CANVAS_WIDTH_UNITS: float = 384.0
 const TOOL_SCALE: float = 1.0 / 2.64
 const UNIT: float = 0.25
-const CANVAS_ORIGIN: Vector2 = Vector2(-48.0, -112.0)
+const CANVAS_ORIGIN: Vector2 = Vector2(-48.0, -120.0)
 const TOOL_ORIGIN: Vector2 = Vector2(-24.0, -42.0)
-const NECK: Vector2 = Vector2(0.0, -45.0)
-const ARM_NEAR: Vector2 = Vector2(-9.25, -38.25)
-const ARM_FAR: Vector2 = Vector2(8.75, -38.75)
-const LEG_NEAR: Vector2 = Vector2(-5.75, -21.0)
-const LEG_FAR: Vector2 = Vector2(5.25, -21.5)
-const HAND_NEAR: Vector2 = Vector2(-16.0, -25.5)
+const NECK: Vector2 = Vector2(0.0, -41.0)
+const ARM_NEAR: Vector2 = Vector2(-10.75, -35.25)
+const ARM_FAR: Vector2 = Vector2(10.75, -35.5)
+const LEG_NEAR: Vector2 = Vector2(-5.5, -18.0)
+const LEG_FAR: Vector2 = Vector2(5.0, -18.5)
+const HAND_NEAR: Vector2 = Vector2(-17.25, -24.5)
 const TOOL_REST_DEGREES: float = -32.0
 const WALK_PERIOD: float = 0.6
 const WORK_PERIOD: float = 0.9
@@ -27,21 +28,22 @@ const WARM_PERIOD: float = 0.7
 const CHAT_PERIOD: float = 2.2
 const WAVE_PERIOD: float = 0.5
 const WALK_LEAN_DEGREES: float = 3.5
-const SIT_DROP: float = 11.0
-const CARRY_POSITION: Vector2 = Vector2(7.0, -29.0)
-const CARRY_POSITION_BACK: Vector2 = Vector2(16.0, -31.0)
+const SIT_DROP: float = 9.0
+const WAVE_REACH: float = 4.0
+const CARRY_POSITION: Vector2 = Vector2(7.0, -25.0)
+const CARRY_POSITION_BACK: Vector2 = Vector2(16.0, -27.0)
 const CARRY_SIZE: float = 30.0
 
 var animation: StringName = &"idle"
 var playing: bool = true
 
 var _time: float = 0.0
-var _skin: Color = Color("#ffd9bd")
-var _hair_color: Color = Color("#a46e48")
-var _hair_style: StringName = &"short"
+var _look: VillagerLook = VillagerLook.new()
 var _outfit: StringName = &"everyday"
 var _expression: StringName = &"neutral"
 var _shown_face: StringName = &""
+var _shown_blink: bool = false
+var _is_hatted: bool = false
 var _tool: StringName = &""
 var _winter: bool = false
 var _facing: Facing = Facing.FRONT
@@ -80,11 +82,17 @@ func _process(delta: float) -> void:
 
 
 func set_appearance(skin: Color, hair_style: StringName, hair_color: Color) -> void:
-	if skin == _skin and hair_style == _hair_style and hair_color == _hair_color:
+	var look := _look.duplicate_look()
+	look.skin = skin
+	look.hair_style = hair_style
+	look.hair_color = hair_color
+	set_look(look)
+
+
+func set_look(look: VillagerLook) -> void:
+	if look.matches(_look):
 		return
-	_skin = skin
-	_hair_style = hair_style
-	_hair_color = hair_color
+	_look = look.duplicate_look()
 	_refresh()
 
 
@@ -152,6 +160,18 @@ func get_expression() -> StringName:
 	return _expression
 
 
+func get_look() -> VillagerLook:
+	return _look.duplicate_look()
+
+
+func is_hat_shown() -> bool:
+	return _is_hatted
+
+
+func get_part_texture(sprite_name: StringName) -> Texture2D:
+	return _sprites[sprite_name].texture
+
+
 func get_carried() -> Texture2D:
 	return _carried
 
@@ -184,8 +204,11 @@ func _build_rig() -> void:
 	_add_joint(&"leg_near", [&"leg_near_skin", &"leg_near_outfit"])
 	_add_joint(&"torso", [&"torso_skin", &"torso_outfit", &"torso_winter"])
 	_add_joint(&"arm_near", [&"arm_near_skin", &"arm_near_outfit", &"arm_near_winter"])
-	_add_joint(&"neck", [&"scarf"])
-	_add_joint(&"head", [&"head_skin", &"face", &"hair_front", &"hat"])
+	_add_joint(&"neck", [&"neck_accessory", &"scarf"])
+	_add_joint(&"head", [
+		&"head_skin", &"blush", &"eye_iris", &"eye_lines", &"mouth",
+		&"hair_front", &"hair_top", &"brows", &"accessory", &"hat", &"effect",
+	])
 	_tool_joint = Node2D.new()
 	_joints[&"arm_near"].add_child(_tool_joint)
 	_joints[&"arm_near"].move_child(_tool_joint, 0)
@@ -208,7 +231,6 @@ func _add_joint(joint_name: StringName, sprite_names: Array[StringName]) -> void
 	_joints[joint_name] = joint
 	for sprite_name: StringName in sprite_names:
 		var sprite := _create_sprite()
-		sprite.scale = Vector2.ONE * PART_SCALE
 		joint.add_child(sprite)
 		_sprites[sprite_name] = sprite
 
@@ -250,6 +272,8 @@ func _set_part(sprite_name: StringName, path: String, tint: Color = Color.WHITE)
 	sprite.texture = part.texture
 	sprite.offset = part.offset
 	sprite.self_modulate = tint
+	if sprite_name != &"tool" and part.full_size.x > 0:
+		sprite.scale = Vector2.ONE * (UNIT * CANVAS_WIDTH_UNITS / part.full_size.x)
 
 
 func _refresh() -> void:
@@ -257,21 +281,22 @@ func _refresh() -> void:
 	var outfit_path := "outfits/%s/%s/" % [_outfit, view]
 	var winter_path := "outfits/winter/%s/" % view
 	for limb: String in ["arm_near", "arm_far", "leg_near", "leg_far"]:
-		_set_part(StringName(limb + "_skin"), "%s/%s" % [view, limb], _skin)
+		_set_part(StringName(limb + "_skin"), "%s/%s" % [view, limb], _look.skin)
 		_set_part(StringName(limb + "_outfit"), outfit_path + limb)
 	for limb: String in ["arm_near", "arm_far"]:
 		_set_part(StringName(limb + "_winter"), winter_path + limb if _winter else "")
-	_set_part(&"torso_skin", "%s/torso" % view, _skin)
+	_set_part(&"torso_skin", "%s/torso" % view, _look.skin)
 	_set_part(&"torso_outfit", outfit_path + "torso")
 	_set_part(&"torso_winter", winter_path + "torso" if _winter else "")
 	_set_part(&"scarf", winter_path + "scarf" if _winter else "")
-	_set_part(&"head_skin", "%s/head" % view, _skin)
-	_set_part(&"hair_behind", "%s/hair_%s_behind" % [view, _hair_style], _hair_color)
-	_set_part(&"hair_front", "%s/hair_%s_front" % [view, _hair_style], _hair_color)
-	_set_part(&"hat", (winter_path if _winter else outfit_path) + "hat")
+	_set_part(&"head_skin", "%s/head" % view, _look.skin)
+	_set_part(&"hat", _hat_path(outfit_path, winter_path))
+	_is_hatted = _sprites[&"hat"].texture != null
+	_set_hair(view)
+	_set_accessory(view)
 	_set_part(&"tool", "tools/%s" % _tool if _tool != &"" else "")
 	_shown_face = &""
-	_set_part(&"face", "")
+	_clear_face()
 	_rig.scale.x = -1.0 if _mirrored else 1.0
 	var is_front := _facing == Facing.FRONT
 	_raise_near_arm(false)
@@ -290,11 +315,59 @@ func _refresh() -> void:
 	_apply_pose()
 
 
-func _set_face(expression: StringName) -> void:
-	if _facing != Facing.FRONT or _shown_face == expression:
+func _hat_path(outfit_path: String, winter_path: String) -> String:
+	if not _winter:
+		return outfit_path + "hat"
+	if ResourceLoader.exists(PARTS_ROOT + outfit_path + "winter_hat.svg"):
+		return outfit_path + "winter_hat"
+	return winter_path + "hat"
+
+
+func _set_hair(view: String) -> void:
+	for layer: String in ["behind", "front"]:
+		var path := "%s/hair/%s_%s" % [view, _look.hair_style, layer]
+		if _is_hatted and ResourceLoader.exists(PARTS_ROOT + path + "_capped.svg"):
+			path += "_capped"
+		_set_part(StringName("hair_" + layer), path, _look.hair_color)
+	_set_part(&"hair_top", "" if _is_hatted else "%s/hair/%s_top" % [view, _look.hair_style], _look.hair_color)
+
+
+func _set_accessory(view: String) -> void:
+	_set_part(&"accessory", "")
+	_set_part(&"neck_accessory", "")
+	var accessory := _look.accessory
+	if accessory == null or accessory.excluded_hair.has(_look.hair_style):
 		return
-	_shown_face = expression
-	_set_part(&"face", "faces/%s" % expression)
+	if _is_hatted and DATA.slots_hidden_by_hat.has(accessory.slot):
+		return
+	if _winter and DATA.slots_hidden_by_winter.has(accessory.slot):
+		return
+	var sprite_name := &"neck_accessory" if accessory.slot == &"neck" else &"accessory"
+	_set_part(sprite_name, "%s/accessories/%s" % [view, accessory.id])
+
+
+func _clear_face() -> void:
+	for sprite_name: StringName in [&"blush", &"eye_iris", &"eye_lines", &"mouth", &"brows", &"effect"]:
+		_set_part(sprite_name, "")
+
+
+func _set_face(expression_id: StringName, blinking: bool) -> void:
+	if _facing != Facing.FRONT or (_shown_face == expression_id and _shown_blink == blinking):
+		return
+	_shown_face = expression_id
+	_shown_blink = blinking
+	var expression := DATA.expression_of(expression_id)
+	if expression == null:
+		expression = DATA.expression_of(&"neutral")
+	var eyes := _look.eyes if expression.eyes == &"" else expression.eyes
+	if blinking:
+		eyes = &"closed"
+	_set_part(&"eye_iris", "faces/eyes/%s_iris" % eyes, _look.eye_color)
+	_set_part(&"eye_lines", "faces/eyes/%s_lines" % eyes)
+	_set_part(&"mouth", "faces/mouths/%s" % (_look.mouth if expression.mouth == &"" else expression.mouth))
+	_set_part(&"blush", "faces/blush/%s" % expression.blush)
+	_set_part(&"brows", "faces/brows/%s" % expression.brows if expression.brows != &"" else "", DATA.brow_color_of(_look.hair_color))
+	_set_part(&"effect", "faces/effects/%s" % expression.effect if expression.effect != &"" else "")
 
 
 func _apply_pose() -> void:
@@ -306,6 +379,7 @@ func _apply_pose() -> void:
 	var lean := 0.0
 	var head_tilt := 0.0
 	var tool_world := TOOL_REST_DEGREES * direction
+	var reach := 0.0
 	_arm_near_angle = 0.0
 	_arm_far_angle = 0.0
 	_leg_near_angle = 0.0
@@ -327,7 +401,30 @@ func _apply_pose() -> void:
 			tool_world += _arm_near_angle * 0.5
 		&"work":
 			var phase := fposmod(_time / WORK_PERIOD, 1.0)
-			if _tool == &"scissors" or _tool == &"":
+			var style := DATA.work_style_of(_tool) if _tool != &"" else &"fiddle"
+			if style == &"play":
+				var strum := sin(phase * TAU * 3.0)
+				_arm_near_angle = (-52.0 + 16.0 * strum) * direction
+				_arm_far_angle = -62.0 * direction
+				tool_world = 48.0 * direction
+				bob = -1.4 * absf(sin(phase * TAU))
+				head_tilt = 6.0 * sin(phase * TAU)
+			elif style == &"hold":
+				var drift := sin(phase * TAU)
+				_arm_near_angle = (-50.0 + 4.0 * drift) * direction
+				_arm_far_angle = (-40.0 + 3.0 * drift) * direction
+				tool_world = (38.0 + 5.0 * drift) * direction
+				bob = 0.5 * drift
+				head_tilt = 3.0 * drift
+			elif style == &"saw":
+				var stroke := sin(phase * TAU * 2.0)
+				_arm_near_angle = (-54.0 + 24.0 * stroke) * direction
+				_arm_far_angle = -48.0 * direction
+				tool_world = (96.0 + 6.0 * stroke) * direction
+				bob = 1.4 * absf(stroke)
+				lean = 6.0
+				head_tilt = 3.0 * stroke
+			elif style == &"fiddle":
 				var fiddle := sin(phase * TAU * 2.0)
 				_arm_near_angle = (-48.0 + 14.0 * fiddle) * direction
 				_arm_far_angle = (-30.0 - 12.0 * fiddle) * direction
@@ -372,7 +469,8 @@ func _apply_pose() -> void:
 			head_tilt = 6.0 * sin(_time / CHAT_PERIOD * TAU * 2.0)
 		&"wave":
 			var wave := sin(_time / WAVE_PERIOD * TAU)
-			_arm_near_angle = (106.0 + 18.0 * wave) * direction
+			_arm_near_angle = (78.0 + 16.0 * wave) * direction
+			reach = -WAVE_REACH * direction
 			_arm_far_angle = -4.0
 			bob = -1.0 * absf(wave)
 			head_tilt = -5.0 * direction
@@ -392,7 +490,7 @@ func _apply_pose() -> void:
 	_pose_joint(&"leg_far", lower, _leg_far_angle)
 	_pose_joint(&"leg_near", lower, _leg_near_angle)
 	_pose_joint(&"torso", upper, 0.0)
-	_pose_joint(&"arm_near", upper, _arm_near_angle)
+	_pose_joint(&"arm_near", upper + Vector2(reach, 0.0), _arm_near_angle)
 	_pose_joint(&"neck", upper, 0.0)
 	_pose_joint(&"head", upper, head_tilt)
 	_joints[&"torso"].scale = Vector2(1.0 + squash, 1.0 - squash)
@@ -400,8 +498,10 @@ func _apply_pose() -> void:
 	_joints[&"carry"].visible = _carried != null
 	_rig.rotation_degrees = -lean if _mirrored else lean
 	_tool_joint.rotation_degrees = tool_world - _arm_near_angle
-	var blinking := _expression == &"neutral" and animation == &"idle" and playing and fposmod(_time, BLINK_PERIOD) > BLINK_PERIOD - BLINK_LENGTH
-	_set_face(&"closed" if blinking else _expression)
+	var expression := DATA.expression_of(_expression)
+	var keeps_own_eyes := expression == null or expression.eyes == &""
+	var blinking := keeps_own_eyes and playing and fposmod(_time, BLINK_PERIOD) > BLINK_PERIOD - BLINK_LENGTH
+	_set_face(_expression, blinking)
 	_raise_near_arm(animation == &"wave")
 
 
