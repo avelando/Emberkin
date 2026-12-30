@@ -4,6 +4,8 @@ config_version=5
 
 config/name="Emberkin"
 config/version="0.1.0"
+config/icon="res://assets/branding/icon.svg"
+boot_splash/bg_color=Color(0.239, 0.227, 0.361, 1)
 run/main_scene="res://src/presentation/village/village_scene.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 

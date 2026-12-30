@@ -5,6 +5,7 @@ const SYNC_INTERVAL_SECONDS := 0.5
 
 var session: VillageSession
 var interface: ManagementInterface
+var director: VillagerDirector
 var _elapsed_since_sync := 0.0
 var _season_id: StringName = &""
 
@@ -66,6 +67,10 @@ func _on_village_opened(simulation: VillageSimulation) -> void:
 	if is_first:
 		interaction.setup(map, camera)
 	synchronize()
+	if director == null:
+		director = VillagerDirector.new()
+		add_child(director)
+	director.setup(simulation, map)
 	camera.focus_on(simulation.catalog.map.campfire_cell)
 
 
@@ -101,7 +106,8 @@ func _on_building_focus_requested(building_id: int) -> void:
 		camera.focus_on(building.cell)
 
 
-func _on_villager_selected(_villager_id: int) -> void:
+func _on_villager_selected(villager_id: int) -> void:
+	director.greet(villager_id)
 	interface.open_panel(Hud.POPULATION)
 
 

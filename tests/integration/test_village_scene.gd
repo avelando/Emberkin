@@ -22,6 +22,7 @@ func test_new_village_is_shown() -> void:
 	_open(new_session())
 	var state := _scene.session.simulation.state
 	assert_equal(_scene.session.status, VillageSession.Status.RUNNING, "session is started by the scene")
+	assert_equal(_scene.director.get_actor_count(), 15, "every villager is on the map")
 	for building in state.buildings:
 		assert_true(_scene.map.get_building_view(building.id).texture != null, "%s has art" % building.definition_id)
 	for tree in state.trees:
