@@ -1,5 +1,7 @@
 # Arquitetura do Emberkin
 
+Lares, alimentos e serviços têm regras próprias em [households.md](households.md).
+
 ## Camadas
 
 | Camada | Diretório | Responsabilidade | Pode depender de |

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const ROOT := "res://tests"
+const SLOW_TEST_MS := 5000
 
 
 func _initialize() -> void:
@@ -13,8 +14,8 @@ func _run() -> void:
 	var executed := 0
 	var assertions := 0
 	var failed := 0
-	var paths := _select_scripts(filter, shard)
-	print("%d test files" % paths.size())
+	var paths := _select_scripts(filter)
+	var position := 0
 	for path in paths:
 		var script := load(path) as GDScript
 		if script == null or not script.can_instantiate():
@@ -25,10 +26,18 @@ func _run() -> void:
 			var method_name: String = method["name"]
 			if not method_name.begins_with("test_"):
 				continue
+			var is_selected := shard.size() != 2 or position % int(shard[1]) == int(shard[0])
+			position += 1
+			if not is_selected:
+				continue
 			var test_case := script.new() as TestCase
+			var started_ms := Time.get_ticks_msec()
 			await test_case.before_each()
 			await test_case.call(method_name)
 			await test_case.after_each()
+			var elapsed_ms := Time.get_ticks_msec() - started_ms
+			if elapsed_ms >= SLOW_TEST_MS:
+				print("SLOW %d ms %s::%s" % [elapsed_ms, path.get_file(), method_name])
 			executed += 1
 			assertions += test_case.assertions
 			if test_case.assertions == 0:
@@ -50,15 +59,11 @@ func _read_option(prefix: String) -> String:
 	return ""
 
 
-func _select_scripts(filter: String, shard: PackedStringArray) -> PackedStringArray:
+func _select_scripts(filter: String) -> PackedStringArray:
 	var selected: PackedStringArray = []
-	var position := 0
 	for path in _find_test_scripts(ROOT):
-		if not filter.is_empty() and not path.contains(filter):
-			continue
-		if shard.size() != 2 or position % int(shard[1]) == int(shard[0]):
+		if filter.is_empty() or path.contains(filter):
 			selected.append(path)
-		position += 1
 	return selected
 
 

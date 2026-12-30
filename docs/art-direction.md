@@ -4,6 +4,23 @@
 
 Super Chibi 2D, acolhedor, com formas arredondadas e poucos detalhes. A cabeça ocupa cerca de metade da altura do personagem. Contornos são coloridos (tom mais escuro da própria peça), nunca pretos. Cada peça usa cor base, uma sombra e, no máximo, um brilho. Luz vem do alto, à esquerda.
 
+### Personagens
+
+- Cabeça muito grande, larga e macia, com cerca de 60% da altura total. Rosto achatado, de queixo largo e bochechas suaves.
+- Olhos grandes, baixos e afastados, com pálpebra superior marcada, íris em dois ou três tons e brilho simples.
+- Boca minúscula e delicada, próxima da linha dos olhos. Nariz ausente ou quase invisível.
+- Cabelo com silhueta própria: franja definida, mechas que emolduram o rosto e volume que ultrapassa os ombros nos penteados longos. Poucas linhas internas.
+- Corpo pequeno e simples, em forma de sino, com pernas curtas e pés arredondados.
+- Contorno fino, escuro e quente, com espessura uniforme na escala final. Cores chapadas com uma sombra discreta.
+- Referências externas servem só para proporção e linguagem de formas. Nenhum personagem, roupa ou acessório existente é reproduzido.
+
+### Edificações e terreno
+
+- Volume evidente: paredes em dois tons de luz, telhados grossos com espessura visível, beirais com sombra, oclusão junto ao chão e sombra projetada para sudeste.
+- Materiais com textura pintada: veios e pregos na madeira, telhas individuais com variação, pedras irregulares, palha, tecido e reboco gasto.
+- Terreno com relevo leve: tufos, manchas, flores, margens de rio com barranco e água em camadas.
+- A textura nunca compete com a silhueta. Em tamanho de celular, a edificação precisa ser reconhecida em um segundo.
+
 ## Perspectiva
 
 Pseudo-isométrica 2:1. Bloco de 128x64. Verticais permanecem verticais. Paredes visíveis: sudoeste (iluminada) e sudeste (sombreada).

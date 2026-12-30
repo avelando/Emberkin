@@ -38,8 +38,9 @@ def main():
         path for path in (ROOT / "tests").rglob("test_*.gd")
         if path.name != "test_case.gd" and options.filter in "res://" + path.relative_to(ROOT).as_posix()
     ]
+    declared = sum(len(re.findall(r"^func test_\w+", path.read_text(encoding="utf-8"), re.M)) for path in expected)
     affordable = max(1, min(MAXIMUM_SHARDS, available_megabytes() // MEGABYTES_PER_PROCESS))
-    shards = max(1, min(options.shards or affordable, len(expected)))
+    shards = max(1, min(options.shards or affordable, declared))
     command = [options.godot, "--headless", "--path", str(ROOT), "--script", "res://tests/run_tests.gd", "--"]
     started = time.monotonic()
     processes = [
@@ -50,23 +51,21 @@ def main():
         for index in range(shards)
     ]
     outputs = [process.communicate()[0] for process in processes]
-    files = tests = assertions = failed = 0
+    tests = assertions = failed = 0
     broken = False
     for process, output in zip(processes, outputs):
         for line in output.splitlines():
-            if re.search(r"^FAIL|ERROR|^PERF|leaked", line):
+            if re.search(r"^FAIL|ERROR|^PERF|^SLOW|leaked", line):
                 print(line)
-        count = re.search(r"^(\d+) test files", output, re.M)
         summary = re.search(r"^(\d+) tests, (\d+) assertions, (\d+) failed", output, re.M)
-        if process.returncode != 0 or not count or not summary:
+        if process.returncode != 0 or not summary:
             broken = True
-        if count and summary:
-            files += int(count[1])
+        if summary:
             tests += int(summary[1])
             assertions += int(summary[2])
             failed += int(summary[3])
-    complete = files == len(expected)
-    print(f"{files}/{len(expected)} files, {tests} tests, {assertions} assertions, {failed} failed, {shards} shards, {time.monotonic() - started:.0f}s")
+    complete = tests == declared
+    print(f"{len(expected)} files, {tests}/{declared} tests, {assertions} assertions, {failed} failed, {shards} shards, {time.monotonic() - started:.0f}s")
     sys.exit(1 if broken or failed or not complete else 0)
 
 
