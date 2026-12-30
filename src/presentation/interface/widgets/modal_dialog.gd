@@ -21,7 +21,7 @@ func _init() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
-	panel.theme_type_variation = EmberTheme.DRAWER
+	panel.theme_type_variation = EmberTheme.DIALOG
 	panel.custom_minimum_size.x = UiMetrics.DIALOG_WIDTH
 	center.add_child(panel)
 	var layout := UiBuild.column(UiMetrics.LARGE_GAP)

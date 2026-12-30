@@ -29,6 +29,13 @@ func test_needs_are_ordered_and_limited() -> void:
 	assert_equal(lines[1], "Not enough firewood to keep warm!", "critical second")
 
 
+func test_supply_needs_describe_hunger_and_cold() -> void:
+	var hungry := {"id": &"food", "severity": NeedsSystem.Severity.WARNING, "details": {"available": 150, "hunger_permille": 100}}
+	var cold := {"id": &"firewood", "severity": NeedsSystem.Severity.WARNING, "details": {"available": 189, "cold_permille": 80}}
+	assert_equal(UiText.need(catalog, hungry), "Villagers are still hungry.", "hunger")
+	assert_equal(UiText.need(catalog, cold), "Villagers are feeling the cold.", "cold")
+
+
 func test_population_panel_numbers_and_limits() -> void:
 	var session := start_session()
 	var interface := open_interface(session)
@@ -87,7 +94,7 @@ func test_build_panel_highlights_what_is_missing() -> void:
 	assert_true(card.button.disabled, "unavailable")
 	assert_equal(card.get_status_text(), "Not enough resources.\nMissing: Wood 20", "reason")
 	assert_equal(card.cost.chip_texts(), PackedStringArray(["Wood 30 (−20)"]), "cost")
-	assert_false(interface.build_panel.cards[&"warehouse"].button.visible, "already built")
+	assert_false(interface.build_panel.cards[&"warehouse"].visible, "permanent buildings are hidden")
 	assert_false(interface.build_panel.cards.has(&"missing"), "only catalog")
 	set_amount(session.simulation, &"wood", 80)
 	interface.refresh()
@@ -357,6 +364,31 @@ func test_command_feedback_in_both_languages() -> void:
 	assert_equal(UiText.describe_result(catalog, camp), "O acampamento precisa desse espaço.", "reason")
 
 
+func test_the_village_stays_touchable_around_the_interface() -> void:
+	var session := start_session()
+	var interface := open_interface(session)
+	var tree := Engine.get_main_loop() as SceneTree
+	await tree.process_frame
+	await tree.process_frame
+	var screen := interface.root.size
+	for point: Vector2 in [screen / 2.0, Vector2(screen.x - 250.0, screen.y / 2.0), Vector2(screen.x / 2.0, screen.y - 40.0 - UiMetrics.TOUCH_TARGET * 2)]:
+		assert_equal(_blockers(interface.root, point), PackedStringArray(), "free at %s of %s" % [point, screen])
+	interface.open_panel(Hud.BUILD)
+	await tree.process_frame
+	await tree.process_frame
+	assert_equal(_blockers(interface.root, screen / 2.0), PackedStringArray(), "a panel leaves the middle free")
+	assert_false(_blockers(interface.root, Vector2(screen.x - 250.0, screen.y / 2.0)).is_empty(), "and covers its side")
+
+
+func test_a_summary_from_before_the_interface_is_still_shown() -> void:
+	start_session()
+	clock.sleep(3600)
+	var session := start_session()
+	run_catch_up(session)
+	var interface := open_interface(session)
+	assert_true(interface.summary_dialog.visible, "shown")
+
+
 func test_touch_targets_and_safe_area() -> void:
 	var session := start_session()
 	var interface := open_interface(session)
@@ -370,6 +402,19 @@ func test_touch_targets_and_safe_area() -> void:
 	assert_equal(insets, Vector4(88, 0, 0, 42), "notch and home bar")
 	interface.safe_area.apply_insets(insets)
 	assert_equal(interface.safe_area.get_theme_constant(&"margin_left"), 100, "margin applied")
+
+
+func _blockers(node: Node, point: Vector2) -> PackedStringArray:
+	var names: PackedStringArray = []
+	var control := node as Control
+	if control != null:
+		if not control.visible:
+			return names
+		if control.mouse_filter != Control.MOUSE_FILTER_IGNORE and control.get_global_rect().has_point(point):
+			names.append(control.get_class())
+	for child in node.get_children():
+		names.append_array(_blockers(child, point))
+	return names
 
 
 func _chip(interface: ManagementInterface, resource_id: StringName) -> ResourceChip:

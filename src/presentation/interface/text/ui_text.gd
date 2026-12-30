@@ -96,6 +96,10 @@ static func need(catalog: GameCatalog, entry: Dictionary) -> String:
 	var is_supply := id == &"food" or id == &"firewood"
 	if is_supply and entry["severity"] == NeedsSystem.Severity.CRITICAL:
 		key += ".critical"
+	elif details.get("hunger_permille", 0) > 0:
+		key += ".hungry"
+	elif details.get("cold_permille", 0) > 0:
+		key += ".cold"
 	var values := details.duplicate()
 	if id == &"storage":
 		var names: PackedStringArray = []

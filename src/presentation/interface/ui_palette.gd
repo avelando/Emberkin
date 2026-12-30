@@ -15,8 +15,8 @@ const ROOF := Color("b14a45")
 const OUTLINE := Color("5b3b3a")
 const SHADE := Color(0.24, 0.14, 0.12, 0.55)
 const BADGE_COLORS: Array[Color] = [
-	Color("a56a43"),
 	Color("b14a45"),
+	Color("a56a43"),
 	Color("c4542a"),
 	Color("3f7a55"),
 	Color("4b7ba3"),

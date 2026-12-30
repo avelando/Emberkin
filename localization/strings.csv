@@ -64,12 +64,14 @@ block.missing_inputs,Missing materials,Faltam materiais
 block.storage_full,Storage is full,Estoque cheio
 block.no_mature_trees,No grown trees nearby,Não há árvores crescidas
 block.out_of_season,Nothing grows this season,Nada cresce nesta estação
-need.food,Food is running low: {available} in stock.,A comida está acabando: {available} no estoque.
+need.food,Low on food: {available} in stock.,Pouca comida: {available} no estoque.
+need.food.hungry,Villagers are still hungry.,Os habitantes ainda estão com fome.
 need.food.critical,Not enough food for the next meal!,Não há comida para a próxima refeição!
-need.firewood,Firewood is running low: {available} in stock.,A lenha está acabando: {available} no estoque.
+need.firewood,Low on firewood: {available} in stock.,Pouca lenha: {available} no estoque.
+need.firewood.cold,Villagers are feeling the cold.,Os habitantes estão sentindo frio.
 need.firewood.critical,Not enough firewood to keep warm!,Não há lenha para se aquecer!
-need.winter_clothes,Without winter clothes: {without},Sem agasalho: {without}
-need.housing,Sleeping at the camp: {camping},Dormindo no acampamento: {camping}
+need.winter_clothes,Without coats: {without},Sem agasalho: {without}
+need.housing,At the camp: {camping},No acampamento: {camping}
 need.builders,A construction is waiting for builders.,Há uma obra esperando construtores.
 need.storage,Storage full: {list},Estoque cheio: {list}
 need.season,{season} arrives in {time}.,{season} chega em {time}.
@@ -145,7 +147,7 @@ resource.detail.capacity,Storage space,Espaço no estoque
 resource.detail.reserved,Reserved for works,Reservado para obras
 resource.detail.available,Free to use,Livre para uso
 resource.detail.protected,Protected stock,Estoque protegido
-resource.detail.protected_hint,Production and construction never use the protected amount. Eating and keeping warm still can.,Produção e obras nunca usam a quantidade protegida. Para comer e se aquecer ela continua valendo.
+resource.detail.protected_hint,"Production and works never use it. Eating and heating still can.","Produção e obras não usam essa reserva. Para comer e aquecer, ela vale."
 settings.title,Settings,Ajustes
 settings.language,Language,Idioma
 settings.language.en,English,English

@@ -12,6 +12,8 @@ var _hint: Label
 
 func _init() -> void:
 	super()
+	_row_list = UiBuild.column()
+	body.add_child(_row_list)
 	var card := UiBuild.card()
 	body.add_child(card)
 	var grid := GridContainer.new()
@@ -26,8 +28,6 @@ func _init() -> void:
 		grid.add_child(value)
 		_stat_names[stat] = stat_name
 		_stat_values[stat] = value
-	_row_list = UiBuild.column()
-	body.add_child(_row_list)
 	_hint = UiBuild.label(EmberTheme.SMALL, true)
 	body.add_child(_hint)
 

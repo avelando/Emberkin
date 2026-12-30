@@ -133,7 +133,8 @@ func save_now() -> SaveResult:
 
 
 func flush() -> void:
-	tick()
+	if status == Status.RUNNING:
+		tick()
 	save_now()
 
 
@@ -235,7 +236,8 @@ func _open() -> void:
 
 func _require_decision(problem: SaveProblem) -> void:
 	save_problem = problem
-	_set_status(Status.NEEDS_DECISION)
+	status = Status.NEEDS_DECISION
+	status_changed.emit(status)
 
 
 func _begin_new_village() -> void:

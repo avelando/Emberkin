@@ -49,6 +49,7 @@ func _ready() -> void:
 	if session.status == VillageSession.Status.NOT_STARTED:
 		session.start()
 	_on_status_changed(session.status)
+	_show_unseen_summary()
 	if session.was_recovered_from_backup:
 		toasts.push(UiText.translate("toast.recovered"))
 	refresh()
@@ -163,6 +164,11 @@ func _notification(what: int) -> void:
 		return
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		go_back()
+
+
+func _show_unseen_summary() -> void:
+	if session.status == VillageSession.Status.RUNNING and session.offline_summary != null and not summary_dialog.visible:
+		_on_absence_applied(session.offline_summary, session.offline_window)
 
 
 func _build_tree() -> void:

@@ -50,11 +50,11 @@ func refresh(simulation: VillageSimulation, definition: BuildingDefinition, inde
 	var display_name := UiText.translate(definition.name_key)
 	_badge.show_identity(display_name, level.texture, UiPalette.badge_color(index))
 	_name.text = display_name
-	_detail.text = "%s · %s" % [
-		UiText.translate("build.count", {"count": VillageQueries.count_buildings(simulation, definition.id)}),
-		UiText.translate("build.time", {"time": UiText.duration(level.construction_work_seconds * UiText.MILLISECONDS_PER_SECOND)}),
-	]
 	var is_maxed := option.code == CommandResult.Code.MAX_COUNT_REACHED
+	_detail.text = UiText.translate("build.count", {"count": VillageQueries.count_buildings(simulation, definition.id)})
+	if not is_maxed:
+		var work_time := UiText.duration(level.construction_work_seconds * UiText.MILLISECONDS_PER_SECOND)
+		_detail.text += " · " + UiText.translate("build.time", {"time": work_time})
 	_effects.text = " · ".join(UiText.effects(catalog, level))
 	_effects.visible = not is_maxed and not _effects.text.is_empty()
 	cost.visible = not is_maxed

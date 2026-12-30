@@ -12,6 +12,7 @@ const CARD := &"CardPanel"
 const HUD_CARD := &"HudPanel"
 const DRAWER := &"DrawerPanel"
 const TOAST := &"ToastPanel"
+const DIALOG := &"DialogPanel"
 
 const BODY_SIZE := 22
 const SMALL_SIZE := 20
@@ -75,9 +76,13 @@ func _add_button_variation(variation: StringName, fill: Color, border: Color, te
 
 
 func _build_panels() -> void:
-	_add_panel_variation(DRAWER, _shadowed(_box(UiPalette.CREAM, UiPalette.WOOD, BORDER * 2), 10), UiMetrics.LARGE_GAP)
+	_add_panel_variation(DRAWER, _shadowed(_box(UiPalette.CREAM, UiPalette.WOOD, BORDER * 2), 10), 18)
+	_add_panel_variation(DIALOG, _shadowed(_box(UiPalette.CREAM, UiPalette.WOOD, BORDER * 2), 14), 28)
 	_add_panel_variation(CARD, _box(UiPalette.CREAM_SHADE.lerp(UiPalette.CREAM, 0.45), UiPalette.CREAM_SHADE.darkened(0.12), 2), 12)
-	_add_panel_variation(HUD_CARD, _shadowed(_box(UiPalette.CREAM, UiPalette.WOOD, BORDER), 5), 8)
+	_add_panel_variation(HUD_CARD, _shadowed(_box(UiPalette.CREAM, UiPalette.WOOD, BORDER), 5), 12)
+	var hud_box := get_stylebox(&"panel", HUD_CARD)
+	hud_box.content_margin_top = 6
+	hud_box.content_margin_bottom = 6
 	_add_panel_variation(TOAST, _shadowed(_box(UiPalette.EMBER_PALE, UiPalette.EMBER, BORDER), 6), 12)
 
 

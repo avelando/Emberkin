@@ -13,11 +13,14 @@ func _init() -> void:
 	custom_minimum_size.x = UiMetrics.SIDE_COLUMN_WIDTH
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var layout := UiBuild.column()
+	layout.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(layout)
 	for index in MAXIMUM_ENTRIES:
 		var row := UiBuild.row()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layout.add_child(row)
 		var marker := ColorRect.new()
+		marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		marker.custom_minimum_size = MARKER_SIZE
 		row.add_child(marker)
 		var label := UiBuild.label(EmberTheme.SMALL, true)

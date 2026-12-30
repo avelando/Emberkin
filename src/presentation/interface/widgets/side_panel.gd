@@ -58,5 +58,9 @@ func scroll_to_top() -> void:
 	_scroll.scroll_vertical = 0
 
 
+func scroll_to_end() -> void:
+	_scroll.scroll_vertical = int(_scroll.get_v_scroll_bar().max_value)
+
+
 func can_refresh() -> bool:
 	return session != null and session.simulation != null

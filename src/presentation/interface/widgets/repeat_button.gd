@@ -14,6 +14,7 @@ func _init() -> void:
 	custom_minimum_size = Vector2(UiMetrics.TOUCH_TARGET, UiMetrics.TOUCH_TARGET)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	focus_mode = Control.FOCUS_NONE
+	add_theme_font_size_override(&"font_size", UiMetrics.STEP_SYMBOL_SIZE)
 	_timer = Timer.new()
 	add_child(_timer)
 	_timer.timeout.connect(_on_timeout)

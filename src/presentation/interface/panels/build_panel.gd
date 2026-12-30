@@ -21,7 +21,9 @@ func refresh() -> void:
 			continue
 		var card := _card_for(definition.id)
 		card.refresh(simulation, definition, index)
-		if VillageQueries.check_build_option(simulation, definition).code == CommandResult.Code.MAX_COUNT_REACHED:
+		var is_maxed := VillageQueries.check_build_option(simulation, definition).code == CommandResult.Code.MAX_COUNT_REACHED
+		card.visible = definition.is_demolishable or not is_maxed
+		if is_maxed:
 			maxed.append(card)
 		else:
 			open.append(card)

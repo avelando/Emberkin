@@ -43,7 +43,7 @@ func _required_keys() -> PackedStringArray:
 	keys.append(UiText.result_key(CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "camp"})))
 	for reason: int in BuildingState.BlockReason.values():
 		keys.append(UiText.block_reason_key(reason))
-	for need: String in ["food", "food.critical", "firewood", "firewood.critical", "winter_clothes", "housing", "builders", "storage", "season", "none"]:
+	for need: String in ["food", "food.critical", "food.hungry", "firewood", "firewood.critical", "firewood.cold", "winter_clothes", "housing", "builders", "storage", "season", "none"]:
 		keys.append("need." + need)
 	for stat in PopulationPanel.STATS:
 		keys.append("population." + String(stat))
