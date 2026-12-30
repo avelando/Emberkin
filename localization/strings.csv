@@ -1,0 +1,200 @@
+keys,en,pt_BR
+resource.wood,Wood,Madeira
+resource.food,Food,Comida
+resource.firewood,Firewood,Lenha
+resource.fiber,Fiber,Fibra
+resource.cloth,Cloth,Tecido
+resource.winter_clothes,Winter clothes,Roupas de inverno
+resource.wood.short,Wood,Madeira
+resource.food.short,Food,Comida
+resource.firewood.short,Firewood,Lenha
+resource.fiber.short,Fiber,Fibra
+resource.cloth.short,Cloth,Tecido
+resource.winter_clothes.short,Coats,Agasalhos
+profession.farmer,Farmer,Agricultor
+profession.lumberjack,Lumberjack,Lenhador
+profession.builder,Builder,Construtor
+profession.tailor,Tailor,Alfaiate
+profession.unassigned,No profession,Sem profissão
+building.campfire,Campfire,Fogueira
+building.warehouse,Warehouse,Armazém
+building.house,House,Casa
+building.farm,Farm,Plantação
+building.lumber_hut,Lumber hut,Cabana do lenhador
+building.builder_workshop,Builder's workshop,Oficina de construção
+building.textile_workshop,Textile workshop,Oficina têxtil
+recipe.automatic,Automatic,Automática
+recipe.gather_supplies,Gather supplies,Coletar suprimentos
+recipe.grow_grain,Grow grain,Cultivar grãos
+recipe.grow_flax,Grow flax,Cultivar linho
+recipe.fell_timber,Fell timber,Cortar árvores
+recipe.split_firewood,Split firewood,Rachar lenha
+recipe.weave_cloth,Weave cloth,Tecer pano
+recipe.sew_winter_clothes,Sew winter clothes,Costurar agasalhos
+season.spring,Spring,Primavera
+season.summer,Summer,Verão
+season.autumn,Autumn,Outono
+season.winter,Winter,Inverno
+command.ok,Done!,Pronto!
+command.unknown_target,That is no longer here.,Isso não está mais aqui.
+command.insufficient_resources,Not enough resources.,Faltam recursos.
+command.insufficient_population,There are no free villagers.,Não há habitantes livres.
+command.out_of_bounds,That spot is outside the village.,Esse lugar fica fora da vila.
+command.overlaps_building,There is already a building here.,Já existe uma construção aqui.
+command.blocked_terrain,This ground cannot be built on.,Não dá para construir nesse terreno.
+command.blocked_terrain.camp,The camp needs this space.,O acampamento precisa desse espaço.
+command.max_count_reached,The village cannot have another one.,A vila não comporta outra construção dessas.
+command.max_level_reached,Already at the highest level.,Já está no nível máximo.
+command.requirement_not_met,A requirement is still missing.,Ainda falta um requisito.
+command.already_under_construction,Work is already in progress here.,Já há uma obra em andamento aqui.
+command.not_under_construction,There is no work to cancel here.,Não há obra para cancelar aqui.
+command.not_allowed,That is not possible right now.,Isso não é possível agora.
+command.not_allowed.protected_building,The village cannot do without this building.,A vila não pode ficar sem esta construção.
+command.not_allowed.residents_without_shelter,Its residents would have nowhere to sleep.,Os moradores ficariam sem lugar para dormir.
+command.not_allowed.session_busy,"One moment, the village is still waking up.","Só um instante, a vila ainda está acordando."
+command.invalid_value,That value is not valid.,Esse valor não é válido.
+command.missing,Missing: {list},Faltam: {list}
+command.required,Requires: {list},Requer: {list}
+command.required_item,{name} level {level},{name} nível {level}
+block.none,Working,Em funcionamento
+block.disabled,Paused by you,Pausada por você
+block.under_construction,Being built,Em obras
+block.no_workers,Waiting for workers,Esperando trabalhadores
+block.missing_inputs,Missing materials,Faltam materiais
+block.storage_full,Storage is full,Estoque cheio
+block.no_mature_trees,No grown trees nearby,Não há árvores crescidas
+block.out_of_season,Nothing grows this season,Nada cresce nesta estação
+need.food,Food is running low: {available} in stock.,A comida está acabando: {available} no estoque.
+need.food.critical,Not enough food for the next meal!,Não há comida para a próxima refeição!
+need.firewood,Firewood is running low: {available} in stock.,A lenha está acabando: {available} no estoque.
+need.firewood.critical,Not enough firewood to keep warm!,Não há lenha para se aquecer!
+need.winter_clothes,Without winter clothes: {without},Sem agasalho: {without}
+need.housing,Sleeping at the camp: {camping},Dormindo no acampamento: {camping}
+need.builders,A construction is waiting for builders.,Há uma obra esperando construtores.
+need.storage,Storage full: {list},Estoque cheio: {list}
+need.season,{season} arrives in {time}.,{season} chega em {time}.
+need.none,Everyone is doing well.,Está tudo bem na vila.
+hud.population,Villagers: {total},Habitantes: {total}
+hud.population_detail,Idle: {idle} · Free: {unassigned},Parados: {idle} · Livres: {unassigned}
+hud.reserved,{amount} reserved,{amount} reservado
+hud.year,Year {year},Ano {year}
+hud.next_season,{season} in {time},{season} em {time}
+hud.preview.more_firewood,More firewood needed,Exigirá mais lenha
+hud.preview.less_firewood,Less firewood needed,Exigirá menos lenha
+hud.preview.same_firewood,Same firewood use,Mesmo gasto de lenha
+hud.preview.winter_clothes,Coats and more firewood,Agasalhos e mais lenha
+hud.build,Build,Construir
+hud.villagers,Villagers,Habitantes
+hud.works,Buildings,Construções
+hud.settings,Settings,Ajustes
+panel.close,Close,Fechar
+population.title,Villagers,Habitantes
+population.total,Total,Total
+population.unassigned,No profession,Sem profissão
+population.posts,Posts filled,Postos ocupados
+population.posts_value,{occupied} of {total},{occupied} de {total}
+population.housing,Beds in houses,Vagas em casas
+population.camping,At the camp,No acampamento
+population.without_clothes,Without coats,Sem agasalho
+population.profession_detail,Working: {active} · Idle: {idle} · Posts: {slots},Ativos: {active} · Parados: {idle} · Postos: {slots}
+population.hint,Villagers without a profession gather supplies at the campfire.,Quem não tem profissão coleta suprimentos na fogueira.
+build.title,Build,Construir
+build.action,Choose spot,Escolher lugar
+build.count,Built: {count},Na vila: {count}
+build.time,Work: {time},Obra: {time}
+build.ready,Ready to build,Pode ser construída
+placement.prompt,Choose a spot for: {name},Escolha um lugar para: {name}
+placement.cancel,Cancel,Cancelar
+building.level,Level {level},Nível {level}
+building.level_new,Not built yet,Ainda não construída
+building.workers,Workers: {count} of {slots},Trabalhadores: {count} de {slots}
+building.builders,Builders: {count} of {slots},Construtores: {count} de {slots}
+building.production,Production,Produção
+building.producing,Making: {recipe},Produzindo: {recipe}
+building.idle_production,Nothing in production,Nada em produção
+building.recipe_choice,What to make,O que produzir
+building.enable,Resume work,Retomar o trabalho
+building.disable,Pause work,Pausar o trabalho
+building.effects,Effects,Efeitos
+building.upgrade,Upgrade to level {level},Melhorar para o nível {level}
+building.upgrade_action,Upgrade,Melhorar
+building.upgrade_ready,Ready to upgrade,Pronta para melhorar
+building.max_level,This building is at its highest level.,Esta construção está no nível máximo.
+building.construction_new,Construction,Construção
+building.construction_upgrade,Upgrade to level {level},Melhoria para o nível {level}
+building.construction_waiting,Waiting in the queue,Aguardando na fila
+building.cancel,Cancel work,Cancelar obra
+building.demolish,Demolish,Demolir
+effect.housing,Beds: {value},Vagas para morar: {value}
+effect.workers,Worker posts: {value},Postos de trabalho: {value}
+effect.productivity,Productivity: {value}%,Produtividade: {value}%
+effect.storage,Extra storage: {list},Estoque extra: {list}
+effect.firewood_saving,Saves {value}% of firewood,Economiza {value}% de lenha
+effect.concurrent,Extra simultaneous works: {value},Obras simultâneas extras: {value}
+effect.construction_speed,Building speed: +{value}%,Velocidade de obra: +{value}%
+works.title,Buildings,Construções
+works.queue,Construction queue,Fila de obras
+works.queue_empty,No works in progress.,Nenhuma obra em andamento.
+works.all,In the village,Na vila
+works.open,Details,Detalhes
+works.active,Builders: {count},Construtores: {count}
+works.waiting,Waiting,Na fila
+works.no_builders,Waiting for builders,Esperando construtores
+resource.detail.amount,In stock,Em estoque
+resource.detail.capacity,Storage space,Espaço no estoque
+resource.detail.reserved,Reserved for works,Reservado para obras
+resource.detail.available,Free to use,Livre para uso
+resource.detail.protected,Protected stock,Estoque protegido
+resource.detail.protected_hint,Production and construction never use the protected amount. Eating and keeping warm still can.,Produção e obras nunca usam a quantidade protegida. Para comer e se aquecer ela continua valendo.
+settings.title,Settings,Ajustes
+settings.language,Language,Idioma
+settings.language.en,English,English
+settings.language.pt_BR,Português (Brasil),Português (Brasil)
+settings.autosave,The village is saved automatically.,A vila é salva automaticamente.
+confirm.cancel.title,Cancel this work?,Cancelar esta obra?
+confirm.demolish.title,Demolish {name}?,Demolir {name}?
+confirm.released,Freed from reserve: {list},Liberado da reserva: {list}
+confirm.recovered,Materials returned: {list},Materiais devolvidos: {list}
+confirm.lost,Lost because storage is full: {list},Perdido por falta de espaço: {list}
+confirm.nothing,No materials will be returned.,Nenhum material será devolvido.
+confirm.keep,Keep it,Manter
+confirm.cancel.accept,Cancel work,Cancelar obra
+confirm.demolish.accept,Demolish,Demolir
+offline.title,Welcome back!,Que bom ter você de volta!
+offline.away,You were away for {time}.,Você ficou fora por {time}.
+offline.clamped,Only the first {time} counted.,Apenas as primeiras {time} contaram.
+offline.resources,Stock changes,Mudanças no estoque
+offline.no_changes,The stock did not change.,O estoque não mudou.
+offline.constructions,Finished works,Obras concluídas
+offline.construction_entry,{name} · level {level},{name} · nível {level}
+offline.arrivals,New villagers,Novos habitantes
+offline.seasons,Season changes: {count},Mudanças de estação: {count}
+offline.shortages,Shortages,Faltas
+offline.shortage_entry,{name}: ran short {count}×,{name}: faltou {count}×
+offline.storage,Storage filled up,Estoque lotado
+offline.continue,Continue,Continuar
+catch_up.title,Catching up with the village…,Atualizando a vila…
+problem.corrupt.title,The saved village could not be read,Não foi possível abrir a vila salva
+problem.corrupt.body,The save files are damaged. They were kept aside and nothing was deleted. You can try again or start a new village.,Os arquivos salvos estão danificados. Eles foram guardados e nada foi apagado. Você pode tentar novamente ou começar uma nova vila.
+problem.version.title,This village is from a newer version,Esta vila é de uma versão mais nova
+problem.version.body,Update Emberkin to keep playing. Your village stays untouched.,Atualize o Emberkin para continuar jogando. Sua vila permanece intacta.
+problem.retry,Try again,Tentar novamente
+problem.new_village,Start a new village,Começar uma nova vila
+problem.quit,Close the game,Fechar o jogo
+problem.confirm_new,Tap again to confirm,Toque de novo para confirmar
+toast.construction_completed,{name} is ready! Level {level}.,{name}: obra concluída! Nível {level}.
+toast.villager_arrived,{name} joined the village!,{name} chegou à vila!
+toast.season_changed,{season} has arrived. Year {year}.,{season} chegou. Ano {year}.
+toast.season_warning,{season} arrives in {time}. Get ready!,{season} chega em {time}. Prepare-se!
+toast.clothes_worn,Coats worn out this winter: {count},Agasalhos gastos neste inverno: {count}
+toast.storage_full,{name}: storage is full.,{name}: estoque cheio.
+toast.shortage,The village ran out of: {name},Acabou na vila: {name}
+toast.save_failed,The village could not be saved. We will try again.,Não foi possível salvar a vila. Vamos tentar de novo.
+toast.clock_backwards,The device clock went back. No time was counted.,O relógio do aparelho voltou. Nenhum tempo foi contado.
+toast.recovered,A backup copy of the village was restored.,Uma cópia de segurança da vila foi recuperada.
+time.seconds,{seconds} s,{seconds} s
+time.minutes,{minutes} min {seconds} s,{minutes} min {seconds} s
+time.hours,{hours} h {minutes} min,{hours} h {minutes} min
+list.item,{name} {amount},{name} {amount}
+time.minutes_only,{minutes} min,{minutes} min
+time.hours_only,{hours} h,{hours} h

@@ -4,7 +4,12 @@ config_version=5
 
 config/name="Emberkin"
 config/version="0.1.0"
+run/main_scene="res://src/presentation/interface/management_interface.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+
+[autoload]
+
+GameSession="*res://src/application/game_session.gd"
 
 [display]
 
@@ -18,8 +23,14 @@ window/handheld/orientation=4
 
 pointing/emulate_touch_from_mouse=true
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://localization/strings.en.translation", "res://localization/strings.pt_BR.translation")
+locale/fallback="en"
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.65882355, 0.8352941, 0.5411765, 1)
