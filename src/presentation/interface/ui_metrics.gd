@@ -1,0 +1,22 @@
+class_name UiMetrics
+extends RefCounted
+
+const TOUCH_TARGET := 84
+const SMALL_GAP := 4
+const GAP := 8
+const LARGE_GAP := 16
+const SCREEN_MARGIN := 12
+const DRAWER_WIDTH := 500
+const TOP_BAR_HEIGHT := 120
+const BADGE := 40
+const SMALL_BADGE := 30
+const SIDE_COLUMN_WIDTH := 320
+const SEASON_CARD_WIDTH := 284
+const DIALOG_WIDTH := 720
+const DIALOG_BODY_HEIGHT_RATIO := 0.55
+const PROGRESS_HEIGHT := 14
+const REFRESH_INTERVAL_SECONDS := 0.25
+const RESOURCE_CHIP_WIDTH := 146
+const TOOLBAR_BUTTON_WIDTH := 176
+const COUNT_WIDTH := 44
+const STEP_SYMBOL_SIZE := 36

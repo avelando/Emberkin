@@ -1,0 +1,72 @@
+class_name UiBuild
+extends RefCounted
+
+
+static func label(variation: StringName = &"", wraps: bool = false) -> Label:
+	var node := Label.new()
+	node.theme_type_variation = variation
+	if wraps:
+		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
+static func button(variation: StringName = &"") -> Button:
+	var node := Button.new()
+	node.theme_type_variation = variation
+	node.custom_minimum_size = Vector2(UiMetrics.TOUCH_TARGET, UiMetrics.TOUCH_TARGET)
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
+	node.focus_mode = Control.FOCUS_NONE
+	return node
+
+
+static func column(separation: int = UiMetrics.GAP) -> VBoxContainer:
+	var node := VBoxContainer.new()
+	node.add_theme_constant_override(&"separation", separation)
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
+	return node
+
+
+static func row(separation: int = UiMetrics.GAP) -> HBoxContainer:
+	var node := HBoxContainer.new()
+	node.add_theme_constant_override(&"separation", separation)
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
+	return node
+
+
+static func flow() -> HFlowContainer:
+	var node := HFlowContainer.new()
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
+	return node
+
+
+static func card() -> PanelContainer:
+	var node := PanelContainer.new()
+	node.theme_type_variation = EmberTheme.CARD
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
+	return node
+
+
+static func progress() -> ProgressBar:
+	var node := ProgressBar.new()
+	node.show_percentage = false
+	node.max_value = 1.0
+	node.step = 0.001
+	node.custom_minimum_size.y = UiMetrics.PROGRESS_HEIGHT
+	node.mouse_filter = Control.MOUSE_FILTER_PASS
+	return node
+
+
+static func expand(node: Control) -> Control:
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return node
+
+
+static func set_lines(container: VBoxContainer, lines: PackedStringArray, variation: StringName) -> void:
+	while container.get_child_count() < lines.size():
+		container.add_child(label(variation, true))
+	for index in container.get_child_count():
+		var line := container.get_child(index) as Label
+		line.visible = index < lines.size()
+		if line.visible:
+			line.text = lines[index]
