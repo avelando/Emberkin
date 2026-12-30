@@ -12,6 +12,14 @@ static func create_state(catalog: GameCatalog, random_seed: int) -> VillageState
 		state.protected_stock[resource.id] = resource.default_protected_stock
 	_add_building(state, &"campfire", catalog.map.campfire_cell)
 	_add_building(state, &"warehouse", catalog.map.warehouse_cell)
+	_add_building(state, &"stockyard", catalog.map.stockyard_cell)
+	for cell in catalog.map.spot_cells:
+		var spot := SpotState.new()
+		spot.id = state.spots.size() + 1
+		spot.kind = catalog.map.spot_cells[cell]
+		spot.cell = cell
+		spot.amount = catalog.get_spot(spot.kind).maximum
+		state.spots.append(spot)
 	var growth := catalog.balance.tree_growth_seconds * SimulationContext.WORK_SCALE
 	for index in catalog.map.tree_cells.size():
 		var tree := TreeState.new()

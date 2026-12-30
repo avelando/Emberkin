@@ -15,7 +15,8 @@ recipe_ids = Array[StringName]([&"catch_fish"])
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
 cost = Dictionary[StringName, int]({
-&"wood": 60
+&"plank": 20,
+&"stone": 10
 })
 construction_work_seconds = 210
 worker_slots = 4
@@ -25,8 +26,9 @@ recipe_ids = Array[StringName]([&"catch_fish"])
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
 cost = Dictionary[StringName, int]({
-&"cloth": 25,
-&"wood": 100
+&"iron": 12,
+&"plank": 50,
+&"stone": 30
 })
 construction_work_seconds = 360
 worker_slots = 5
@@ -43,5 +45,5 @@ name_key = "building.fishing_house"
 category = &"production"
 footprint = Vector2i(2, 2)
 profession_id = &"fisher"
-requires_adjacent_water = true
+required_terrain = &"water"
 levels = Array[ExtResource("1_lvl")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])

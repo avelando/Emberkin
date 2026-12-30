@@ -33,7 +33,7 @@ func _serve_services(simulation: VillageSimulation) -> void:
 
 
 func _keep_supplied(simulation: VillageSimulation, duration_ms: int) -> void:
-	sustain(simulation, duration_ms, [&"grain", &"fish", &"fruit", &"firewood", &"winter_clothes"])
+	sustain(simulation, duration_ms, [&"grain", &"fish", &"fruit", &"firewood", &"winter_clothes", &"plank", &"stone", &"iron"])
 
 
 func test_each_villager_eats_one_unit_and_households_split_the_demand() -> void:
@@ -95,7 +95,7 @@ func test_full_households_grow_when_every_need_is_met() -> void:
 	assert_equal(house.level, 2, "level two")
 	assert_equal(simulation.get_household_report(house.id)["capacity"], 6, "six beds")
 	assert_equal(simulation.get_population_summary()["camping"], 9, "campers move in")
-	_keep_supplied(simulation, 18 * MINUTE)
+	_keep_supplied(simulation, 125 * MINUTE)
 	assert_equal(house.level, 3, "level three")
 	assert_equal(count_events(events, SimulationEvent.Kind.HOUSE_EVOLVED), 2, "announced")
 	var report := simulation.get_household_report(house.id)
@@ -156,6 +156,70 @@ func test_household_report_lists_the_needs_of_the_next_level() -> void:
 	}, "needs")
 	assert_equal(report["progress"], 0.0, "no progress")
 	assert_equal(simulation.get_household_report(building_of(simulation, &"campfire").id), {}, "not a house")
+
+
+func _ready_houses(count: int, materials: Dictionary) -> VillageSimulation:
+	var simulation := _village_with_houses(count)
+	var bandstand := spawn(simulation, &"bandstand")
+	bandstand.is_enabled = false
+	assert_ok(simulation.set_profession_count(&"entertainer", 1), "entertainer")
+	for resource_id: StringName in [&"plank", &"stone", &"iron"]:
+		simulation.state.amounts[resource_id] = materials.get(resource_id, 0)
+	_pantry(simulation, {&"grain": 100, &"fish": 100})
+	for house in _houses(simulation):
+		house.evolution_ms = catalog.get_building(&"house").get_level(2).evolution_seconds * 1000
+		house.last_meal = {&"grain": 1, &"fish": 1, &"fruit": 1}
+	normalize(simulation)
+	return simulation
+
+
+func _let_evolve(simulation: VillageSimulation) -> void:
+	assert_ok(simulation.set_building_enabled(building_of(simulation, &"bandstand").id, true), "fun")
+	assert_ok(simulation.set_profession_count(&"entertainer", 1), "entertainer")
+
+
+func test_evolution_takes_every_material_at_once_or_none() -> void:
+	var simulation := _ready_houses(1, {&"plank": 20, &"stone": 9})
+	_let_evolve(simulation)
+	var house := _houses(simulation)[0]
+	var report := simulation.get_household_report(house.id)
+	assert_equal([house.level, simulation.get_amount(&"plank"), simulation.get_amount(&"stone")], [1, 20, 9], "nothing taken")
+	assert_true(report["is_waiting_for_materials"], "waiting")
+	assert_equal(report["progress"], 1.0, "full progress")
+	assert_equal(report["materials"], {&"plank": {"required": 20, "available": 20}, &"stone": {"required": 10, "available": 9}}, "materials")
+	set_amount(simulation, &"stone", 12)
+	assert_equal([house.level, simulation.get_amount(&"plank"), simulation.get_amount(&"stone")], [2, 0, 2], "paid")
+	assert_valid(simulation, "paid")
+
+
+func test_evolution_respects_protected_and_reserved_stock() -> void:
+	var simulation := _ready_houses(1, {&"plank": 40, &"stone": 20})
+	var farm := spawn(simulation, &"farm")
+	assert_ok(simulation.upgrade_building(farm.id), "reserve for the farm")
+	_let_evolve(simulation)
+	var house := _houses(simulation)[0]
+	assert_equal(house.level, 1, "reserved stock is off limits")
+	assert_ok(simulation.cancel_construction(farm.id), "release")
+	assert_equal(house.level, 2, "released stock is used")
+	var guarded := _ready_houses(1, {&"plank": 30, &"stone": 20})
+	assert_ok(guarded.set_protected_stock(&"plank", 15), "protect")
+	_let_evolve(guarded)
+	assert_equal(_houses(guarded)[0].level, 1, "protected stock is off limits")
+	assert_ok(guarded.set_protected_stock(&"plank", 10), "relax")
+	assert_equal(_houses(guarded)[0].level, 2, "free stock is used")
+
+
+func test_scarce_materials_go_to_the_lowest_level_and_identifier_first() -> void:
+	var simulation := _ready_houses(3, {&"plank": 30, &"stone": 20, &"iron": 8})
+	var houses := _houses(simulation)
+	houses[0].level = 2
+	houses[0].evolution_ms = catalog.get_building(&"house").get_level(3).evolution_seconds * 1000
+	houses.remove_at(0)
+	simulation.state.amounts[&"plank"] = 20
+	simulation.state.amounts[&"stone"] = 10
+	normalize(simulation)
+	_let_evolve(simulation)
+	assert_equal(_houses(simulation).map(func(house: BuildingState) -> int: return house.level), [2, 2, 1], "one house, by identifier")
 
 
 func test_houses_cannot_be_upgraded_by_hand() -> void:

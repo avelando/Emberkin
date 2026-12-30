@@ -11,7 +11,7 @@ extends Resource
 @export var is_buildable: bool = true
 @export var is_demolishable: bool = true
 @export var evolves_automatically: bool = false
-@export var requires_adjacent_water: bool = false
+@export var required_terrain: StringName
 @export var service_id: StringName
 @export var levels: Array[BuildingLevelDefinition] = []
 

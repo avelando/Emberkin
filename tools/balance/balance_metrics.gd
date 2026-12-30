@@ -3,7 +3,7 @@ extends RefCounted
 
 const MINUTE_MS := 60_000
 const SERIES_EVERY_MINUTES := 10
-const TRACKED: Array[StringName] = [&"grain", &"fish", &"fruit", &"wood", &"firewood", &"fiber", &"cloth", &"winter_clothes"]
+const TRACKED: Array[StringName] = [&"grain", &"fish", &"fruit", &"wood", &"firewood", &"fiber", &"cloth", &"winter_clothes", &"plank", &"stone", &"iron"]
 
 var milestones: Dictionary = {}
 var shortages: Dictionary = {}

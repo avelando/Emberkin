@@ -31,6 +31,14 @@ func get_required_work(building: BuildingState) -> int:
 	return maxi(1, _context.get_recipe(building.active_recipe_id).work_seconds) * SimulationContext.WORK_SCALE
 
 
+func get_room(resource_id: StringName, capacity: int) -> int:
+	var expected := _ledger.get_amount(resource_id)
+	for building in _context.state.buildings:
+		if building.active_recipe_id != &"":
+			expected += int(_context.get_recipe(building.active_recipe_id).outputs.get(resource_id, 0))
+	return maxi(0, capacity - expected)
+
+
 func start_cycles(producers: Dictionary[int, int]) -> void:
 	var capacities := _ledger.get_capacities()
 	var started := true
@@ -181,7 +189,10 @@ func _find_obstacle(building: BuildingState, recipe: RecipeDefinition, capacitie
 		return BuildingState.BlockReason.OUT_OF_SEASON
 	var has_room := recipe.outputs.is_empty()
 	for resource_id in recipe.outputs:
-		if _ledger.get_amount(resource_id) < int(capacities.get(resource_id, 0)):
+		var capacity: int = capacities.get(resource_id, 0)
+		if recipe.outputs.size() == 1 and _context.catalog.get_resource(resource_id).category == SimulationContext.MATERIAL:
+			has_room = has_room or get_room(resource_id, capacity) >= recipe.outputs[resource_id]
+		elif _ledger.get_amount(resource_id) < capacity:
 			has_room = true
 	if not has_room:
 		return BuildingState.BlockReason.STORAGE_FULL

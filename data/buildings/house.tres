@@ -18,6 +18,10 @@ housing_capacity = 4
 [sub_resource type="Resource" id="Resource_wvt6a"]
 script = ExtResource("1_22yc1")
 texture = ExtResource("art_2")
+cost = Dictionary[StringName, int]({
+&"plank": 20,
+&"stone": 10
+})
 housing_capacity = 6
 evolution_seconds = 360
 required_foods = Array[StringName]([&"grain", &"fish"])
@@ -27,8 +31,13 @@ required_comfort_permille = 800
 [sub_resource type="Resource" id="Resource_ti82r"]
 script = ExtResource("1_22yc1")
 texture = ExtResource("art_3")
+cost = Dictionary[StringName, int]({
+&"iron": 8,
+&"plank": 30,
+&"stone": 20
+})
 housing_capacity = 8
-evolution_seconds = 900
+evolution_seconds = 7200
 required_foods = Array[StringName]([&"grain", &"fish", &"fruit"])
 required_services = Array[StringName]([&"fun", &"health"])
 required_comfort_permille = 950

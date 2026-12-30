@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"quarry_stone"
+name_key = "recipe.quarry_stone"
+outputs = Dictionary[StringName, int]({
+&"stone": 4
+})
+work_seconds = 120

@@ -184,6 +184,11 @@ func set_building_enabled(building_id: int, enabled: bool) -> CommandResult:
 		return simulation.set_building_enabled(building_id, enabled))
 
 
+func collect_spot(spot_id: int) -> CommandResult:
+	return _run_command(&"collect_spot", false, func() -> CommandResult:
+		return simulation.collect_spot(spot_id))
+
+
 func select_recipe(building_id: int, recipe_id: StringName) -> CommandResult:
 	return _run_command(&"select_recipe", false, func() -> CommandResult:
 		return simulation.select_recipe(building_id, recipe_id))

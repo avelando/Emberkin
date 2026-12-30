@@ -96,7 +96,7 @@ func test_important_commands_save_at_once_and_small_ones_shortly_after() -> void
 	var session := start_session()
 	var cell := find_free_cell(session.simulation, &"house")
 	assert_ok(session.place_building(&"house", cell), "placed")
-	assert_equal(stored().state.buildings.size(), 3, "saved with the house")
+	assert_equal(stored().state.buildings.size(), 4, "saved with the house")
 	assert_ok(session.set_profession_count(&"builder", 2), "assigned")
 	assert_equal(_stored_builders(), 0, "delayed")
 	pass_time(session, VillageSession.COMMAND_SAVE_DELAY_MS, 100)

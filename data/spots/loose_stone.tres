@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="GatheringSpotDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/gathering_spot_definition.gd" id="1_spot"]
+
+[resource]
+script = ExtResource("1_spot")
+id = &"loose_stone"
+name_key = "spot.loose_stone"
+resource_id = &"stone"
+maximum = 8
+regeneration_seconds = 90

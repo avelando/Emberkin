@@ -3,7 +3,7 @@ extends RefCounted
 
 const CURRENT_SCHEMA_VERSION := 2
 const OLDEST_SCHEMA_VERSION := 1
-const BALANCE_PATH := "res://data/balance.tres"
+const CATALOG_PATH := "res://data/catalog.tres"
 
 var target_version: int
 var _steps: Dictionary[int, Callable] = {}
@@ -13,10 +13,10 @@ func _init(migration_target_version: int = CURRENT_SCHEMA_VERSION) -> void:
 	target_version = migration_target_version
 
 
-static func current(balance: BalanceDefinition = null) -> SaveMigrations:
-	var counts := balance if balance != null else load(BALANCE_PATH) as BalanceDefinition
+static func current(catalog: GameCatalog = null) -> SaveMigrations:
+	var usable := catalog if catalog != null and catalog.balance != null else load(CATALOG_PATH) as GameCatalog
 	var migrations := SaveMigrations.new()
-	var households := HouseholdMigration.new(counts.appearance_variants)
+	var households := HouseholdMigration.new(usable)
 	migrations.register(1, func(village: Dictionary) -> Variant: return households.apply(village))
 	return migrations
 

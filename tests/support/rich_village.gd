@@ -68,6 +68,13 @@ static func create() -> VillageState:
 	tree.growth_required = 480000
 	tree.reserved_by = 2
 	state.trees = [tree]
+	var spot := SpotState.new()
+	spot.id = 1
+	spot.kind = &"branches"
+	spot.cell = Vector2i(2, 3)
+	spot.amount = 4
+	spot.updated_ms = 90000
+	state.spots = [spot]
 	return state
 
 
@@ -81,6 +88,9 @@ static func create_catalog() -> GameCatalog:
 	var profession := ProfessionDefinition.new()
 	profession.id = &"farmer"
 	catalog.professions = [profession]
+	var spot := GatheringSpotDefinition.new()
+	spot.id = &"branches"
+	catalog.spots = [spot]
 	for recipe_id: StringName in [&"grow_grain", &"grow_flax"]:
 		var recipe := RecipeDefinition.new()
 		recipe.id = recipe_id

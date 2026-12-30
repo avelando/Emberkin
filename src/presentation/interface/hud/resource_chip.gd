@@ -10,6 +10,7 @@ var _reserved: Label
 
 func _init() -> void:
 	focus_mode = Control.FOCUS_NONE
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	custom_minimum_size = Vector2(UiMetrics.RESOURCE_CHIP_WIDTH, UiMetrics.TOUCH_TARGET)
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var layout := UiBuild.column(0)

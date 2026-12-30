@@ -17,6 +17,9 @@ enum Code {
 	NOT_ALLOWED,
 	INVALID_VALUE,
 	NEEDS_WATER,
+	NEEDS_MOUNTAIN,
+	SPOT_EMPTY,
+	STORAGE_FULL,
 }
 
 var code: Code

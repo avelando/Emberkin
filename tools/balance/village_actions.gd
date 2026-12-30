@@ -8,12 +8,16 @@ const TAILOR: StringName = &"tailor"
 const FISHER: StringName = &"fisher"
 const HEALER: StringName = &"healer"
 const ENTERTAINER: StringName = &"entertainer"
+const CARPENTER: StringName = &"carpenter"
+const MINER: StringName = &"miner"
+const MATERIALS: Array[StringName] = [&"plank", &"stone", &"iron"]
 const FOODS: Array[StringName] = [&"grain", &"fish", &"fruit"]
 const TERRAIN_FAILURES: Array[CommandResult.Code] = [
 	CommandResult.Code.OUT_OF_BOUNDS,
 	CommandResult.Code.OVERLAPS_BUILDING,
 	CommandResult.Code.BLOCKED_TERRAIN,
 	CommandResult.Code.NEEDS_WATER,
+	CommandResult.Code.NEEDS_MOUNTAIN,
 ]
 
 var simulation: VillageSimulation
@@ -201,6 +205,57 @@ func get_rate_per_worker(definition_id: StringName, recipe_id: StringName, resou
 	var productivity := simulation.catalog.get_building(definition_id).get_level(maxi(1, level)).productivity_permille
 	var seasonal: int = recipe.season_permille.get(season.id, 1000)
 	return recipe.outputs[resource_id] * 60.0 / recipe.work_seconds * productivity / 1000.0 * seasonal / 1000.0
+
+
+func gather() -> void:
+	for spot in simulation.get_gathering_spots():
+		if spot["amount"] > 0:
+			simulation.collect_spot(spot["id"])
+
+
+func find_missing_materials() -> Dictionary[StringName, bool]:
+	var missing: Dictionary[StringName, bool] = {}
+	for building in simulation.state.buildings:
+		var report := simulation.get_household_report(building.id)
+		if report.is_empty():
+			continue
+		for resource_id: StringName in report["materials"]:
+			var material: Dictionary = report["materials"][resource_id]
+			if material["available"] < material["required"]:
+				missing[resource_id] = true
+	return missing
+
+
+func build_material_chain() -> bool:
+	if count(&"house") == 0:
+		return false
+	for definition_id: StringName in [&"sawmill", &"mine"]:
+		if count(definition_id) == 0 and place(definition_id).is_ok():
+			return true
+	if _outgrows_storage() and upgrade(&"stockyard"):
+		return true
+	if count(&"sawmill") == 1 and get_population() >= 30 and get_fill(&"plank") < 0.2:
+		return place(&"sawmill").is_ok()
+	return false
+
+
+func add_material_targets(targets: Dictionary) -> void:
+	var limit := maxi(2, get_population() / 7)
+	var planks := get_fill(&"plank") < 0.9 and get_fill(&"wood") > 0.15
+	var minerals := get_fill(&"stone") < 0.9 or (get_best_level(&"mine") >= 2 and get_fill(&"iron") < 0.9)
+	targets[CARPENTER] = mini(limit, get_slots(CARPENTER, false)) if planks else 0
+	targets[MINER] = mini(limit, get_slots(MINER, false)) if minerals else 0
+
+
+func _outgrows_storage() -> bool:
+	for building in simulation.state.buildings:
+		var next := simulation.catalog.get_building(building.definition_id).get_level(building.level + 1)
+		if next == null:
+			continue
+		for resource_id in next.cost:
+			if MATERIALS.has(resource_id) and next.cost[resource_id] > simulation.get_capacity(resource_id):
+				return true
+	return false
 
 
 func get_food_demand_per_minute() -> float:

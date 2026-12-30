@@ -26,7 +26,7 @@ func test_eight_hours_with_a_large_village() -> void:
 	assert_ok(simulation.set_profession_count(&"tailor", 6), "tailors")
 	assert_ok(simulation.set_profession_count(&"builder", 4), "builders")
 	assert_ok(simulation.place_building(&"house", find_free_cell(simulation, &"house")), "site")
-	assert_equal(simulation.state.buildings.size(), 20, "twenty buildings")
+	assert_equal(simulation.state.buildings.size(), 21, "twenty buildings and the stockyard")
 	var events := record_events(simulation)
 	var started := Time.get_ticks_msec()
 	simulation.advance(OFFLINE_MS)

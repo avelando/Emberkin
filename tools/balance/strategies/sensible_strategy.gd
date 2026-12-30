@@ -1,7 +1,7 @@
 class_name SensibleStrategy
 extends BalanceStrategy
 
-const UPGRADE_ORDER: Array[StringName] = [&"warehouse", &"farm", &"lumber_hut", &"fishing_house", &"textile_workshop", &"campfire", &"builder_workshop", &"orchard", &"bandstand", &"healer_hut"]
+const UPGRADE_ORDER: Array[StringName] = [&"warehouse", &"sawmill", &"mine", &"stockyard", &"farm", &"lumber_hut", &"fishing_house", &"textile_workshop", &"campfire", &"builder_workshop", &"orchard", &"bandstand", &"healer_hut"]
 const BUILDER_WORKSHOP_POPULATION := 22
 
 var _farmers: int = 4
@@ -21,6 +21,7 @@ func get_wait_ms() -> int:
 
 func act() -> void:
 	_decisions += 1
+	actions.gather()
 	_adjust_workers()
 	_plan_construction()
 	_staff()
@@ -58,13 +59,15 @@ func _plan_construction() -> void:
 			actions.place(definition_id)
 	if actions.count_sites() >= 2 or actions.count(&"farm") == 0 or actions.count(&"lumber_hut") == 0:
 		return
-	if _decisions % 4 == 0 and actions.get_need_severity(&"food") < 1 and _upgrade_something():
+	if _decisions % 3 == 0 and actions.get_need_severity(&"food") < 1 and _upgrade_something():
 		return
 	if _needs_house():
 		actions.place(&"house")
 		return
 	if actions.count(&"textile_workshop") == 0 and actions.get_need_severity(&"winter_clothes") >= 0 and actions.count(&"house") > 0:
 		actions.place(&"textile_workshop")
+		return
+	if actions.build_material_chain():
 		return
 	if _build_for_households():
 		return
@@ -141,6 +144,7 @@ func _staff() -> void:
 		var profession := actions.simulation.catalog.get_building(definition_id).profession_id
 		targets[profession] = mini(actions.get_service_workers(definition_id), actions.get_slots(profession, false)) if actions.count(definition_id) > 0 else 0
 	targets[actions.TAILOR] = actions.get_slots(actions.TAILOR, false) if _wants_tailors() else 0
+	actions.add_material_targets(targets)
 	actions.assign(targets)
 
 

@@ -6,6 +6,7 @@ const NOTHING := -1
 @export_group("World textures")
 @export var ground_texture: Texture2D
 @export var water_texture: Texture2D
+@export var mountain_texture: Texture2D
 @export var sapling_texture: Texture2D
 @export var young_tree_texture: Texture2D
 @export var mature_tree_texture: Texture2D
@@ -19,6 +20,8 @@ const NOTHING := -1
 @export_group("Missing texture colors")
 @export var ground_color := Color("e8efdc")
 @export var water_color := Color("6fa8c9")
+@export var mountain_color := Color("8d8a86")
+@export var spot_color := Color("b59a6a")
 @export var tree_color := Color("3f7a55")
 @export var building_color := Color("c98b5b")
 
@@ -45,6 +48,10 @@ var _building_cells: Dictionary[Vector2i, int] = {}
 var _tree_cells: Dictionary[Vector2i, int] = {}
 var _water_cells: Dictionary[Vector2i, bool] = {}
 var _camp_cells: Dictionary[Vector2i, bool] = {}
+var _mountain_cells: Dictionary[Vector2i, bool] = {}
+var _spot_cells: Dictionary[Vector2i, bool] = {}
+var _mountain := TileLayer.new()
+var _spots := TileLayer.new()
 
 @onready var _ground: TileLayer = %Ground
 @onready var _water: TileLayer = %Water
@@ -53,6 +60,13 @@ var _camp_cells: Dictionary[Vector2i, bool] = {}
 
 func _ready() -> void:
 	set_process(false)
+
+
+func _enter_tree() -> void:
+	for layer: TileLayer in [_mountain, _spots]:
+		if layer.get_parent() == null:
+			add_child(layer)
+			move_child(layer, get_node("Entities").get_index())
 
 
 func _process(delta: float) -> void:
@@ -65,19 +79,30 @@ func configure(game_catalog: GameCatalog) -> void:
 	_camp_cells.clear()
 	for cell in catalog.map.camp_cells:
 		_camp_cells[cell] = true
+	_mountain_cells.clear()
+	_spot_cells.clear()
+	for cell in catalog.map.mountain_cells:
+		_mountain_cells[cell] = true
+	for cell in catalog.map.spot_cells:
+		_spot_cells[cell] = true
 	var land: Array[Vector2i] = []
 	for cell in catalog.map.water_cells:
 		_water_cells[cell] = true
 	for y in catalog.map.size.y:
 		for x in catalog.map.size.x:
-			if not _water_cells.has(Vector2i(x, y)):
+			if not _water_cells.has(Vector2i(x, y)) and not _mountain_cells.has(Vector2i(x, y)):
 				land.append(Vector2i(x, y))
 	_ground.show_tiles(land, ground_texture, ground_color, tile_overlap)
 	_water.show_tiles(catalog.map.water_cells, water_texture, water_color, tile_overlap)
+	_mountain.show_tiles(catalog.map.mountain_cells, mountain_texture, mountain_color, tile_overlap)
 
 
 func sync(state: VillageState) -> void:
 	_sync_buildings(state.buildings)
+	var spot_cells: Array[Vector2i] = []
+	for spot in state.spots:
+		spot_cells.append(spot.cell)
+	_spots.show_tiles(spot_cells, null, spot_color)
 	_sync_trees(state.trees)
 
 
@@ -150,7 +175,7 @@ func find_building_at(world_position: Vector2) -> int:
 func is_cell_blocked(cell: Vector2i) -> bool:
 	if catalog == null or not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell):
 		return true
-	if _water_cells.has(cell) or _camp_cells.has(cell):
+	if _water_cells.has(cell) or _camp_cells.has(cell) or _mountain_cells.has(cell) or _spot_cells.has(cell):
 		return true
 	return _tree_cells.has(cell) or _building_cells.has(cell)
 

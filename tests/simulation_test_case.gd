@@ -29,7 +29,7 @@ func spawn(simulation: VillageSimulation, definition_id: StringName, level: int 
 
 
 func find_free_cell(simulation: VillageSimulation, definition_id: StringName) -> Vector2i:
-	var blocked := [CommandResult.Code.OUT_OF_BOUNDS, CommandResult.Code.OVERLAPS_BUILDING, CommandResult.Code.BLOCKED_TERRAIN, CommandResult.Code.NEEDS_WATER]
+	var blocked := [CommandResult.Code.OUT_OF_BOUNDS, CommandResult.Code.OVERLAPS_BUILDING, CommandResult.Code.BLOCKED_TERRAIN, CommandResult.Code.NEEDS_WATER, CommandResult.Code.NEEDS_MOUNTAIN]
 	var probe := VillageSimulation.restore(simulation.catalog, clone_state(simulation.state))
 	for index in range(probe.state.buildings.size() - 1, -1, -1):
 		var building := probe.state.buildings[index]

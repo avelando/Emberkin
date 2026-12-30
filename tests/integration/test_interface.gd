@@ -174,8 +174,9 @@ func test_upgrade_reasons_and_cancel_with_confirmation() -> void:
 	spawn(session.simulation, &"warehouse", 2)
 	var cost := catalog.get_building(&"farm").get_level(3).cost
 	var cost_text := UiText.amounts(catalog, cost)
-	assert_equal(cost.size(), 2, "covers a cost with several materials")
-	set_amount(session.simulation, &"wood", 0)
+	assert_equal(cost.size(), 3, "covers a cost with several materials")
+	for resource_id: StringName in cost:
+		set_amount(session.simulation, resource_id, 0)
 	var interface := open_interface(session)
 	interface.open_building(farm.id)
 	var panel := interface.building_panel
@@ -201,14 +202,14 @@ func test_refund_previews_match_the_simulation() -> void:
 	var session := start_session()
 	var simulation := session.simulation
 	var farm := spawn(simulation, &"farm", 2)
-	set_amount(simulation, &"wood", simulation.get_capacity(&"wood") - 15)
+	set_amount(simulation, &"wood", simulation.get_capacity(&"wood") - 5)
 	var preview := VillageQueries.preview_demolition(simulation, farm)
 	var wood := simulation.get_amount(&"wood")
 	var cloth := simulation.get_amount(&"cloth")
 	assert_ok(simulation.demolish_building(farm.id), "demolished")
 	assert_equal(simulation.get_amount(&"wood") - wood, preview["recovered"].get(&"wood", 0), "wood")
 	assert_equal(simulation.get_amount(&"cloth") - cloth, preview["recovered"].get(&"cloth", 0), "cloth")
-	assert_equal(preview["lost"].get(&"wood", 0), 21, "overflow announced")
+	assert_equal(preview["lost"].get(&"wood", 0), 7, "overflow announced")
 	assert_ok(session.set_profession_count(&"builder", 2), "builders")
 	assert_ok(session.place_building(&"house", find_free_cell(simulation, &"house")), "placed")
 	pass_time(session, 20_000)
@@ -244,7 +245,7 @@ func test_works_panel_lists_queue_and_buildings() -> void:
 	var panel := interface.works_panel
 	assert_equal(panel.site_rows[0].get_lines(), PackedStringArray(["House", "Waiting for builders"]), "active")
 	assert_equal(panel.site_rows[1].get_lines(), PackedStringArray(["House", "Waiting"]), "queued")
-	assert_equal(panel.building_buttons.size(), 2, "standing buildings")
+	assert_equal(panel.building_buttons.size(), 3, "standing buildings")
 	panel.building_buttons[0].pressed.emit()
 	assert_equal(interface.get_open_panel(), ManagementInterface.BUILDING, "details")
 	assert_equal(focused.size(), 1, "map asked to focus")

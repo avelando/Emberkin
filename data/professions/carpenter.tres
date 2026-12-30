@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ProfessionDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/profession_definition.gd" id="1_pro"]
+
+[resource]
+script = ExtResource("1_pro")
+id = &"carpenter"
+name_key = "profession.carpenter"
+outfit_id = &"carpenter"
+tool_id = &"saw"

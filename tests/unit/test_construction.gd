@@ -8,7 +8,7 @@ func test_building_without_resources_reports_missing() -> void:
 	var result := simulation.place_building(&"farm", cell)
 	assert_code(result, CommandResult.Code.INSUFFICIENT_RESOURCES, "farm")
 	assert_equal(result.details["missing"], {&"wood": 20}, "missing wood")
-	assert_equal(simulation.state.buildings.size(), 2, "nothing placed")
+	assert_equal(simulation.state.buildings.size(), 3, "nothing placed")
 
 
 func test_placement_rules() -> void:
@@ -71,6 +71,7 @@ func test_cancel_after_stages_returns_a_fraction() -> void:
 func test_cancelling_an_upgrade_keeps_the_level() -> void:
 	var simulation := new_simulation()
 	var farm := spawn(simulation, &"farm")
+	stock_up(simulation, [&"plank", &"stone"])
 	assert_ok(simulation.upgrade_building(farm.id), "upgrade")
 	assert_code(simulation.upgrade_building(farm.id), CommandResult.Code.ALREADY_UNDER_CONSTRUCTION, "twice")
 	assert_code(simulation.demolish_building(farm.id), CommandResult.Code.ALREADY_UNDER_CONSTRUCTION, "demolish")

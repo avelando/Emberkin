@@ -4,6 +4,9 @@ resource.food,Food,Comida
 resource.grain,Grain,Cereal
 resource.fish,Fish,Peixe
 resource.fruit,Fruit,Fruta
+resource.plank,Planks,Tábuas
+resource.stone,Stone,Pedra
+resource.iron,Iron,Ferro
 resource.firewood,Firewood,Lenha
 resource.fiber,Fiber,Fibra
 resource.cloth,Cloth,Tecido
@@ -13,6 +16,9 @@ resource.food.short,Food,Comida
 resource.grain.short,Grain,Cereal
 resource.fish.short,Fish,Peixe
 resource.fruit.short,Fruit,Fruta
+resource.plank.short,Planks,Tábuas
+resource.stone.short,Stone,Pedra
+resource.iron.short,Iron,Ferro
 resource.firewood.short,Firewood,Lenha
 resource.fiber.short,Fiber,Fibra
 resource.cloth.short,Cloth,Tecido
@@ -24,6 +30,8 @@ profession.tailor,Tailor,Alfaiate
 profession.fisher,Fisher,Pescador
 profession.healer,Healer,Curandeiro
 profession.entertainer,Entertainer,Animador
+profession.carpenter,Carpenter,Carpinteiro
+profession.miner,Miner,Minerador
 profession.unassigned,No profession,Sem profissão
 building.campfire,Campfire,Fogueira
 building.warehouse,Warehouse,Armazém
@@ -36,6 +44,12 @@ building.orchard,Orchard,Pomar
 building.fishing_house,Fishing house,Casa de pesca
 building.healer_hut,Herb house,Casa de ervas
 building.bandstand,Bandstand,Coreto
+building.stockyard,Stockyard,Depósito de materiais
+building.sawmill,Sawmill,Serraria
+building.mine,Mine,Mina
+spot.branches,Fallen branches,Galhos caídos
+spot.loose_stone,Loose stones,Pedras soltas
+spot.ore_vein,Ore vein,Veio de minério
 recipe.automatic,Automatic,Automática
 recipe.gather_supplies,Gather supplies,Coletar suprimentos
 recipe.grow_grain,Grow grain,Cultivar grãos
@@ -46,6 +60,9 @@ recipe.weave_cloth,Weave cloth,Tecer pano
 recipe.sew_winter_clothes,Sew winter clothes,Costurar agasalhos
 recipe.grow_fruit,Grow fruit,Cultivar frutas
 recipe.catch_fish,Catch fish,Pescar
+recipe.saw_planks,Saw planks,Serrar tábuas
+recipe.quarry_stone,Quarry stone,Extrair pedra
+recipe.mine_iron,Mine iron,Extrair ferro
 season.spring,Spring,Primavera
 season.summer,Summer,Verão
 season.autumn,Autumn,Outono
@@ -58,6 +75,7 @@ command.out_of_bounds,That spot is outside the village.,Esse lugar fica fora da 
 command.overlaps_building,There is already a building here.,Já existe uma construção aqui.
 command.blocked_terrain,This ground cannot be built on.,Não dá para construir nesse terreno.
 command.blocked_terrain.camp,The camp needs this space.,O acampamento precisa desse espaço.
+command.blocked_terrain.gathering_spot,Keep this gathering spot clear.,Deixe esse ponto de coleta livre.
 command.max_count_reached,The village cannot have another one.,A vila não comporta outra construção dessas.
 command.max_level_reached,Already at the highest level.,Já está no nível máximo.
 command.requirement_not_met,A requirement is still missing.,Ainda falta um requisito.
@@ -70,6 +88,9 @@ command.not_allowed.residents_without_shelter,Its residents would have nowhere t
 command.not_allowed.session_busy,"One moment, the village is still waking up.","Só um instante, a vila ainda está acordando."
 command.invalid_value,That value is not valid.,Esse valor não é válido.
 command.needs_water,This building must be next to water.,Esta construção precisa ficar ao lado da água.
+command.needs_mountain,This building must be next to the mountain.,Esta construção precisa ficar ao lado da montanha.
+command.spot_empty,Nothing to gather here yet.,Ainda não há o que coletar aqui.
+command.storage_full,There is no room left for this material.,Não há mais espaço para esse material.
 command.missing,Missing: {list},Faltam: {list}
 command.required,Requires: {list},Requer: {list}
 command.required_item,{name} level {level},{name} nível {level}

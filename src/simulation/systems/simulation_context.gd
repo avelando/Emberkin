@@ -5,6 +5,7 @@ const WORK_SCALE: int = 1000 * 1000
 const PERMILLE: int = 1000
 const BUILDER_PROFESSION: StringName = &"builder"
 const FOOD: StringName = &"food"
+const MATERIAL: StringName = &"material"
 const COMFORT: StringName = &"comfort"
 const OCCUPANCY: StringName = &"occupancy"
 const FIREWOOD: StringName = &"firewood"

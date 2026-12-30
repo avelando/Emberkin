@@ -31,7 +31,7 @@ func test_every_required_key_exists_and_loads() -> void:
 
 func _required_keys() -> PackedStringArray:
 	var keys: PackedStringArray = []
-	for definitions: Array in [catalog.resources, catalog.professions, catalog.buildings, catalog.recipes, catalog.seasons]:
+	for definitions: Array in [catalog.resources, catalog.professions, catalog.buildings, catalog.recipes, catalog.seasons, catalog.spots]:
 		for definition: Resource in definitions:
 			keys.append(definition.get(&"name_key"))
 	for resource in catalog.resources:
@@ -41,6 +41,7 @@ func _required_keys() -> PackedStringArray:
 	for reason: String in ["protected_building", "residents_without_shelter", "automatic_evolution", VillageSession.BUSY_REASON]:
 		keys.append(UiText.result_key(CommandResult.failure(CommandResult.Code.NOT_ALLOWED, {"reason": reason})))
 	keys.append(UiText.result_key(CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "camp"})))
+	keys.append(UiText.result_key(CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "gathering_spot"})))
 	for reason: int in BuildingState.BlockReason.values():
 		keys.append(UiText.block_reason_key(reason))
 	for need: String in ["food", "food.critical", "food.hungry", "firewood", "firewood.critical", "firewood.cold", "winter_clothes", "housing", "builders", "storage", "season", "none"]:

@@ -15,7 +15,8 @@ service_capacity_per_worker = 12
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
 cost = Dictionary[StringName, int]({
-&"wood": 70
+&"plank": 30,
+&"stone": 20
 })
 construction_work_seconds = 240
 worker_slots = 2
@@ -24,8 +25,9 @@ service_capacity_per_worker = 14
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
 cost = Dictionary[StringName, int]({
-&"cloth": 30,
-&"wood": 110
+&"iron": 20,
+&"plank": 60,
+&"stone": 40
 })
 construction_work_seconds = 420
 worker_slots = 3

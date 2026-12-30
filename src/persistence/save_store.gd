@@ -33,7 +33,7 @@ func _init(
 	catalog: GameCatalog = null
 ) -> void:
 	_directory = directory
-	_migrations = migrations if migrations != null else SaveMigrations.current(catalog.balance if catalog != null else null)
+	_migrations = migrations if migrations != null else SaveMigrations.current(catalog)
 	_catalog = catalog
 
 

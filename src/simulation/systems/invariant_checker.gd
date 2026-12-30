@@ -23,6 +23,7 @@ func find_violations() -> PackedStringArray:
 	_check_trees()
 	_check_meals()
 	_check_evolution()
+	_check_spots()
 	return _violations
 
 
@@ -140,6 +141,13 @@ func _check_evolution() -> void:
 		var next := definition.get_level(building.level + 1) if definition.evolves_automatically else null
 		var goal := next.evolution_seconds * 1000 if next != null else 0
 		_expect(building.evolution_ms >= 0 and building.evolution_ms <= goal, "building %d has invalid evolution progress" % building.id)
+
+
+func _check_spots() -> void:
+	for spot in _context.state.spots:
+		var definition := _context.catalog.get_spot(spot.kind)
+		_expect(definition != null and spot.amount >= 0 and spot.amount <= definition.maximum, "spot %d holds an invalid amount" % spot.id)
+		_expect(spot.updated_ms >= 0 and spot.updated_ms <= _context.state.elapsed_ms, "spot %d is from the future" % spot.id)
 
 
 func _check_trees() -> void:

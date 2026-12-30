@@ -21,6 +21,7 @@ const VILLAGER := &"VillagerState"
 const BUILDING := &"BuildingState"
 const CONSTRUCTION := &"ConstructionState"
 const TREE := &"TreeState"
+const SPOT := &"SpotState"
 
 const NATURAL := [Kind.INTEGER, 0, MAXIMUM_EXACT_INTEGER]
 const POSITIVE := [Kind.INTEGER, 1, MAXIMUM_EXACT_INTEGER]
@@ -49,6 +50,7 @@ const FIELDS := {
 		&"villagers": [Kind.ENTITY_LIST, VILLAGER],
 		&"buildings": [Kind.ENTITY_LIST, BUILDING],
 		&"trees": [Kind.ENTITY_LIST, TREE],
+		&"spots": [Kind.ENTITY_LIST, SPOT],
 	},
 	VILLAGER: {
 		&"id": POSITIVE,
@@ -84,6 +86,13 @@ const FIELDS := {
 		&"reserved": [Kind.COUNTS],
 		&"is_active": [Kind.FLAG],
 	},
+	SPOT: {
+		&"id": POSITIVE,
+		&"kind": [Kind.NAME],
+		&"cell": [Kind.CELL],
+		&"amount": NATURAL,
+		&"updated_ms": NATURAL,
+	},
 	TREE: {
 		&"id": NATURAL,
 		&"cell": [Kind.CELL],
@@ -106,4 +115,6 @@ static func create_entity(entity: StringName) -> RefCounted:
 			return ConstructionState.new()
 		TREE:
 			return TreeState.new()
+		SPOT:
+			return SpotState.new()
 	return null

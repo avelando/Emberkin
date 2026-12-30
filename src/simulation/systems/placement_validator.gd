@@ -22,8 +22,8 @@ func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult
 	var terrain := _check_area(area)
 	if not terrain.is_ok():
 		return terrain
-	if definition.requires_adjacent_water and not _touches_water(area):
-		return CommandResult.failure(CommandResult.Code.NEEDS_WATER)
+	if definition.required_terrain != &"" and not _touches(area, definition.required_terrain):
+		return CommandResult.failure(CommandResult.Code["NEEDS_%s" % String(definition.required_terrain).to_upper()])
 	return _check_level(definition.get_level(1))
 
 
@@ -51,9 +51,12 @@ func _check_area(area: Rect2i) -> CommandResult:
 	for building in _context.state.buildings:
 		if get_area(building).intersects(area):
 			return CommandResult.failure(CommandResult.Code.OVERLAPS_BUILDING, {"building_id": building.id})
-	for water_cell in _context.catalog.map.water_cells:
-		if area.has_point(water_cell):
+	for cell in _context.catalog.map.get_impassable_cells():
+		if area.has_point(cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)
+	for spot in _context.state.spots:
+		if area.has_point(spot.cell):
+			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "gathering_spot"})
 	for camp_cell in _context.catalog.map.camp_cells:
 		if area.has_point(camp_cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "camp"})
@@ -63,10 +66,10 @@ func _check_area(area: Rect2i) -> CommandResult:
 	return CommandResult.success()
 
 
-func _touches_water(area: Rect2i) -> bool:
-	for water_cell in _context.catalog.map.water_cells:
-		var across := area.grow_individual(1, 0, 1, 0).has_point(water_cell)
-		var along := area.grow_individual(0, 1, 0, 1).has_point(water_cell)
+func _touches(area: Rect2i, terrain: StringName) -> bool:
+	for cell in _context.catalog.map.get_terrain_cells(terrain):
+		var across := area.grow_individual(1, 0, 1, 0).has_point(cell)
+		var along := area.grow_individual(0, 1, 0, 1).has_point(cell)
 		if across or along:
 			return true
 	return false

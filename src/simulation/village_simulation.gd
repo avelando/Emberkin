@@ -22,6 +22,7 @@ var _needs: NeedsSystem
 var _meals: MealSystem
 var _households: HouseholdSystem
 var _food_reports: FoodReportSystem
+var _gathering: GatheringSystem
 
 
 func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
@@ -35,8 +36,9 @@ func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
 	_population = PopulationSystem.new(_context, _ledger)
 	_seasons = SeasonSystem.new(_context)
 	_needs = NeedsSystem.new(_context, _ledger, _meals)
-	_households = HouseholdSystem.new(_context, _population, ServiceSystem.new(_context, _workforce), _workforce)
+	_households = HouseholdSystem.new(_context, _population, ServiceSystem.new(_context, _workforce), _workforce, _ledger)
 	_food_reports = FoodReportSystem.new(_context, _ledger, _workforce, _production)
+	_gathering = GatheringSystem.new(_context, _ledger, _production)
 
 
 static func create_new(game_catalog: GameCatalog, random_seed: int) -> VillageSimulation:
@@ -95,6 +97,10 @@ func set_protected_stock(resource_id: StringName, amount: int) -> CommandResult:
 		return CommandResult.failure(CommandResult.Code.INVALID_VALUE)
 	state.protected_stock[resource_id] = amount
 	return _finish_command(CommandResult.success())
+
+
+func collect_spot(spot_id: int) -> CommandResult:
+	return _finish_command(_gathering.collect(spot_id))
 
 
 func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult:
@@ -190,6 +196,14 @@ func get_water_cells() -> Array[Vector2i]:
 	return catalog.map.water_cells.duplicate()
 
 
+func get_mountain_cells() -> Array[Vector2i]:
+	return catalog.map.mountain_cells.duplicate()
+
+
+func get_gathering_spots() -> Array[Dictionary]:
+	return _gathering.get_spots()
+
+
 func find_invariant_violations() -> PackedStringArray:
 	return InvariantChecker.new(_context, _ledger, _workforce).find_violations()
 
@@ -234,9 +248,11 @@ func _resolve_events() -> void:
 	_needs.resolve_consumption()
 	var completed := _construction.complete_finished()
 	_production.complete_finished()
-	var evolved := _households.complete_finished()
+	if completed:
+		_refresh_assignments()
+	_evolve_households()
 	var arrived := _population.resolve_arrival(_needs.get_comfort_permille())
-	if completed or evolved or arrived:
+	if arrived:
 		_refresh_assignments()
 	_refresh_work()
 	_flush_events()
@@ -255,6 +271,7 @@ func _refresh_assignments() -> void:
 
 func _refresh_work() -> void:
 	_needs.dress_villagers()
+	_evolve_households()
 	var producers: Dictionary[int, int] = {}
 	var builders: Dictionary[int, int] = {}
 	_workforce.count_workers(producers, builders)
@@ -263,6 +280,11 @@ func _refresh_work() -> void:
 	_production.update_block_reasons(producers)
 	if not _population.can_welcome(_needs.get_comfort_permille()):
 		state.arrival_elapsed_ms = 0
+
+
+func _evolve_households() -> void:
+	while _households.evolve_next():
+		_refresh_assignments()
 
 
 func _flush_events() -> void:

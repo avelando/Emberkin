@@ -1,6 +1,8 @@
 class_name GameCatalog
 extends Resource
 
+const STARTING_BUILDINGS: Array[StringName] = [&"campfire", &"warehouse", &"stockyard"]
+
 @export var balance: BalanceDefinition
 @export var map: MapDefinition
 @export var resources: Array[ResourceDefinition] = []
@@ -8,6 +10,7 @@ extends Resource
 @export var recipes: Array[RecipeDefinition] = []
 @export var buildings: Array[BuildingDefinition] = []
 @export var seasons: Array[SeasonDefinition] = []
+@export var spots: Array[GatheringSpotDefinition] = []
 
 
 func get_resource(id: StringName) -> ResourceDefinition:
@@ -32,6 +35,10 @@ func get_recipe(id: StringName) -> RecipeDefinition:
 
 func get_building(id: StringName) -> BuildingDefinition:
 	return _find(buildings, id)
+
+
+func get_spot(id: StringName) -> GatheringSpotDefinition:
+	return _find(spots, id)
 
 
 func _find(definitions: Array, id: StringName) -> Resource:

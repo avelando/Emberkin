@@ -31,6 +31,49 @@ func test_random_slicing_matches_single_advance() -> void:
 			assert_true(count_events(whole_events, SimulationEvent.Kind.HOUSE_EVOLVED) > 0, "households evolved during the run")
 
 
+func test_competing_households_and_reservations_slice_the_same() -> void:
+	var whole := _scarce_village()
+	var sliced := _scarce_village()
+	var whole_events := record_events(whole)
+	var sliced_events := record_events(sliced)
+	var random := RandomNumberGenerator.new()
+	random.seed = 11
+	for segment in 8:
+		var remaining := 4 * MINUTE
+		whole.advance(remaining)
+		while remaining > 0:
+			var slice := mini(remaining, random.randi_range(1, 30_000))
+			sliced.advance(slice)
+			remaining -= slice
+		assert_equal(dump_state(sliced.state), dump_state(whole.state), "segment %d" % segment)
+		for simulation: VillageSimulation in [whole, sliced]:
+			if segment == 4:
+				simulation.cancel_construction(building_of(simulation, &"farm").id)
+			for spot in simulation.get_gathering_spots():
+				simulation.collect_spot(spot["id"])
+	assert_equal(_describe(sliced_events), _describe(whole_events), "same events")
+	var evolved := count_events(whole_events, SimulationEvent.Kind.HOUSE_EVOLVED)
+	assert_true(evolved > 0 and evolved < 3, "materials run out before the houses do: %d" % evolved)
+	assert_valid(whole, "scarce village")
+
+
+func _scarce_village() -> VillageSimulation:
+	var simulation := new_simulation(5)
+	for definition_id: StringName in [&"house", &"house", &"house", &"farm", &"bandstand"]:
+		spawn(simulation, definition_id)
+	simulation.state.amounts[&"grain"] = 2000
+	simulation.state.amounts[&"fish"] = 2000
+	simulation.state.amounts[&"firewood"] = 500
+	simulation.state.amounts[&"plank"] = 40
+	simulation.state.amounts[&"stone"] = 27
+	for resource_id: StringName in [&"grain", &"fish", &"firewood"]:
+		simulation.state.overflow_allowance[resource_id] = simulation.state.amounts[resource_id]
+	normalize(simulation)
+	assert_ok(simulation.upgrade_building(building_of(simulation, &"farm").id), "reservation")
+	simulation.set_profession_count(&"entertainer", 1)
+	return simulation
+
+
 func _scenario(scenario_seed: int) -> VillageSimulation:
 	var simulation := new_simulation(scenario_seed)
 	spawn(simulation, &"farm")
@@ -42,6 +85,12 @@ func _scenario(scenario_seed: int) -> VillageSimulation:
 	spawn(simulation, &"orchard")
 	spawn(simulation, &"bandstand")
 	spawn(simulation, &"healer_hut", 3)
+	spawn(simulation, &"sawmill")
+	spawn(simulation, &"mine", 2)
+	simulation.state.amounts[&"plank"] = 22
+	simulation.state.amounts[&"stone"] = 12
+	simulation.set_profession_count(&"carpenter", 1)
+	simulation.set_profession_count(&"miner", 1)
 	simulation.state.amounts[&"fish"] = 100
 	simulation.state.amounts[&"fruit"] = 100
 	simulation.set_profession_count(&"fisher", 2)
@@ -62,6 +111,9 @@ func _scenario(scenario_seed: int) -> VillageSimulation:
 
 
 func _interfere(simulation: VillageSimulation, segment: int) -> void:
+	for spot in simulation.get_gathering_spots():
+		if int(spot["id"]) % 6 == segment:
+			simulation.collect_spot(spot["id"])
 	match segment:
 		0:
 			simulation.place_building(&"house", find_free_cell(simulation, &"house"))

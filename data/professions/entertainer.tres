@@ -6,3 +6,5 @@
 script = ExtResource("1_pro")
 id = &"entertainer"
 name_key = "profession.entertainer"
+outfit_id = &"entertainer"
+tool_id = &"lute"

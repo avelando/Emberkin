@@ -11,9 +11,11 @@ var _context: SimulationContext
 var _population: PopulationSystem
 var _services: ServiceSystem
 var _workforce: WorkforceSystem
+var _ledger: ResourceLedger
 
 
-func _init(context: SimulationContext, population: PopulationSystem, services: ServiceSystem, workforce: WorkforceSystem) -> void:
+func _init(context: SimulationContext, population: PopulationSystem, services: ServiceSystem, workforce: WorkforceSystem, ledger: ResourceLedger) -> void:
+	_ledger = ledger
 	_context = context
 	_population = population
 	_services = services
@@ -32,28 +34,44 @@ func collect_jobs(producers: Dictionary[int, int], comfort_permille: int) -> Arr
 			continue
 		var goal := next.evolution_seconds * 1000
 		if building.evolution_ms >= goal:
-			jobs.append(WorkJob.create(building, &"evolution_ms", 1, goal))
 			continue
-		for service_id in next.required_services:
-			if not coverage.has(service_id):
-				coverage[service_id] = _services.find_covered(households, residents, _services.get_capacity(service_id, producers))
-		var needs := _evaluate(building, next, residents, clothed, coverage, comfort_permille)
-		if needs.all(func(need: Dictionary) -> bool: return need["is_met"]):
+		_cover(coverage, next, households, residents, producers)
+		if _are_all_met(_evaluate(building, next, residents, clothed, coverage, comfort_permille)):
 			jobs.append(WorkJob.create(building, &"evolution_ms", 1, goal))
 	return jobs
 
 
-func complete_finished() -> bool:
-	var evolved := false
+func evolve_next() -> bool:
+	var ready: Array[BuildingState] = []
 	for building in _population.get_households():
 		var next := _get_next_level(building)
-		if next == null or building.is_under_construction() or building.evolution_ms < next.evolution_seconds * 1000:
+		if next != null and not building.is_under_construction() and building.evolution_ms >= next.evolution_seconds * 1000:
+			ready.append(building)
+	if ready.is_empty():
+		return false
+	ready.sort_custom(func(a: BuildingState, b: BuildingState) -> bool: return a.level < b.level if a.level != b.level else a.id < b.id)
+	var producers: Dictionary[int, int] = {}
+	var builders: Dictionary[int, int] = {}
+	_workforce.count_workers(producers, builders)
+	var residents := _population.count_residents()
+	var households := _population.get_households()
+	var clothed := _count_clothed()
+	var comfort := NeedsSystem.compute_comfort_permille(_context)
+	var coverage: Dictionary = {}
+	for building in ready:
+		var next := _get_next_level(building)
+		if not _ledger.find_missing(next.cost, ResourceLedger.Purpose.CONSTRUCTION).is_empty():
 			continue
+		_cover(coverage, next, households, residents, producers)
+		if not _are_all_met(_evaluate(building, next, residents, clothed, coverage, comfort)):
+			continue
+		for resource_id in next.cost:
+			_ledger.consume(resource_id, next.cost[resource_id], ResourceLedger.Purpose.CONSTRUCTION)
 		building.level += 1
 		building.evolution_ms = 0
-		evolved = true
 		_context.raise_event(SimulationEvent.Kind.HOUSE_EVOLVED, {"building_id": building.id, "level": building.level})
-	return evolved
+		return true
+	return false
 
 
 func get_report(building_id: int) -> Dictionary:
@@ -66,18 +84,26 @@ func get_report(building_id: int) -> Dictionary:
 	var households := _population.get_households()
 	var next := _get_next_level(building)
 	var needs: Array[Dictionary] = []
+	var materials := {}
 	var progress := 0.0
+	var is_waiting := false
 	if next != null:
 		var producers: Dictionary[int, int] = {}
 		var builders: Dictionary[int, int] = {}
 		_workforce.count_workers(producers, builders)
 		var coverage: Dictionary = {}
-		for service_id in next.required_services:
-			coverage[service_id] = _services.find_covered(households, residents, _services.get_capacity(service_id, producers))
+		_cover(coverage, next, households, residents, producers)
 		var comfort := NeedsSystem.compute_comfort_permille(_context)
 		needs = _evaluate(building, next, residents, _count_clothed(), coverage, comfort)
 		if next.evolution_seconds > 0:
 			progress = float(building.evolution_ms) / float(next.evolution_seconds * 1000)
+		for resource_id in next.cost:
+			materials[resource_id] = {
+				"required": next.cost[resource_id],
+				"available": _ledger.get_spendable(resource_id, ResourceLedger.Purpose.CONSTRUCTION),
+			}
+		var is_complete := building.evolution_ms >= next.evolution_seconds * 1000
+		is_waiting = is_complete and _are_all_met(needs) and not _ledger.find_missing(next.cost, ResourceLedger.Purpose.CONSTRUCTION).is_empty()
 	var capacity := _get_capacity(building)
 	return {
 		"residents": residents.get(building.id, 0),
@@ -86,7 +112,25 @@ func get_report(building_id: int) -> Dictionary:
 		"is_maximum": next == null,
 		"progress": progress,
 		"needs": needs,
+		"materials": materials,
+		"is_waiting_for_materials": is_waiting,
 	}
+
+
+func _cover(
+	coverage: Dictionary,
+	next: BuildingLevelDefinition,
+	households: Array[BuildingState],
+	residents: Dictionary[int, int],
+	producers: Dictionary[int, int]
+) -> void:
+	for service_id in next.required_services:
+		if not coverage.has(service_id):
+			coverage[service_id] = _services.find_covered(households, residents, _services.get_capacity(service_id, producers))
+
+
+func _are_all_met(needs: Array[Dictionary]) -> bool:
+	return needs.all(func(need: Dictionary) -> bool: return need["is_met"])
 
 
 func get_service_report(service_id: StringName) -> Dictionary:

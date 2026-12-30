@@ -108,7 +108,7 @@ func test_demolishing_and_upgrading_keep_one_consistent_actor_per_villager() -> 
 	var simulation := new_simulation()
 	var farm := spawn(simulation, &"farm")
 	var hut := spawn(simulation, &"lumber_hut")
-	stock_up(simulation, [&"wood", &"grain", &"firewood", &"cloth"])
+	stock_up(simulation, [&"wood", &"grain", &"firewood", &"cloth", &"plank", &"stone"])
 	_village = VillagerVillage.new(simulation)
 	assert_ok(simulation.set_profession_count(&"farmer", 3), "farmers")
 	assert_ok(simulation.set_profession_count(&"builder", 2), "builders")
@@ -204,8 +204,6 @@ func test_appearance_tolerates_more_variants_than_art() -> void:
 	assert_true(appearance.hair_colors.has(appearance.hair_color_of(look)), "hair colour")
 	assert_true(appearance.body_scale_of(look) > 0.0, "body")
 	for profession in catalog.professions:
-		if profession.tool_id == &"":
-			continue
 		var tool_path := "res://assets/characters/tools/%s.svg" % appearance.tool_art_of(profession.tool_id)
 		assert_true(ResourceLoader.exists(tool_path), "tool art for %s" % profession.id)
 

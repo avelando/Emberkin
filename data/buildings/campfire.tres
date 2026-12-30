@@ -17,7 +17,8 @@ recipe_ids = Array[StringName]([&"gather_supplies"])
 script = ExtResource("1_d47ti")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"wood": 60
+&"plank": 20,
+&"stone": 20
 })
 construction_work_seconds = 180
 worker_slots = 5
@@ -29,8 +30,10 @@ firewood_saving_permille = 100
 script = ExtResource("1_d47ti")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 25,
-&"wood": 120
+&"cloth": 15,
+&"iron": 10,
+&"plank": 50,
+&"stone": 40
 })
 construction_work_seconds = 360
 worker_slots = 6

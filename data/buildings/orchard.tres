@@ -15,7 +15,8 @@ recipe_ids = Array[StringName]([&"grow_fruit"])
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
 cost = Dictionary[StringName, int]({
-&"wood": 70
+&"plank": 25,
+&"stone": 10
 })
 construction_work_seconds = 240
 worker_slots = 5
@@ -25,8 +26,9 @@ recipe_ids = Array[StringName]([&"grow_fruit"])
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
 cost = Dictionary[StringName, int]({
-&"cloth": 25,
-&"wood": 110
+&"iron": 12,
+&"plank": 50,
+&"stone": 30
 })
 construction_work_seconds = 420
 worker_slots = 6

@@ -23,6 +23,7 @@ var population_button: Button
 var toolbar: HBoxContainer
 var toolbar_buttons: Dictionary[StringName, Button] = {}
 var _top_bar: HBoxContainer
+var _chip_row: HBoxContainer
 var _population_title: Label
 var _population_detail: Label
 
@@ -65,6 +66,14 @@ func _build_top_bar() -> void:
 	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_top_bar.offset_bottom = UiMetrics.TOP_BAR_HEIGHT
 	add_child(_top_bar)
+	var scroll := ScrollContainer.new()
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	_top_bar.add_child(UiBuild.expand(scroll))
+	_chip_row = UiBuild.row()
+	_chip_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_chip_row)
 	season_card = SeasonCard.new()
 	_top_bar.add_child(season_card)
 
@@ -112,6 +121,5 @@ func _ensure_chips(count: int) -> void:
 		var chip := ResourceChip.new()
 		var index := chips.size()
 		chip.pressed.connect(func() -> void: resource_selected.emit(chips[index].resource_id))
-		_top_bar.add_child(chip)
-		_top_bar.move_child(chip, index)
+		_chip_row.add_child(chip)
 		chips.append(chip)

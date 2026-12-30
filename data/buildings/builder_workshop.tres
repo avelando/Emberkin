@@ -18,7 +18,8 @@ construction_speed_bonus_permille = 150
 script = ExtResource("1_ibwtu")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"wood": 90
+&"plank": 30,
+&"stone": 20
 })
 construction_work_seconds = 300
 concurrent_construction_bonus = 1
@@ -28,8 +29,9 @@ construction_speed_bonus_permille = 300
 script = ExtResource("1_ibwtu")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 30,
-&"wood": 150
+&"iron": 20,
+&"plank": 60,
+&"stone": 40
 })
 construction_work_seconds = 480
 concurrent_construction_bonus = 2

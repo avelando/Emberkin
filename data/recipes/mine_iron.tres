@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"mine_iron"
+name_key = "recipe.mine_iron"
+outputs = Dictionary[StringName, int]({
+&"iron": 2
+})
+work_seconds = 120

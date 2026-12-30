@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"saw_planks"
+name_key = "recipe.saw_planks"
+inputs = Dictionary[StringName, int]({
+&"wood": 4
+})
+outputs = Dictionary[StringName, int]({
+&"plank": 2
+})
+work_seconds = 60

@@ -18,15 +18,15 @@ storage_bonus = Dictionary[StringName, int]({
 &"fish": 100,
 &"fruit": 100,
 &"grain": 100,
-&"winter_clothes": 50,
-&"wood": 100
+&"winter_clothes": 50
 })
 
 [sub_resource type="Resource" id="Resource_k1ra8"]
 script = ExtResource("1_qj2nf")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"wood": 100
+&"plank": 30,
+&"stone": 30
 })
 construction_work_seconds = 240
 storage_bonus = Dictionary[StringName, int]({
@@ -36,16 +36,17 @@ storage_bonus = Dictionary[StringName, int]({
 &"fish": 250,
 &"fruit": 250,
 &"grain": 250,
-&"winter_clothes": 125,
-&"wood": 250
+&"winter_clothes": 125
 })
 
 [sub_resource type="Resource" id="Resource_mmb14"]
 script = ExtResource("1_qj2nf")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 30,
-&"wood": 180
+&"cloth": 15,
+&"iron": 20,
+&"plank": 80,
+&"stone": 60
 })
 construction_work_seconds = 420
 storage_bonus = Dictionary[StringName, int]({
@@ -55,8 +56,7 @@ storage_bonus = Dictionary[StringName, int]({
 &"fish": 500,
 &"fruit": 500,
 &"grain": 500,
-&"winter_clothes": 250,
-&"wood": 500
+&"winter_clothes": 250
 })
 
 [resource]

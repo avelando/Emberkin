@@ -4,8 +4,6 @@ const SCENE := preload("res://src/presentation/village/village_scene.tscn")
 
 var _scene: VillageScene
 
-const PENDING_ART: Array[StringName] = [&"fish", &"fruit", &"orchard", &"fishing_house", &"healer_hut", &"bandstand"]
-
 
 func after_each() -> void:
 	if _scene != null:
@@ -38,11 +36,11 @@ func test_building_is_placed_from_the_interface() -> void:
 	assert_true(_scene.interaction.is_placing(), "ghost follows the request")
 	assert_true(_scene.interface.placement_bar.confirm_button.disabled, "occupied centre cannot be confirmed")
 	_scene.interface.placement_bar.confirm_button.pressed.emit()
-	assert_equal(simulation.state.buildings.size(), 2, "invalid place is refused")
+	assert_equal(simulation.state.buildings.size(), 3, "invalid place is refused")
 	_scene.interaction._move_ghost(find_free_cell(simulation, &"house"))
 	assert_false(_scene.interface.placement_bar.confirm_button.disabled, "free place can be confirmed")
 	_scene.interface.placement_bar.confirm_button.pressed.emit()
-	assert_equal(simulation.state.buildings.size(), 3, "site is created once")
+	assert_equal(simulation.state.buildings.size(), 4, "site is created once")
 	assert_true(_scene.map.get_building_view(simulation.state.buildings[-1].id) != null, "site is visible at once")
 	assert_false(_scene.interaction.is_placing() or _scene.interface.is_placing(), "both sides leave placement")
 
@@ -59,12 +57,8 @@ func test_cancelling_works_from_both_sides() -> void:
 
 func test_every_catalog_icon_and_building_has_art() -> void:
 	for resource in catalog.resources:
-		if PENDING_ART.has(resource.id):
-			continue
 		assert_true(resource.icon != null, "%s has an icon" % resource.id)
 	for building in catalog.buildings:
-		if PENDING_ART.has(building.id):
-			continue
 		for level in building.levels:
 			assert_true(level.texture != null, "%s has art" % building.id)
 

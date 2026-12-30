@@ -7,6 +7,7 @@ static func validate(state: VillageState) -> PackedStringArray:
 	var building_ids := _collect_ids(state.buildings, state.next_building_id, "building", errors)
 	var tree_ids := _collect_ids(state.trees, VillageStateSchema.MAXIMUM_EXACT_INTEGER, "tree", errors)
 	_collect_ids(state.villagers, state.next_villager_id, "villager", errors)
+	_collect_ids(state.spots, VillageStateSchema.MAXIMUM_EXACT_INTEGER, "gathering spot", errors)
 	_check_reservations(state, errors)
 	_check_villagers(state, building_ids, errors)
 	_check_buildings(state, tree_ids, errors)

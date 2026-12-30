@@ -47,13 +47,29 @@
 [ext_resource type="Resource" path="res://data/recipes/catch_fish.tres" id="49_cfish"]
 [ext_resource type="Resource" path="res://data/resources/fish.tres" id="50_rfish"]
 [ext_resource type="Resource" path="res://data/resources/fruit.tres" id="51_rfruit"]
+[ext_resource type="Resource" path="res://data/resources/plank.tres" id="60_plank"]
+[ext_resource type="Resource" path="res://data/resources/stone.tres" id="61_stone"]
+[ext_resource type="Resource" path="res://data/resources/iron.tres" id="62_iron"]
+[ext_resource type="Resource" path="res://data/professions/carpenter.tres" id="63_carpenter"]
+[ext_resource type="Resource" path="res://data/professions/miner.tres" id="64_miner"]
+[ext_resource type="Resource" path="res://data/recipes/saw_planks.tres" id="65_saw_planks"]
+[ext_resource type="Resource" path="res://data/recipes/quarry_stone.tres" id="66_quarry_stone"]
+[ext_resource type="Resource" path="res://data/recipes/mine_iron.tres" id="67_mine_iron"]
+[ext_resource type="Resource" path="res://data/buildings/stockyard.tres" id="68_stockyard"]
+[ext_resource type="Resource" path="res://data/buildings/sawmill.tres" id="69_sawmill"]
+[ext_resource type="Resource" path="res://data/buildings/mine.tres" id="70_mine"]
+[ext_resource type="Resource" path="res://data/spots/branches.tres" id="71_branches"]
+[ext_resource type="Resource" path="res://data/spots/loose_stone.tres" id="72_loose_stone"]
+[ext_resource type="Resource" path="res://data/spots/ore_vein.tres" id="73_ore_vein"]
+[ext_resource type="Script" path="res://src/definitions/gathering_spot_definition.gd" id="80_spotdef"]
 
 [resource]
 script = ExtResource("31_j7fk3")
 balance = ExtResource("1_cta3b")
 map = ExtResource("10_itf3g")
-resources = Array[ExtResource("24_r6own")]([ExtResource("25_xkmi7"), ExtResource("50_rfish"), ExtResource("51_rfruit"), ExtResource("26_b8vgd"), ExtResource("27_dxta2"), ExtResource("28_v70pv"), ExtResource("29_ulwcb"), ExtResource("30_ok07u")])
-professions = Array[ExtResource("11_8rrav")]([ExtResource("12_ebbrn"), ExtResource("13_7dp55"), ExtResource("14_kl665"), ExtResource("15_hop4q"), ExtResource("45_fisher"), ExtResource("46_healer"), ExtResource("47_ent")])
-recipes = Array[ExtResource("16_mh6wi")]([ExtResource("17_t4alv"), ExtResource("18_nr6ma"), ExtResource("19_fm0ko"), ExtResource("20_jw1ee"), ExtResource("21_7lq7g"), ExtResource("22_li7eu"), ExtResource("23_6lk3i"), ExtResource("48_gfruit"), ExtResource("49_cfish")])
-buildings = Array[ExtResource("2_wwfey")]([ExtResource("3_rhhc8"), ExtResource("4_gx03v"), ExtResource("5_dxvgn"), ExtResource("6_qdmq8"), ExtResource("7_oyiyi"), ExtResource("8_m07uu"), ExtResource("9_3onb0"), ExtResource("41_orch"), ExtResource("42_fish"), ExtResource("43_heal"), ExtResource("44_band")])
+resources = Array[ExtResource("24_r6own")]([ExtResource("25_xkmi7"), ExtResource("50_rfish"), ExtResource("51_rfruit"), ExtResource("26_b8vgd"), ExtResource("27_dxta2"), ExtResource("28_v70pv"), ExtResource("29_ulwcb"), ExtResource("30_ok07u"), ExtResource("60_plank"), ExtResource("61_stone"), ExtResource("62_iron")])
+professions = Array[ExtResource("11_8rrav")]([ExtResource("12_ebbrn"), ExtResource("13_7dp55"), ExtResource("14_kl665"), ExtResource("15_hop4q"), ExtResource("45_fisher"), ExtResource("46_healer"), ExtResource("47_ent"), ExtResource("63_carpenter"), ExtResource("64_miner")])
+recipes = Array[ExtResource("16_mh6wi")]([ExtResource("17_t4alv"), ExtResource("18_nr6ma"), ExtResource("19_fm0ko"), ExtResource("20_jw1ee"), ExtResource("21_7lq7g"), ExtResource("22_li7eu"), ExtResource("23_6lk3i"), ExtResource("48_gfruit"), ExtResource("49_cfish"), ExtResource("65_saw_planks"), ExtResource("66_quarry_stone"), ExtResource("67_mine_iron")])
+buildings = Array[ExtResource("2_wwfey")]([ExtResource("3_rhhc8"), ExtResource("4_gx03v"), ExtResource("5_dxvgn"), ExtResource("6_qdmq8"), ExtResource("7_oyiyi"), ExtResource("8_m07uu"), ExtResource("9_3onb0"), ExtResource("41_orch"), ExtResource("42_fish"), ExtResource("43_heal"), ExtResource("44_band"), ExtResource("68_stockyard"), ExtResource("69_sawmill"), ExtResource("70_mine")])
 seasons = Array[ExtResource("32_kkrt3")]([ExtResource("33_fmj7f"), ExtResource("34_hvkc2"), ExtResource("35_0rtos"), ExtResource("36_ca5rl")])
+spots = Array[ExtResource("80_spotdef")]([ExtResource("71_branches"), ExtResource("72_loose_stone"), ExtResource("73_ore_vein")])

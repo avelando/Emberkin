@@ -77,6 +77,13 @@ func test_firewood_only_village_can_be_recovered() -> void:
 	_assert_recoverable(_play("only_firewood", YEAR_MINUTES))
 
 
+func test_an_opening_that_spends_everything_can_be_recovered() -> void:
+	var run := _play("spendthrift", YEAR_MINUTES / 2)
+	assert_true(run.simulation.get_available(&"wood") < 30, "the wood is gone")
+	assert_false(run.metrics.milestones.has("lumber_hut:1"), "nothing produces wood")
+	_assert_recoverable(run)
+
+
 func test_cancel_demolish_and_recipe_loops_yield_nothing() -> void:
 	var run := _play("exploiter", YEAR_MINUTES / 2)
 	assert_true(run.metrics.milestones.has("house:1"), "loops had buildings to act on")

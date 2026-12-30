@@ -2,7 +2,7 @@ class_name PlannerStrategy
 extends BalanceStrategy
 
 const WAREHOUSE: StringName = &"warehouse"
-const UPGRADE_ORDER: Array[StringName] = [&"warehouse", &"farm", &"fishing_house", &"lumber_hut", &"textile_workshop", &"campfire", &"builder_workshop", &"orchard", &"bandstand", &"healer_hut"]
+const UPGRADE_ORDER: Array[StringName] = [&"warehouse", &"sawmill", &"mine", &"stockyard", &"farm", &"fishing_house", &"lumber_hut", &"textile_workshop", &"campfire", &"builder_workshop", &"orchard", &"bandstand", &"healer_hut"]
 
 var _needs_cloth: bool = false
 
@@ -16,6 +16,7 @@ func get_wait_ms() -> int:
 
 
 func act() -> void:
+	actions.gather()
 	_plan_construction()
 	_staff()
 
@@ -31,6 +32,10 @@ func _plan_construction() -> void:
 		return
 	if actions.count(&"house") == 0:
 		actions.place(&"house")
+		return
+	if actions.count(&"textile_workshop") == 0 and actions.count_full_houses() > 0 and actions.place(&"textile_workshop").is_ok():
+		return
+	if actions.build_material_chain():
 		return
 	if actions.count(&"bandstand") == 0 and actions.count_full_houses() > 0:
 		if actions.place(&"bandstand").is_ok():
@@ -160,6 +165,7 @@ func _staff() -> void:
 		targets[profession] = mini(actions.get_service_workers(definition_id), actions.get_slots(profession, false)) if actions.count(definition_id) > 0 else 0
 	targets[actions.LUMBERJACK] = mini(_count_lumberjacks_wanted(), actions.get_slots(actions.LUMBERJACK, false))
 	targets[actions.TAILOR] = _count_tailors_wanted()
+	actions.add_material_targets(targets)
 	var population := actions.get_population()
 	var spare := population - _sum(targets)
 	var gatherers := actions.simulation.get_worker_slots(actions.find_buildings(&"campfire")[0].id)
