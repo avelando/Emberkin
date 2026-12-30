@@ -178,6 +178,16 @@ func test_all_files_corrupt() -> void:
 		assert_true(file_name.ends_with(".corrupt"), file_name)
 
 
+func test_loss_is_still_reported_after_files_were_set_aside() -> void:
+	_sandbox.write(CURRENT, "broken")
+	_sandbox.create_store().load()
+	var result := _sandbox.create_store().load()
+	assert_equal(result.status, LoadResult.Status.NO_VALID_SAVE, "second load still reports the loss")
+	assert_true(_sandbox.create_store().save(_village(7), 9000).is_ok(), "a new village can be saved")
+	assert_true(_sandbox.create_store().load().is_ok(), "the new village loads normally")
+	assert_true(_sandbox.has(CURRENT + ".corrupt"), "the damaged file is preserved")
+
+
 func test_corrupt_files_never_overwrite_each_other() -> void:
 	var store := _sandbox.create_store()
 	for text: String in ["first", "second", "third"]:

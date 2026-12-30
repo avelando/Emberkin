@@ -95,7 +95,7 @@ Células inteiras, com `x` para sudeste e `y` para sudoeste. Bloco de 128x64. Te
 
 ## Persistência
 
-`VillageStateCodec` converte `VillageState` em dicionário compatível com JSON e valida ao ler. O arquivo contém `schema_version`, `saved_at_unix`, `checksum` e `village`. A gravação usa arquivo temporário, validação e renomeação, com duas cópias rotativas. Migrações são funções de versão N para N+1.
+`VillageStateCodec` converte `VillageState` em dicionário compatível com JSON e valida ao ler. O arquivo contém `schema_version`, `saved_at_unix`, `last_trusted_unix`, `header_checksum`, `checksum` e `village`, este como texto JSON para que o checksum cubra o conteúdo exato. `last_trusted_unix` guarda o maior horário já visto: só o tempo além dele gera progresso offline, o que impede recompensas repetidas ao mexer no relógio. A gravação usa arquivo temporário, validação e renomeação, com duas cópias rotativas. Migrações são funções de versão N para N+1. A leitura é estrita: um campo novo no estado exige nova versão de esquema e migração depois do primeiro lançamento. Arquivos inválidos recebem o sufixo `.corrupt` e nunca são apagados; nesse caso a aplicação deve avisar o jogador antes de iniciar uma nova vila.
 
 ## Regras de código
 

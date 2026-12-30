@@ -93,7 +93,7 @@ func load() -> LoadResult:
 			result.state = inspection.state
 			result.saved_at_unix = inspection.saved_at_unix
 			return result
-	if not result.rejections.is_empty():
+	if not result.rejections.is_empty() or _has_files_set_aside():
 		result.status = LoadResult.Status.NO_VALID_SAVE
 	return result
 
@@ -176,6 +176,15 @@ func _write_text(path: String, text: String) -> bool:
 
 func _move(from: String, to: String) -> bool:
 	return DirAccess.rename_absolute(from, to) == OK
+
+
+func _has_files_set_aside() -> bool:
+	if not DirAccess.dir_exists_absolute(_directory):
+		return false
+	for file_name in DirAccess.get_files_at(_directory):
+		if file_name.ends_with(CORRUPT_SUFFIX):
+			return true
+	return false
 
 
 func _set_aside(path: String) -> String:
