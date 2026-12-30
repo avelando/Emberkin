@@ -170,15 +170,18 @@ func test_building_panel_production_and_recipes() -> void:
 
 func test_upgrade_reasons_and_cancel_with_confirmation() -> void:
 	var session := start_session()
-	var house := spawn(session.simulation, &"house")
+	spawn(session.simulation, &"builder_workshop")
+	var house := spawn(session.simulation, &"house", 2)
+	var cost := catalog.get_building(&"house").get_level(3).cost
+	var cost_text := UiText.amounts(catalog, cost)
+	assert_equal(cost.size(), 2, "covers a cost with several materials")
 	set_amount(session.simulation, &"wood", 0)
 	var interface := open_interface(session)
 	interface.open_building(house.id)
 	var panel := interface.building_panel
 	assert_true(panel.upgrade_section.button.disabled, "unaffordable")
-	assert_equal(panel.upgrade_section.get_status_text(), "Not enough resources.\nMissing: Wood 50, Cloth 4", "reason")
-	set_amount(session.simulation, &"wood", 100)
-	set_amount(session.simulation, &"cloth", 10)
+	assert_equal(panel.upgrade_section.get_status_text(), "Not enough resources.\nMissing: " + cost_text, "reason")
+	stock_up(session.simulation, cost.keys())
 	interface.refresh()
 	panel.upgrade_section.button.pressed.emit()
 	assert_true(house.is_under_construction(), "upgrading")
@@ -186,7 +189,7 @@ func test_upgrade_reasons_and_cancel_with_confirmation() -> void:
 	assert_false(panel.upgrade_section.visible, "no double upgrade")
 	panel.construction_section.cancel_button.pressed.emit()
 	assert_true(interface.confirm_dialog.visible, "confirm")
-	assert_equal(interface.confirm_dialog.get_lines(), PackedStringArray(["Freed from reserve: Wood 50, Cloth 4"]), "returned")
+	assert_equal(interface.confirm_dialog.get_lines(), PackedStringArray(["Freed from reserve: " + cost_text]), "returned")
 	interface.confirm_dialog.keep_button.pressed.emit()
 	assert_true(house.is_under_construction(), "kept")
 	panel.construction_section.cancel_button.pressed.emit()

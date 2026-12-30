@@ -29,7 +29,7 @@ recipe_ids = Array[StringName]([&"fell_timber", &"split_firewood"])
 script = ExtResource("1_87llt")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 6,
+&"cloth": 30,
 &"wood": 110
 })
 construction_work_seconds = 360

@@ -40,7 +40,7 @@ storage_bonus = Dictionary[StringName, int]({
 script = ExtResource("1_qj2nf")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 10,
+&"cloth": 30,
 &"wood": 180
 })
 construction_work_seconds = 420

@@ -29,7 +29,7 @@ firewood_saving_permille = 100
 script = ExtResource("1_d47ti")
 texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 5,
+&"cloth": 25,
 &"wood": 120
 })
 construction_work_seconds = 360
