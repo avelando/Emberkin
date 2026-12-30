@@ -1,6 +1,6 @@
 # Arquitetura do Emberkin
 
-Lares, alimentos, serviços e materiais têm regras próprias em [households.md](households.md).
+Lares, alimentos, serviços e materiais têm regras próprias em [households.md](households.md). Ilha, escala, obras, transporte, estradas, aparência e bem-estar estão em [island-life.md](island-life.md).
 
 ## Camadas
 
