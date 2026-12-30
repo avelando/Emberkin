@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ResourceDefinition" format=3]
 
 [ext_resource type="Script" path="res://src/definitions/resource_definition.gd" id="1_s6tvi"]
+[ext_resource type="Texture2D" path="res://assets/icons/firewood.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_s6tvi")
@@ -8,3 +9,4 @@ id = &"firewood"
 name_key = "resource.firewood"
 initial_amount = 40
 base_capacity = 100
+icon = ExtResource("icon")

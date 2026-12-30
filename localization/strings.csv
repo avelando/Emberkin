@@ -107,6 +107,7 @@ build.time,Work: {time},Obra: {time}
 build.ready,Ready to build,Pode ser construída
 placement.prompt,Choose a spot for: {name},Escolha um lugar para: {name}
 placement.cancel,Cancel,Cancelar
+placement.confirm,Build here,Construir aqui
 building.level,Level {level},Nível {level}
 building.level_new,Not built yet,Ainda não construída
 building.workers,Workers: {count} of {slots},Trabalhadores: {count} de {slots}

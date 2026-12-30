@@ -3,6 +3,7 @@ extends CanvasLayer
 
 signal placement_requested(definition_id: StringName)
 signal placement_cancelled
+signal placement_accepted
 signal placement_confirmed(building_id: int)
 signal building_focus_requested(building_id: int)
 signal selection_cleared
@@ -125,6 +126,13 @@ func confirm_placement(cell: Vector2i) -> CommandResult:
 	return result
 
 
+func show_placement_result(result: CommandResult) -> void:
+	if not is_placing():
+		return
+	placement_bar.refresh(session.catalog)
+	placement_bar.show_validity(result.is_ok(), describe_result(result))
+
+
 func cancel_placement() -> void:
 	if not is_placing():
 		return
@@ -234,6 +242,7 @@ func _build_overlays(stage: Control) -> void:
 	placement_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	placement_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	placement_bar.cancel_pressed.connect(cancel_placement)
+	placement_bar.confirm_pressed.connect(func() -> void: placement_accepted.emit())
 	stage.add_child(placement_bar)
 	toasts = ToastArea.new()
 	toasts.anchor_right = 1.0

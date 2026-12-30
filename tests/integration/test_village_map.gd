@@ -28,6 +28,9 @@ func test_views_are_created_reused_and_updated_in_place() -> void:
 	var tree := map.get_tree_view(1)
 	assert_equal(_entities().get_child_count(), 2, "one view each")
 	assert_equal(farm.position, DepthOrder.sort_position(Vector2i(5, 5), Vector2i(3, 3)), "placed")
+	assert_equal(tree.growth, TreeView.Growth.STUMP, "stump right after felling")
+	state.trees[0].growth_done = 30
+	map.sync(state)
 	assert_equal(tree.growth, TreeView.Growth.SAPLING, "sapling")
 	state.trees[0].growth_done = 60
 	state.buildings[0].construction = MapFixtures.construction(2, 2)

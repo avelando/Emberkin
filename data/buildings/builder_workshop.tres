@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_ibwtu"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_rg1el"]
+[ext_resource type="Texture2D" path="res://assets/buildings/builder_workshop/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="Resource_f54g4"]
 script = ExtResource("1_ibwtu")
+texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 50
 })
@@ -14,6 +16,7 @@ construction_speed_bonus_permille = 150
 
 [sub_resource type="Resource" id="Resource_hedsp"]
 script = ExtResource("1_ibwtu")
+texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 90
 })
@@ -23,6 +26,7 @@ construction_speed_bonus_permille = 300
 
 [sub_resource type="Resource" id="Resource_jqadi"]
 script = ExtResource("1_ibwtu")
+texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"cloth": 8,
 &"wood": 150

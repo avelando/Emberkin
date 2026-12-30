@@ -44,7 +44,7 @@ var _store: SaveStore
 var _settings: SettingsStore
 var _progress: OfflineProgress
 var _anchor_unix: int = 0
-var _last_trusted_unix: int = 0
+var _trusted_ms: int = 0
 var _last_ticks_ms: int = 0
 var _autosave_elapsed_ms: int = 0
 var _command_save_due_ms: int = -1
@@ -110,6 +110,7 @@ func tick() -> void:
 		return
 	_last_ticks_ms = now_ms
 	_anchor_unix = _clock.unix_seconds()
+	_trusted_ms = maxi(_trusted_ms + delta_ms, _anchor_unix * MILLISECONDS_PER_SECOND)
 	simulation.advance(delta_ms)
 	_autosave_elapsed_ms += delta_ms
 	var is_autosave_due := (
@@ -125,9 +126,7 @@ func save_now() -> SaveResult:
 		return null
 	_autosave_elapsed_ms = 0
 	_command_save_due_ms = -1
-	last_save_result = _store.save(simulation.state, _anchor_unix)
-	if last_save_result.is_ok():
-		_last_trusted_unix = maxi(_last_trusted_unix, _anchor_unix)
+	last_save_result = _store.save(simulation.state, _anchor_unix, _get_trusted_unix())
 	save_finished.emit(last_save_result)
 	return last_save_result
 
@@ -243,6 +242,7 @@ func _require_decision(problem: SaveProblem) -> void:
 func _begin_new_village() -> void:
 	_attach(VillageSimulation.create_new(catalog, _clock.random_seed()))
 	_anchor_unix = _clock.unix_seconds()
+	_trusted_ms = _anchor_unix * MILLISECONDS_PER_SECOND
 	_last_ticks_ms = _clock.ticks_ms()
 	_set_status(Status.RUNNING)
 	save_now()
@@ -252,7 +252,7 @@ func _resume_village(loaded: LoadResult) -> void:
 	was_recovered_from_backup = loaded.source != LoadResult.Source.CURRENT
 	_attach(VillageSimulation.restore(catalog, loaded.state))
 	_anchor_unix = loaded.saved_at_unix
-	_last_trusted_unix = loaded.last_trusted_unix
+	_trusted_ms = loaded.last_trusted_unix * MILLISECONDS_PER_SECOND
 	_apply_absence()
 
 
@@ -268,10 +268,10 @@ func _apply_absence() -> void:
 		_anchor_unix,
 		now_unix,
 		catalog.balance.offline_limit_seconds,
-		_last_trusted_unix
+		_get_trusted_unix()
 	)
 	_anchor_unix = now_unix
-	_last_trusted_unix = maxi(_last_trusted_unix, now_unix)
+	_trusted_ms = maxi(_trusted_ms, now_unix * MILLISECONDS_PER_SECOND)
 	_last_ticks_ms = _clock.ticks_ms()
 	_catch_up_start_ms = simulation.state.elapsed_ms
 	_catch_up_total_ms = offline_window.elapsed_ms
@@ -282,6 +282,10 @@ func _apply_absence() -> void:
 		return
 	_set_status(Status.CATCHING_UP)
 	catch_up_progressed.emit(0.0)
+
+
+func _get_trusted_unix() -> int:
+	return _trusted_ms / MILLISECONDS_PER_SECOND
 
 
 func _step_catch_up() -> void:

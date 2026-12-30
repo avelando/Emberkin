@@ -9,6 +9,11 @@ const NOTHING := -1
 @export var sapling_texture: Texture2D
 @export var young_tree_texture: Texture2D
 @export var mature_tree_texture: Texture2D
+@export var stump_texture: Texture2D
+@export var tree_trunk_texture: Texture2D
+@export var tree_canopy_texture: Texture2D
+@export var tree_snow_texture: Texture2D
+@export var building_snow_textures: Dictionary[String, Texture2D] = {}
 @export var construction_textures: Array[Texture2D] = []
 
 @export_group("Missing texture colors")
@@ -18,6 +23,8 @@ const NOTHING := -1
 @export var building_color := Color("c98b5b")
 
 @export_group("Art placement")
+@export var art_scale := 1.0
+@export var tile_overlap := 0.0
 @export var building_art_offset := Vector2.ZERO
 @export var tree_art_offset := Vector2(0.0, -16.0)
 @export var villager_hit_size := Vector2(56.0, 96.0)
@@ -30,6 +37,7 @@ var catalog: GameCatalog
 
 var _tint := SeasonTint.new()
 var _has_season := false
+var _is_snowy := false
 var _building_views: Dictionary[int, BuildingView] = {}
 var _tree_views: Dictionary[int, TreeView] = {}
 var _villagers: Dictionary[int, Node2D] = {}
@@ -64,8 +72,8 @@ func configure(game_catalog: GameCatalog) -> void:
 		for x in catalog.map.size.x:
 			if not _water_cells.has(Vector2i(x, y)):
 				land.append(Vector2i(x, y))
-	_ground.show_tiles(land, ground_texture, ground_color)
-	_water.show_tiles(catalog.map.water_cells, water_texture, water_color)
+	_ground.show_tiles(land, ground_texture, ground_color, tile_overlap)
+	_water.show_tiles(catalog.map.water_cells, water_texture, water_color, tile_overlap)
 
 
 func sync(state: VillageState) -> void:
@@ -76,6 +84,7 @@ func sync(state: VillageState) -> void:
 func set_season(season: SeasonDefinition, immediate: bool = false) -> void:
 	_tint.start(season, immediate or not _has_season)
 	_has_season = true
+	_set_snowy(season.requires_winter_clothes)
 	_apply_tint()
 	set_process(not _tint.is_finished())
 
@@ -167,6 +176,8 @@ func _update_building(
 	building: BuildingState, definition: BuildingDefinition, footprint: Vector2i
 ) -> void:
 	var level_definition := definition.get_level(building.level) if definition != null else null
+	var planned := definition.get_level(1) if definition != null and building.level == 0 else null
+	var planned_texture: Texture2D = planned.texture if planned != null else null
 	var texture: Texture2D = level_definition.texture if level_definition != null else null
 	var stage := BuildingView.NO_CONSTRUCTION
 	if building.is_under_construction():
@@ -179,6 +190,7 @@ func _update_building(
 		view.building_id = building.id
 		view.fallback_color = building_color
 		view.art_offset = building_art_offset
+		view.art_scale = art_scale
 		view.stage_count = maxi(catalog.balance.construction_stages, 1) if catalog.balance else 1
 		_building_views[building.id] = view
 	var is_unchanged := (
@@ -197,6 +209,8 @@ func _update_building(
 	view.construction_stage = stage
 	view.texture = texture
 	view.scaffold_texture = scaffold
+	view.planned_texture = planned_texture
+	view.snow_texture = _snow_for(building)
 	view.queue_redraw()
 	if is_new:
 		_entities.add_child(view)
@@ -223,7 +237,13 @@ func _sync_trees(trees: Array[TreeState]) -> void:
 
 func _update_tree(tree: TreeState) -> void:
 	var growth := TreeView.growth_of(tree, young_tree_from_ratio)
-	var texture: Texture2D = [sapling_texture, young_tree_texture, mature_tree_texture][growth]
+	var textures: Array[Texture2D] = [
+		stump_texture if stump_texture != null else sapling_texture,
+		sapling_texture,
+		young_tree_texture,
+		mature_tree_texture,
+	]
+	var texture := textures[growth]
 	var view: TreeView = _tree_views.get(tree.id)
 	var is_new := view == null
 	if is_new:
@@ -231,7 +251,12 @@ func _update_tree(tree: TreeState) -> void:
 		view.tree_id = tree.id
 		view.fallback_color = tree_color
 		view.art_offset = tree_art_offset
-		view.self_modulate = _tint.foliage
+		view.art_scale = art_scale
+		view.trunk_texture = tree_trunk_texture
+		view.canopy_texture = tree_canopy_texture
+		view.snow_texture = tree_snow_texture
+		view.is_snowy = _is_snowy
+		_tint_tree(view)
 		_tree_views[tree.id] = view
 	elif (
 		view.position == DepthOrder.sort_position(tree.cell, Vector2i.ONE)
@@ -251,7 +276,38 @@ func _apply_tint() -> void:
 	modulate = _tint.ambient
 	_ground.self_modulate = _tint.ground
 	for id in _tree_views:
-		_tree_views[id].self_modulate = _tint.foliage
+		_tint_tree(_tree_views[id])
+	RenderingServer.set_default_clear_color(_tint.ground * _tint.ambient)
+
+
+func _tint_tree(view: TreeView) -> void:
+	if tree_canopy_texture == null:
+		view.self_modulate = _tint.foliage
+	elif view.foliage != _tint.foliage:
+		view.foliage = _tint.foliage
+		view.queue_redraw()
+
+
+func _set_snowy(is_snowy: bool) -> void:
+	if _is_snowy == is_snowy:
+		return
+	_is_snowy = is_snowy
+	for id in _tree_views:
+		_tree_views[id].is_snowy = is_snowy
+		_tree_views[id].queue_redraw()
+	for id in _building_views:
+		_building_views[id].snow_texture = _snow_for_key(_building_views[id].art_key)
+		_building_views[id].queue_redraw()
+
+
+func _snow_for(building: BuildingState) -> Texture2D:
+	var view: BuildingView = _building_views[building.id]
+	view.art_key = "%s_%d" % [building.definition_id, building.level]
+	return _snow_for_key(view.art_key)
+
+
+func _snow_for_key(key: String) -> Texture2D:
+	return building_snow_textures.get(key) if _is_snowy else null
 
 
 func _discard(node: Node) -> void:

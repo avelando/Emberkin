@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_d47ti"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_ksu8k"]
+[ext_resource type="Texture2D" path="res://assets/buildings/campfire/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="Resource_5vfap"]
 script = ExtResource("1_d47ti")
+texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 20
 })
@@ -13,6 +15,7 @@ recipe_ids = Array[StringName]([&"gather_supplies"])
 
 [sub_resource type="Resource" id="Resource_34ejw"]
 script = ExtResource("1_d47ti")
+texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 60
 })
@@ -24,6 +27,7 @@ firewood_saving_permille = 100
 
 [sub_resource type="Resource" id="Resource_qnam8"]
 script = ExtResource("1_d47ti")
+texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"cloth": 5,
 &"wood": 120

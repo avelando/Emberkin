@@ -1,0 +1,109 @@
+class_name VillageScene
+extends Node2D
+
+const SYNC_INTERVAL_SECONDS := 0.5
+
+var session: VillageSession
+var interface: ManagementInterface
+var _elapsed_since_sync := 0.0
+var _season_id: StringName = &""
+
+@onready var map: VillageMap = %VillageMap
+@onready var camera: VillageCamera = %VillageCamera
+@onready var interaction: VillageInteraction = %VillageInteraction
+
+
+func _ready() -> void:
+	if session == null:
+		session = get_node("/root/GameSession") as VillageSession
+	session.village_opened.connect(_on_village_opened)
+	session.command_finished.connect(_on_command_finished)
+	session.absence_applied.connect(_on_absence_applied)
+	if interface == null:
+		interface = ManagementInterface.new()
+	interface.session = session
+	_connect_interface()
+	add_child(interface)
+	if session.simulation != null and map.catalog == null:
+		_on_village_opened(session.simulation)
+
+
+func _process(delta: float) -> void:
+	_elapsed_since_sync += delta
+	if _elapsed_since_sync >= SYNC_INTERVAL_SECONDS:
+		synchronize()
+
+
+func synchronize() -> void:
+	_elapsed_since_sync = 0.0
+	if session.simulation == null or map.catalog == null:
+		return
+	map.sync(session.simulation.state)
+	interaction.refresh_placement()
+	var season := session.simulation.get_season()
+	if season.id != _season_id:
+		map.set_season(season, _season_id == &"")
+		_season_id = season.id
+
+
+func _connect_interface() -> void:
+	interface.placement_requested.connect(_on_placement_requested)
+	interface.placement_accepted.connect(_on_placement_accepted)
+	interface.placement_cancelled.connect(interaction.cancel_placement)
+	interface.building_focus_requested.connect(_on_building_focus_requested)
+	interaction.placement_changed.connect(_on_placement_changed)
+	interaction.placement_confirmed.connect(_on_placement_confirmed)
+	interaction.placement_cancelled.connect(interface.cancel_placement)
+	interaction.building_selected.connect(interface.open_building)
+	interaction.villager_selected.connect(_on_villager_selected)
+	interaction.ground_tapped.connect(_on_ground_tapped)
+
+
+func _on_village_opened(simulation: VillageSimulation) -> void:
+	var is_first := map.catalog == null
+	_season_id = &""
+	map.configure(simulation.catalog)
+	if is_first:
+		interaction.setup(map, camera)
+	synchronize()
+	camera.focus_on(simulation.catalog.map.campfire_cell)
+
+
+func _on_command_finished(_command: StringName, _result: CommandResult) -> void:
+	synchronize()
+
+
+func _on_absence_applied(_summary: OfflineSummary, _window: OfflineWindow) -> void:
+	synchronize()
+
+
+func _on_placement_requested(definition_id: StringName) -> void:
+	if not interaction.begin_placement(definition_id, session.simulation.check_placement):
+		interface.cancel_placement()
+
+
+func _on_placement_accepted() -> void:
+	interaction.confirm_placement()
+
+
+func _on_placement_changed(_cell: Vector2i, result: CommandResult) -> void:
+	interface.show_placement_result(result)
+
+
+func _on_placement_confirmed(_definition_id: StringName, cell: Vector2i) -> void:
+	if not interface.confirm_placement(cell).is_ok():
+		interface.cancel_placement()
+
+
+func _on_building_focus_requested(building_id: int) -> void:
+	var building := session.simulation.state.find_building(building_id)
+	if building != null:
+		camera.focus_on(building.cell)
+
+
+func _on_villager_selected(_villager_id: int) -> void:
+	interface.open_panel(Hud.POPULATION)
+
+
+func _on_ground_tapped(_cell: Vector2i) -> void:
+	interface.close_panels()

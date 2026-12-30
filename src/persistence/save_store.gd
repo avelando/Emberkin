@@ -40,7 +40,7 @@ func path_of(source: LoadResult.Source) -> String:
 	return _directory.path_join(FILE_NAMES[source])
 
 
-func save(state: VillageState, now_unix: int) -> SaveResult:
+func save(state: VillageState, now_unix: int, trusted_unix: int = 0) -> SaveResult:
 	var village := VillageStateCodec.encode(state)
 	var check := VillageStateCodec.decode(village, _catalog)
 	if not check.is_ok():
@@ -59,7 +59,8 @@ func save(state: VillageState, now_unix: int) -> SaveResult:
 	for source: LoadResult.Source in survey:
 		if not (survey[source] as SaveInspection).is_valid() and _set_aside(path_of(source)).is_empty():
 			return SaveResult.create(SaveResult.Status.WRITE_FAILED, ["cannot set a corrupt file aside"])
-	_highest_seen_unix = maxi(maxi(now_unix, _highest_seen_unix), _highest_trusted_in(survey))
+	var newest_mark := maxi(now_unix, clampi(trusted_unix, 0, VillageStateSchema.MAXIMUM_EXACT_INTEGER))
+	_highest_seen_unix = maxi(maxi(newest_mark, _highest_seen_unix), _highest_trusted_in(survey))
 	var text := SaveEnvelope.compose(
 		village, _migrations.target_version, now_unix, _highest_seen_unix
 	)

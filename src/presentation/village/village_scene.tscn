@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/presentation/village/village_scene.gd" id="scene"]
+[ext_resource type="PackedScene" path="res://src/presentation/map/village_map.tscn" id="map"]
+[ext_resource type="Script" path="res://src/presentation/map/village_camera.gd" id="camera"]
+[ext_resource type="Script" path="res://src/presentation/map/village_interaction.gd" id="interaction"]
+[ext_resource type="Texture2D" path="res://assets/world/ground.svg" id="ground"]
+[ext_resource type="Texture2D" path="res://assets/world/water.svg" id="water"]
+[ext_resource type="Texture2D" path="res://assets/world/sapling.svg" id="sapling"]
+[ext_resource type="Texture2D" path="res://assets/world/stump.svg" id="stump"]
+[ext_resource type="Texture2D" path="res://assets/world/tree_trunk.svg" id="trunk"]
+[ext_resource type="Texture2D" path="res://assets/world/tree_canopy.svg" id="canopy"]
+[ext_resource type="Texture2D" path="res://assets/world/snow_tree.svg" id="snow_tree"]
+[ext_resource type="Texture2D" path="res://assets/world/snow_house.svg" id="snow_house"]
+[ext_resource type="Texture2D" path="res://assets/world/snow_house_level_3.svg" id="snow_house_3"]
+
+[node name="VillageScene" type="Node2D"]
+script = ExtResource("scene")
+
+[node name="VillageMap" parent="." instance=ExtResource("map")]
+unique_name_in_owner = true
+texture_filter = 4
+ground_texture = ExtResource("ground")
+water_texture = ExtResource("water")
+sapling_texture = ExtResource("sapling")
+stump_texture = ExtResource("stump")
+tree_trunk_texture = ExtResource("trunk")
+tree_canopy_texture = ExtResource("canopy")
+tree_snow_texture = ExtResource("snow_tree")
+building_snow_textures = Dictionary[String, Texture2D]({
+"house_1": ExtResource("snow_house"),
+"house_2": ExtResource("snow_house"),
+"house_3": ExtResource("snow_house_3")
+})
+art_scale = 0.5
+tile_overlap = 2.0
+building_art_offset = Vector2(0, 8)
+tree_art_offset = Vector2(0, -8)
+
+[node name="VillageCamera" type="Camera2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("camera")
+
+[node name="VillageInteraction" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("interaction")

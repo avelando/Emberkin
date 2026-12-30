@@ -7,6 +7,7 @@ const OUTLINE_DARKENING := 0.3
 var footprint := Vector2i.ONE
 var texture: Texture2D
 var art_offset := Vector2.ZERO
+var art_scale := 1.0
 var fallback_color := Color.GRAY
 
 var _opacity_masks: Dictionary[Texture2D, BitMap] = {}
@@ -20,7 +21,7 @@ func place(cell: Vector2i, size: Vector2i) -> void:
 func get_art_rect() -> Rect2:
 	if texture == null:
 		return Rect2()
-	var size := texture.get_size()
+	var size := texture.get_size() * art_scale
 	var bottom_centre := DepthOrder.art_origin(footprint) + art_offset
 	return Rect2(bottom_centre - Vector2(size.x / 2.0, size.y), size)
 
@@ -30,7 +31,7 @@ func contains_point(world_position: Vector2) -> bool:
 	if Geometry2D.is_point_in_polygon(local, DepthOrder.local_polygon(footprint)):
 		return true
 	var rect := get_art_rect()
-	return rect.has_point(local) and _is_opaque(Vector2i(local - rect.position))
+	return rect.has_point(local) and _is_opaque(Vector2i((local - rect.position) / art_scale))
 
 
 func _draw() -> void:

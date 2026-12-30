@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_22yc1"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_p1jm6"]
+[ext_resource type="Texture2D" path="res://assets/buildings/house/level_1.svg" id="art_1"]
+[ext_resource type="Texture2D" path="res://assets/buildings/house/level_2.svg" id="art_2"]
+[ext_resource type="Texture2D" path="res://assets/buildings/house/level_3.svg" id="art_3"]
 
 [sub_resource type="Resource" id="Resource_j1ids"]
 script = ExtResource("1_22yc1")
+texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 30
 })
@@ -13,6 +17,7 @@ housing_capacity = 4
 
 [sub_resource type="Resource" id="Resource_wvt6a"]
 script = ExtResource("1_22yc1")
+texture = ExtResource("art_2")
 cost = Dictionary[StringName, int]({
 &"cloth": 4,
 &"wood": 50
@@ -22,6 +27,7 @@ housing_capacity = 6
 
 [sub_resource type="Resource" id="Resource_ti82r"]
 script = ExtResource("1_22yc1")
+texture = ExtResource("art_3")
 cost = Dictionary[StringName, int]({
 &"cloth": 10,
 &"wood": 90

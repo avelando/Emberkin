@@ -41,6 +41,7 @@ func begin_placement(definition_id: StringName, validator: Callable) -> bool:
 	var level := definition.get_level(1)
 	_ghost.texture = level.texture if level != null else null
 	_ghost.art_offset = _map.building_art_offset
+	_ghost.art_scale = _map.art_scale
 	_map.add_child(_ghost)
 	var view_cell := GridProjection.screen_to_grid(_camera.position)
 	_move_ghost(_snap(view_cell - Vector2(definition.footprint) / 2.0))

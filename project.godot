@@ -4,7 +4,7 @@ config_version=5
 
 config/name="Emberkin"
 config/version="0.1.0"
-run/main_scene="res://src/presentation/interface/management_interface.tscn"
+run/main_scene="res://src/presentation/village/village_scene.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 
 [autoload]
