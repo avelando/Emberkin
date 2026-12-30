@@ -91,7 +91,7 @@ Falhas por recursos trazem `details.missing` (`id -> quantidade`). Requisitos tr
 
 ## Mapa
 
-Células inteiras, com `x` para sudeste e `y` para sudoeste. Bloco de 128x64. Tela = `((x - y) * 64, (x + y) * 32)`.
+Células inteiras, com `x` para sudeste e `y` para sudoeste. Bloco de 128x64. Tela = `((x - y) * 64, (x + y) * 32)`, que corresponde ao canto norte da célula. Personagens usam o centro (`GridProjection.cell_centre`).
 
 ## Persistência
 

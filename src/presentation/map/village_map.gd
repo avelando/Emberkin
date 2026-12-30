@@ -36,6 +36,7 @@ var _villagers: Dictionary[int, Node2D] = {}
 var _building_cells: Dictionary[Vector2i, int] = {}
 var _tree_cells: Dictionary[Vector2i, int] = {}
 var _water_cells: Dictionary[Vector2i, bool] = {}
+var _camp_cells: Dictionary[Vector2i, bool] = {}
 
 @onready var _ground: TileLayer = %Ground
 @onready var _water: TileLayer = %Water
@@ -53,6 +54,9 @@ func _process(delta: float) -> void:
 func configure(game_catalog: GameCatalog) -> void:
 	catalog = game_catalog
 	_water_cells.clear()
+	_camp_cells.clear()
+	for cell in catalog.map.camp_cells:
+		_camp_cells[cell] = true
 	var land: Array[Vector2i] = []
 	for cell in catalog.map.water_cells:
 		_water_cells[cell] = true
@@ -137,7 +141,9 @@ func find_building_at(world_position: Vector2) -> int:
 func is_cell_blocked(cell: Vector2i) -> bool:
 	if catalog == null or not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell):
 		return true
-	return _water_cells.has(cell) or _tree_cells.has(cell) or _building_cells.has(cell)
+	if _water_cells.has(cell) or _camp_cells.has(cell):
+		return true
+	return _tree_cells.has(cell) or _building_cells.has(cell)
 
 
 func _sync_buildings(buildings: Array[BuildingState]) -> void:
