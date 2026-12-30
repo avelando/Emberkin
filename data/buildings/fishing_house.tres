@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_lvl"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_bld"]
+
+[sub_resource type="Resource" id="level_1"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"wood": 30
+})
+construction_work_seconds = 90
+worker_slots = 3
+recipe_ids = Array[StringName]([&"catch_fish"])
+
+[sub_resource type="Resource" id="level_2"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"wood": 60
+})
+construction_work_seconds = 210
+worker_slots = 4
+productivity_permille = 1150
+recipe_ids = Array[StringName]([&"catch_fish"])
+
+[sub_resource type="Resource" id="level_3"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"cloth": 25,
+&"wood": 100
+})
+construction_work_seconds = 360
+worker_slots = 5
+productivity_permille = 1300
+recipe_ids = Array[StringName]([&"catch_fish"])
+required_building_levels = Dictionary[StringName, int]({
+&"warehouse": 2
+})
+
+[resource]
+script = ExtResource("2_bld")
+id = &"fishing_house"
+name_key = "building.fishing_house"
+category = &"production"
+footprint = Vector2i(2, 2)
+profession_id = &"fisher"
+requires_adjacent_water = true
+levels = Array[ExtResource("1_lvl")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])

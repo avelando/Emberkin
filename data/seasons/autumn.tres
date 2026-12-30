@@ -6,7 +6,7 @@
 script = ExtResource("1_847hn")
 id = &"autumn"
 name_key = "season.autumn"
-firewood_per_ten_villagers = 2
+firewood_per_ten_villagers = 4
 tree_growth_permille = 800
 ground_tint = Color(0.8510, 0.7020, 0.4157, 1)
 foliage_tint = Color(0.9098, 0.5333, 0.2471, 1)

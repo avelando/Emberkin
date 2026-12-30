@@ -21,6 +21,8 @@ func find_violations() -> PackedStringArray:
 	_check_homes()
 	_check_buildings()
 	_check_trees()
+	_check_meals()
+	_check_evolution()
 	return _violations
 
 
@@ -113,6 +115,31 @@ func _check_buildings() -> void:
 			_expect(construction.target_level == building.level + 1, "building %d has an invalid target level" % building.id)
 			_expect(construction.stages_consumed <= stages, "building %d consumed too many stages" % building.id)
 			_expect(construction.work_done <= construction.work_required * construction.stages_consumed / stages, "building %d worked ahead of its materials" % building.id)
+
+
+func _check_meals() -> void:
+	for resource_id in _context.state.last_meal:
+		_expect(_context.food_ids.has(resource_id), "village ate something that is not food")
+		_expect(_context.state.last_meal[resource_id] >= 0, "negative meal of %s" % resource_id)
+	var eaten: Dictionary[StringName, int] = {}
+	for building in _context.state.buildings:
+		var served := 0
+		for resource_id in building.last_meal:
+			_expect(_context.food_ids.has(resource_id), "building %d ate something that is not food" % building.id)
+			_expect(building.last_meal[resource_id] > 0, "building %d has an empty meal entry" % building.id)
+			served += building.last_meal[resource_id]
+			eaten[resource_id] = eaten.get(resource_id, 0) + building.last_meal[resource_id]
+		if served > 0:
+			var capacity := _context.get_level_definition(building).housing_capacity if building.level > 0 else 0
+			_expect(served <= capacity, "building %d ate more than it houses" % building.id)
+
+
+func _check_evolution() -> void:
+	for building in _context.state.buildings:
+		var definition := _context.get_building_definition(building.definition_id)
+		var next := definition.get_level(building.level + 1) if definition.evolves_automatically else null
+		var goal := next.evolution_seconds * 1000 if next != null else 0
+		_expect(building.evolution_ms >= 0 and building.evolution_ms <= goal, "building %d has invalid evolution progress" % building.id)
 
 
 func _check_trees() -> void:

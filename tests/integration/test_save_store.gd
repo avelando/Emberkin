@@ -67,7 +67,7 @@ func test_save_then_load() -> void:
 func test_envelope_shape_and_checksum() -> void:
 	_sandbox.create_store().save(RichVillage.create(), 5000)
 	var envelope: Dictionary = JSON.parse_string(_sandbox.read(CURRENT))
-	assert_equal(int(envelope["schema_version"]), 1, "schema")
+	assert_equal(int(envelope["schema_version"]), SaveMigrations.CURRENT_SCHEMA_VERSION, "schema")
 	assert_equal(int(envelope["saved_at_unix"]), 5000, "saved at")
 	assert_equal(envelope["checksum"], (envelope["village"] as String).sha256_text(), "checksum")
 
@@ -229,7 +229,7 @@ func test_write_failure_keeps_the_current_save() -> void:
 
 func test_newer_version_is_refused_and_preserved() -> void:
 	var store := _save_three()
-	var future := SaveEnvelope.compose(VillageStateCodec.encode(_village(9)), 2, 2000, 2000)
+	var future := SaveEnvelope.compose(VillageStateCodec.encode(_village(9)), SaveMigrations.CURRENT_SCHEMA_VERSION + 1, 2000, 2000)
 	_sandbox.write(CURRENT, future)
 	var result := store.load()
 	assert_equal(result.status, LoadResult.Status.UNSUPPORTED_VERSION, "status")
@@ -241,7 +241,8 @@ func test_newer_version_is_refused_and_preserved() -> void:
 
 
 func test_old_version_is_migrated_on_load() -> void:
-	_sandbox.create_store().save(_village(7), 1000)
+	var village := VillageStateCodec.encode(_village(7))
+	_sandbox.write(CURRENT, SaveEnvelope.compose(village, 1, 1000, 1000))
 	var migrations := SaveMigrations.new(3)
 	migrations.register(1, func(village: Dictionary) -> Dictionary:
 		village["elapsed_ms"] += 10
@@ -261,7 +262,7 @@ func test_old_version_is_migrated_on_load() -> void:
 
 func test_missing_migration_leaves_files_alone() -> void:
 	_sandbox.create_store().save(_village(7), 1000)
-	var store := _sandbox.create_store(SaveMigrations.new(2))
+	var store := _sandbox.create_store(SaveMigrations.new(SaveMigrations.CURRENT_SCHEMA_VERSION + 1))
 	assert_equal(store.load().status, LoadResult.Status.UNSUPPORTED_VERSION, "status")
 	assert_equal(_sandbox.files(), PackedStringArray([CURRENT]), "untouched")
 

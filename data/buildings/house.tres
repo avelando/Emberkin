@@ -18,28 +18,26 @@ housing_capacity = 4
 [sub_resource type="Resource" id="Resource_wvt6a"]
 script = ExtResource("1_22yc1")
 texture = ExtResource("art_2")
-cost = Dictionary[StringName, int]({
-&"wood": 50
-})
-construction_work_seconds = 150
 housing_capacity = 6
+evolution_seconds = 360
+required_foods = Array[StringName]([&"grain", &"fish"])
+required_services = Array[StringName]([&"fun"])
+required_comfort_permille = 800
 
 [sub_resource type="Resource" id="Resource_ti82r"]
 script = ExtResource("1_22yc1")
 texture = ExtResource("art_3")
-cost = Dictionary[StringName, int]({
-&"cloth": 40,
-&"wood": 90
-})
-construction_work_seconds = 240
 housing_capacity = 8
-required_building_levels = Dictionary[StringName, int]({
-&"builder_workshop": 1
-})
+evolution_seconds = 900
+required_foods = Array[StringName]([&"grain", &"fish", &"fruit"])
+required_services = Array[StringName]([&"fun", &"health"])
+required_comfort_permille = 950
+requires_winter_clothes = true
 
 [resource]
 script = ExtResource("2_p1jm6")
 id = &"house"
 name_key = "building.house"
 category = &"housing"
+evolves_automatically = true
 levels = Array[ExtResource("1_22yc1")]([SubResource("Resource_j1ids"), SubResource("Resource_wvt6a"), SubResource("Resource_ti82r")])

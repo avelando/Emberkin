@@ -7,7 +7,7 @@ static func validate(state: VillageState, catalog: GameCatalog) -> PackedStringA
 	if state.season_index >= catalog.seasons.size():
 		errors.append("unknown season index %d" % state.season_index)
 	for counts: Dictionary in [
-		state.amounts, state.reserved, state.protected_stock, state.overflow_allowance
+		state.amounts, state.reserved, state.protected_stock, state.overflow_allowance, state.last_meal
 	]:
 		_check_resources(counts, catalog, errors)
 	for villager in state.villagers:
@@ -32,6 +32,7 @@ static func _check_building(
 	building: BuildingState, catalog: GameCatalog, errors: PackedStringArray
 ) -> void:
 	_check_cell(building.cell, catalog, errors)
+	_check_resources(building.last_meal, catalog, errors)
 	for recipe_id: StringName in [building.selected_recipe_id, building.active_recipe_id]:
 		if recipe_id != &"" and catalog.get_recipe(recipe_id) == null:
 			errors.append("unknown recipe %s" % recipe_id)

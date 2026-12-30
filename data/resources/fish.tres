@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ResourceDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/resource_definition.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"fish"
+name_key = "resource.fish"
+category = &"food"
+base_capacity = 100
+automatic_priority = 4

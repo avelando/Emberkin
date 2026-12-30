@@ -350,6 +350,8 @@ func _describe_event(event: SimulationEvent) -> String:
 					"name": UiText.building_name(catalog, building.definition_id),
 					"level": details["level"],
 				})
+		SimulationEvent.Kind.HOUSE_EVOLVED:
+			return UiText.translate("toast.house_evolved", {"level": details["level"]})
 		SimulationEvent.Kind.VILLAGER_ARRIVED:
 			var villager := simulation.state.find_villager(details["villager_id"])
 			if villager != null:

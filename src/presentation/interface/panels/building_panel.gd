@@ -86,7 +86,7 @@ func refresh() -> void:
 	_effects_card.visible = not effects.is_empty()
 	_effects_title.text = UiText.translate("building.effects")
 	UiBuild.set_lines(_effects, effects, EmberTheme.SMALL)
-	upgrade_section.visible = level != null and not building.is_under_construction()
+	upgrade_section.visible = level != null and not definition.evolves_automatically and not building.is_under_construction()
 	if upgrade_section.visible:
 		upgrade_section.refresh(simulation, building)
 	enable_button.visible = level != null and level.worker_slots > 0

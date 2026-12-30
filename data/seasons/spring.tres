@@ -6,7 +6,7 @@
 script = ExtResource("1_3takc")
 id = &"spring"
 name_key = "season.spring"
-firewood_per_ten_villagers = 1
+firewood_per_ten_villagers = 2
 tree_growth_permille = 1200
 ground_tint = Color(0.6588, 0.8353, 0.5412, 1)
 foliage_tint = Color(0.5490, 0.7725, 0.4196, 1)

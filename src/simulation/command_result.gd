@@ -16,6 +16,7 @@ enum Code {
 	NOT_UNDER_CONSTRUCTION,
 	NOT_ALLOWED,
 	INVALID_VALUE,
+	NEEDS_WATER,
 }
 
 var code: Code

@@ -9,24 +9,26 @@ enum Severity {
 
 var _context: SimulationContext
 var _ledger: ResourceLedger
+var _meals: MealSystem
 
 
-func _init(context: SimulationContext, ledger: ResourceLedger) -> void:
+func _init(context: SimulationContext, ledger: ResourceLedger, meals: MealSystem) -> void:
 	_context = context
 	_ledger = ledger
+	_meals = meals
 
 
-func get_comfort_permille() -> int:
-	var balance := _context.catalog.balance
+static func compute_comfort_permille(context: SimulationContext) -> int:
+	var balance := context.catalog.balance
 	var permille := SimulationContext.PERMILLE
 	var comfort := permille
-	comfort -= _context.state.hunger_permille * balance.hunger_productivity_penalty_permille / permille
-	comfort -= _context.state.cold_permille * balance.cold_productivity_penalty_permille / permille
+	comfort -= context.state.hunger_permille * balance.hunger_productivity_penalty_permille / permille
+	comfort -= context.state.cold_permille * balance.cold_productivity_penalty_permille / permille
 	return clampi(comfort, balance.minimum_productivity_permille, permille)
 
 
-func get_food_demand() -> int:
-	return (_context.state.villagers.size() * _context.catalog.balance.food_per_ten_villagers + 9) / 10
+func get_comfort_permille() -> int:
+	return compute_comfort_permille(_context)
 
 
 func get_firewood_demand(season: SeasonDefinition) -> int:
@@ -60,7 +62,7 @@ func resolve_consumption() -> void:
 	if state.consumption_elapsed_ms < balance.consumption_interval_seconds * 1000:
 		return
 	state.consumption_elapsed_ms = 0
-	var hunger_increase := _supply(SimulationContext.FOOD, get_food_demand(), balance.hunger_step_permille)
+	var hunger_increase := _meals.serve_meal(balance.hunger_step_permille)
 	state.hunger_permille = _apply_need(state.hunger_permille, hunger_increase)
 	var season := _context.get_season()
 	var cold_increase := _supply(SimulationContext.FIREWOOD, get_firewood_demand(season), balance.cold_step_permille)
@@ -96,8 +98,8 @@ func get_needs(population: PopulationSystem, season_remaining_ms: int) -> Array[
 
 
 func _add_food_need(needs: Array[Dictionary]) -> void:
-	var available := _ledger.get_available(SimulationContext.FOOD)
-	var demand := get_food_demand()
+	var available := _ledger.get_available_total(_context.food_ids)
+	var demand := _meals.get_demand()
 	var comfortable := _context.catalog.balance.arrival_minimum_food_per_villager * _context.state.villagers.size()
 	var details := {"available": available, "demand": demand, "hunger_permille": _context.state.hunger_permille}
 	if available < demand:

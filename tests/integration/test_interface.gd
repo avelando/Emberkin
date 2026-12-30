@@ -20,7 +20,7 @@ func test_hud_shows_the_real_numbers() -> void:
 
 func test_needs_are_ordered_and_limited() -> void:
 	var session := start_session()
-	set_amount(session.simulation, &"food", 0)
+	set_amount(session.simulation, &"grain", 0)
 	set_amount(session.simulation, &"firewood", 0)
 	var interface := open_interface(session)
 	var lines := interface.hud.needs_list.get_lines()
@@ -170,45 +170,45 @@ func test_building_panel_production_and_recipes() -> void:
 
 func test_upgrade_reasons_and_cancel_with_confirmation() -> void:
 	var session := start_session()
-	spawn(session.simulation, &"builder_workshop")
-	var house := spawn(session.simulation, &"house", 2)
-	var cost := catalog.get_building(&"house").get_level(3).cost
+	var farm := spawn(session.simulation, &"farm", 2)
+	spawn(session.simulation, &"warehouse", 2)
+	var cost := catalog.get_building(&"farm").get_level(3).cost
 	var cost_text := UiText.amounts(catalog, cost)
 	assert_equal(cost.size(), 2, "covers a cost with several materials")
 	set_amount(session.simulation, &"wood", 0)
 	var interface := open_interface(session)
-	interface.open_building(house.id)
+	interface.open_building(farm.id)
 	var panel := interface.building_panel
 	assert_true(panel.upgrade_section.button.disabled, "unaffordable")
 	assert_equal(panel.upgrade_section.get_status_text(), "Not enough resources.\nMissing: " + cost_text, "reason")
 	stock_up(session.simulation, cost.keys())
 	interface.refresh()
 	panel.upgrade_section.button.pressed.emit()
-	assert_true(house.is_under_construction(), "upgrading")
+	assert_true(farm.is_under_construction(), "upgrading")
 	assert_true(panel.construction_section.visible, "work shown")
 	assert_false(panel.upgrade_section.visible, "no double upgrade")
 	panel.construction_section.cancel_button.pressed.emit()
 	assert_true(interface.confirm_dialog.visible, "confirm")
 	assert_equal(interface.confirm_dialog.get_lines(), PackedStringArray(["Freed from reserve: " + cost_text]), "returned")
 	interface.confirm_dialog.keep_button.pressed.emit()
-	assert_true(house.is_under_construction(), "kept")
+	assert_true(farm.is_under_construction(), "kept")
 	panel.construction_section.cancel_button.pressed.emit()
 	interface.confirm_dialog.accept_button.pressed.emit()
-	assert_false(house.is_under_construction(), "cancelled")
+	assert_false(farm.is_under_construction(), "cancelled")
 
 
 func test_refund_previews_match_the_simulation() -> void:
 	var session := start_session()
 	var simulation := session.simulation
-	var house := spawn(simulation, &"house", 2)
+	var farm := spawn(simulation, &"farm", 2)
 	set_amount(simulation, &"wood", simulation.get_capacity(&"wood") - 15)
-	var preview := VillageQueries.preview_demolition(simulation, house)
+	var preview := VillageQueries.preview_demolition(simulation, farm)
 	var wood := simulation.get_amount(&"wood")
 	var cloth := simulation.get_amount(&"cloth")
-	assert_ok(simulation.demolish_building(house.id), "demolished")
+	assert_ok(simulation.demolish_building(farm.id), "demolished")
 	assert_equal(simulation.get_amount(&"wood") - wood, preview["recovered"].get(&"wood", 0), "wood")
 	assert_equal(simulation.get_amount(&"cloth") - cloth, preview["recovered"].get(&"cloth", 0), "cloth")
-	assert_equal(preview["lost"].get(&"wood", 0), 17, "overflow announced")
+	assert_equal(preview["lost"].get(&"wood", 0), 21, "overflow announced")
 	assert_ok(session.set_profession_count(&"builder", 2), "builders")
 	assert_ok(session.place_building(&"house", find_free_cell(simulation, &"house")), "placed")
 	pass_time(session, 20_000)
@@ -425,3 +425,14 @@ func _chip(interface: ManagementInterface, resource_id: StringName) -> ResourceC
 		if chip.resource_id == resource_id:
 			return chip
 	return null
+
+
+func test_houses_offer_no_manual_upgrade() -> void:
+	var session := start_session()
+	var house := spawn(session.simulation, &"house")
+	var interface := open_interface(session)
+	interface.open_building(house.id)
+	assert_false(interface.building_panel.upgrade_section.visible, "no upgrade button")
+	var refused := session.upgrade_building(house.id)
+	assert_code(refused, CommandResult.Code.NOT_ALLOWED, "refused")
+	assert_equal(interface.toasts.messages(), PackedStringArray(["Houses grow on their own when their needs are met."]), "reason in words")

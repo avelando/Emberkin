@@ -14,6 +14,14 @@ func get_resource(id: StringName) -> ResourceDefinition:
 	return _find(resources, id)
 
 
+func get_resources_in(category: StringName) -> Array[ResourceDefinition]:
+	var found: Array[ResourceDefinition] = []
+	for resource in resources:
+		if resource.category == category:
+			found.append(resource)
+	return found
+
+
 func get_profession(id: StringName) -> ProfessionDefinition:
 	return _find(professions, id)
 

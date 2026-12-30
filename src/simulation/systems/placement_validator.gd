@@ -22,6 +22,8 @@ func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult
 	var terrain := _check_area(area)
 	if not terrain.is_ok():
 		return terrain
+	if definition.requires_adjacent_water and not _touches_water(area):
+		return CommandResult.failure(CommandResult.Code.NEEDS_WATER)
 	return _check_level(definition.get_level(1))
 
 
@@ -29,9 +31,11 @@ func check_upgrade(building_id: int) -> CommandResult:
 	var building := _context.state.find_building(building_id)
 	if building == null:
 		return CommandResult.failure(CommandResult.Code.UNKNOWN_TARGET)
+	var definition := _context.get_building_definition(building.definition_id)
+	if definition.evolves_automatically:
+		return CommandResult.failure(CommandResult.Code.NOT_ALLOWED, {"reason": "automatic_evolution"})
 	if building.is_under_construction():
 		return CommandResult.failure(CommandResult.Code.ALREADY_UNDER_CONSTRUCTION)
-	var definition := _context.get_building_definition(building.definition_id)
 	if building.level >= definition.get_max_level():
 		return CommandResult.failure(CommandResult.Code.MAX_LEVEL_REACHED)
 	return _check_level(definition.get_level(building.level + 1))
@@ -57,6 +61,15 @@ func _check_area(area: Rect2i) -> CommandResult:
 		if area.has_point(tree.cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)
 	return CommandResult.success()
+
+
+func _touches_water(area: Rect2i) -> bool:
+	for water_cell in _context.catalog.map.water_cells:
+		var across := area.grow_individual(1, 0, 1, 0).has_point(water_cell)
+		var along := area.grow_individual(0, 1, 0, 1).has_point(water_cell)
+		if across or along:
+			return true
+	return false
 
 
 func _check_level(level: BuildingLevelDefinition) -> CommandResult:

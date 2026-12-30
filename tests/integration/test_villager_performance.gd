@@ -25,7 +25,7 @@ func test_the_director_stays_cheap_with_a_full_village() -> void:
 	var population := PopulationSystem.new(context, ResourceLedger.new(context))
 	while simulation.state.villagers.size() < POPULATION:
 		population.add_villager()
-	stock_up(simulation, [&"food", &"firewood"])
+	stock_up(simulation, [&"grain", &"firewood"])
 	for entry: Array in [[&"farmer", 24], [&"lumberjack", 4], [&"tailor", 2]]:
 		assert_ok(simulation.set_profession_count(entry[0], entry[1]), "assign %s" % entry[0])
 	var started := Time.get_ticks_usec()

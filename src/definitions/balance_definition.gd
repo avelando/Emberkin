@@ -5,7 +5,6 @@ extends Resource
 @export var camp_capacity: int = 15
 @export var max_population: int = 120
 @export var consumption_interval_seconds: int = 60
-@export var food_per_ten_villagers: int = 5
 @export var arrival_interval_seconds: int = 180
 @export var arrival_minimum_food_per_villager: int = 3
 @export var arrival_minimum_comfort_permille: int = 600

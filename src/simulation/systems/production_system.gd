@@ -64,12 +64,22 @@ func collect_jobs(producers: Dictionary[int, int], comfort_permille: int) -> Arr
 		if workers == 0:
 			continue
 		var recipe := _context.get_recipe(building.active_recipe_id)
-		var permille := _context.get_level_definition(building).productivity_permille
-		permille = permille * _get_season_permille(recipe) / SimulationContext.PERMILLE
-		permille = permille * comfort_permille / SimulationContext.PERMILLE
-		if permille > 0:
-			jobs.append(WorkJob.create(building, &"work_done", workers * permille, get_required_work(building)))
+		var rate := get_work_rate(building, recipe, workers, _context.get_season(), comfort_permille)
+		if rate > 0:
+			jobs.append(WorkJob.create(building, &"work_done", rate, get_required_work(building)))
 	return jobs
+
+
+func get_work_rate(building: BuildingState, recipe: RecipeDefinition, workers: int, season: SeasonDefinition, comfort_permille: int) -> int:
+	var permille := _context.get_level_definition(building).productivity_permille
+	permille = permille * _get_season_permille(recipe, season) / SimulationContext.PERMILLE
+	permille = permille * comfort_permille / SimulationContext.PERMILLE
+	return workers * permille
+
+
+func get_output_milli(recipe: RecipeDefinition, resource_id: StringName, rate: int, duration_ms: int) -> int:
+	var required := maxi(1, recipe.work_seconds) * SimulationContext.WORK_SCALE
+	return recipe.outputs.get(resource_id, 0) * rate * duration_ms * SimulationContext.PERMILLE / required
 
 
 func collect_tree_jobs() -> Array[WorkJob]:
@@ -167,7 +177,7 @@ func _get_stock_score(recipe: RecipeDefinition, capacities: Dictionary[StringNam
 
 
 func _find_obstacle(building: BuildingState, recipe: RecipeDefinition, capacities: Dictionary[StringName, int]) -> BuildingState.BlockReason:
-	if _get_season_permille(recipe) <= 0:
+	if _get_season_permille(recipe, _context.get_season()) <= 0:
 		return BuildingState.BlockReason.OUT_OF_SEASON
 	var has_room := recipe.outputs.is_empty()
 	for resource_id in recipe.outputs:
@@ -193,7 +203,7 @@ func _find_block_reason(building: BuildingState, workers: int, capacities: Dicti
 	if workers == 0:
 		return BuildingState.BlockReason.NO_WORKERS
 	if building.active_recipe_id != &"":
-		if _get_season_permille(_context.get_recipe(building.active_recipe_id)) <= 0:
+		if _get_season_permille(_context.get_recipe(building.active_recipe_id), _context.get_season()) <= 0:
 			return BuildingState.BlockReason.OUT_OF_SEASON
 		return BuildingState.BlockReason.NONE
 	var reason := BuildingState.BlockReason.NONE
@@ -217,5 +227,5 @@ func _find_tree(origin: Vector2i) -> TreeState:
 	return best
 
 
-func _get_season_permille(recipe: RecipeDefinition) -> int:
-	return recipe.season_permille.get(_context.get_season().id, SimulationContext.PERMILLE)
+func _get_season_permille(recipe: RecipeDefinition, season: SeasonDefinition) -> int:
+	return recipe.season_permille.get(season.id, SimulationContext.PERMILLE)

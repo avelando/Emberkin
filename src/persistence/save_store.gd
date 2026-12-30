@@ -18,6 +18,7 @@ const FILE_NAMES: Dictionary[LoadResult.Source, String] = {
 	LoadResult.Source.TEMPORARY: "village.save.tmp",
 }
 const CORRUPT_SUFFIX := ".corrupt"
+const PRESERVED_SUFFIX := ".v%d"
 
 var step_gate: Callable
 var _directory: String
@@ -32,7 +33,7 @@ func _init(
 	catalog: GameCatalog = null
 ) -> void:
 	_directory = directory
-	_migrations = migrations if migrations != null else SaveMigrations.new()
+	_migrations = migrations if migrations != null else SaveMigrations.current(catalog.balance if catalog != null else null)
 	_catalog = catalog
 
 
@@ -59,6 +60,8 @@ func save(state: VillageState, now_unix: int, trusted_unix: int = 0) -> SaveResu
 	for source: LoadResult.Source in survey:
 		if not (survey[source] as SaveInspection).is_valid() and _set_aside(path_of(source)).is_empty():
 			return SaveResult.create(SaveResult.Status.WRITE_FAILED, ["cannot set a corrupt file aside"])
+	if not _preserve_older_versions(survey):
+		return SaveResult.create(SaveResult.Status.WRITE_FAILED, ["cannot keep a copy of the older save"])
 	var newest_mark := maxi(now_unix, clampi(trusted_unix, 0, VillageStateSchema.MAXIMUM_EXACT_INTEGER))
 	_highest_seen_unix = maxi(maxi(newest_mark, _highest_seen_unix), _highest_trusted_in(survey))
 	var text := SaveEnvelope.compose(
@@ -97,6 +100,21 @@ func load() -> LoadResult:
 	if not result.rejections.is_empty() or _has_files_set_aside():
 		result.status = LoadResult.Status.NO_VALID_SAVE
 	return result
+
+
+func _preserve_older_versions(survey: Dictionary) -> bool:
+	for source: LoadResult.Source in FILE_NAMES:
+		if not _is_valid_in(survey, source):
+			continue
+		var version := (survey[source] as SaveInspection).schema_version
+		if version >= _migrations.target_version:
+			continue
+		var kept := path_of(LoadResult.Source.CURRENT) + PRESERVED_SUFFIX % version
+		if FileAccess.file_exists(kept):
+			continue
+		if DirAccess.copy_absolute(path_of(source), kept) != OK:
+			return false
+	return true
 
 
 func _write(text: String, survey: Dictionary) -> SaveResult:

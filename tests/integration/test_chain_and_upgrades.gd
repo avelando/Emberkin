@@ -34,7 +34,7 @@ func test_upgrades_change_capacity_slots_and_productivity() -> void:
 	simulation.set_profession_count(&"farmer", 6)
 	assert_equal(simulation.get_workers(farm.id).size(), 4, "level one slots")
 	stock_up(simulation, [&"wood"])
-	set_amount(simulation, &"food", 100)
+	set_amount(simulation, &"grain", 100)
 	assert_ok(simulation.upgrade_building(farm.id), "farm")
 	assert_equal(simulation.get_worker_slots(farm.id), 6, "four workers and two builders")
 	simulation.advance(30_000)
@@ -43,7 +43,7 @@ func test_upgrades_change_capacity_slots_and_productivity() -> void:
 	assert_equal(farm.level, 2, "upgraded")
 	assert_equal(simulation.get_worker_slots(farm.id), 6, "six worker slots")
 	assert_equal(simulation.get_workers(farm.id).size(), 6, "filled")
-	set_amount(simulation, &"food", 50)
+	set_amount(simulation, &"grain", 50)
 	farm.work_done = 0
 	simulation.advance(1_000)
 	assert_equal(farm.work_done, 6 * 1150 * 1_000, "level two productivity")

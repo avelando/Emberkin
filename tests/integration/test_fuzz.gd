@@ -1,7 +1,7 @@
 extends SimulationTestCase
 
 const STEPS := 700
-const BUILDINGS: Array[StringName] = [&"campfire", &"warehouse", &"house", &"farm", &"lumber_hut", &"builder_workshop", &"textile_workshop"]
+const BUILDINGS: Array[StringName] = [&"campfire", &"warehouse", &"house", &"farm", &"lumber_hut", &"builder_workshop", &"textile_workshop", &"orchard", &"fishing_house", &"healer_hut", &"bandstand"]
 
 var _random := RandomNumberGenerator.new()
 var _successes := {}
@@ -29,6 +29,10 @@ func _fuzz(fuzz_seed: int) -> void:
 		var result := _act(simulation, action)
 		if result != null and result.is_ok():
 			_successes[action] = true
+		for building in simulation.state.buildings:
+			var report := simulation.get_household_report(building.id)
+			if not report.is_empty() and (report["residents"] > report["capacity"] or report["progress"] > 1.0):
+				assert_true(false, "seed %d step %d household %d: %s" % [fuzz_seed, step, building.id, report])
 		var violations := simulation.find_invariant_violations()
 		if not violations.is_empty():
 			assert_equal(violations, PackedStringArray(), "seed %d step %d action %d" % [fuzz_seed, step, action])
@@ -62,9 +66,9 @@ func _act(simulation: VillageSimulation, action: int) -> CommandResult:
 			var resource: ResourceDefinition = _pick(catalog.resources)
 			return simulation.set_protected_stock(resource.id, _random.randi_range(0, 30))
 		8:
-			stock_up(simulation, [&"wood", &"cloth", &"food"])
+			stock_up(simulation, [&"wood", &"cloth", &"grain", &"fish", &"fruit"])
 		9:
-			var drained: StringName = _pick([&"food", &"firewood", &"wood"])
+			var drained: StringName = _pick([&"grain", &"fish", &"fruit", &"firewood", &"wood"])
 			set_amount(simulation, drained, simulation.state.reserved[drained])
 		_:
 			simulation.advance(_random.randi_range(1, 400_000))

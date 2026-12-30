@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/recipe_definition.gd" id="1_rec"]
+
+[resource]
+script = ExtResource("1_rec")
+id = &"grow_fruit"
+name_key = "recipe.grow_fruit"
+outputs = Dictionary[StringName, int]({
+&"fruit": 20
+})
+work_seconds = 480
+season_permille = Dictionary[StringName, int]({
+&"autumn": 1300,
+&"spring": 500,
+&"summer": 1000,
+&"winter": 0
+})

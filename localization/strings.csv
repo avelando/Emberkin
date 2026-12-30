@@ -1,12 +1,18 @@
 keys,en,pt_BR
 resource.wood,Wood,Madeira
 resource.food,Food,Comida
+resource.grain,Grain,Cereal
+resource.fish,Fish,Peixe
+resource.fruit,Fruit,Fruta
 resource.firewood,Firewood,Lenha
 resource.fiber,Fiber,Fibra
 resource.cloth,Cloth,Tecido
 resource.winter_clothes,Winter clothes,Roupas de inverno
 resource.wood.short,Wood,Madeira
 resource.food.short,Food,Comida
+resource.grain.short,Grain,Cereal
+resource.fish.short,Fish,Peixe
+resource.fruit.short,Fruit,Fruta
 resource.firewood.short,Firewood,Lenha
 resource.fiber.short,Fiber,Fibra
 resource.cloth.short,Cloth,Tecido
@@ -15,6 +21,9 @@ profession.farmer,Farmer,Agricultor
 profession.lumberjack,Lumberjack,Lenhador
 profession.builder,Builder,Construtor
 profession.tailor,Tailor,Alfaiate
+profession.fisher,Fisher,Pescador
+profession.healer,Healer,Curandeiro
+profession.entertainer,Entertainer,Animador
 profession.unassigned,No profession,Sem profissão
 building.campfire,Campfire,Fogueira
 building.warehouse,Warehouse,Armazém
@@ -23,6 +32,10 @@ building.farm,Farm,Plantação
 building.lumber_hut,Lumber hut,Cabana do lenhador
 building.builder_workshop,Builder's workshop,Oficina de construção
 building.textile_workshop,Textile workshop,Oficina têxtil
+building.orchard,Orchard,Pomar
+building.fishing_house,Fishing house,Casa de pesca
+building.healer_hut,Herb house,Casa de ervas
+building.bandstand,Bandstand,Coreto
 recipe.automatic,Automatic,Automática
 recipe.gather_supplies,Gather supplies,Coletar suprimentos
 recipe.grow_grain,Grow grain,Cultivar grãos
@@ -31,6 +44,8 @@ recipe.fell_timber,Fell timber,Cortar árvores
 recipe.split_firewood,Split firewood,Rachar lenha
 recipe.weave_cloth,Weave cloth,Tecer pano
 recipe.sew_winter_clothes,Sew winter clothes,Costurar agasalhos
+recipe.grow_fruit,Grow fruit,Cultivar frutas
+recipe.catch_fish,Catch fish,Pescar
 season.spring,Spring,Primavera
 season.summer,Summer,Verão
 season.autumn,Autumn,Outono
@@ -49,10 +64,12 @@ command.requirement_not_met,A requirement is still missing.,Ainda falta um requi
 command.already_under_construction,Work is already in progress here.,Já há uma obra em andamento aqui.
 command.not_under_construction,There is no work to cancel here.,Não há obra para cancelar aqui.
 command.not_allowed,That is not possible right now.,Isso não é possível agora.
+command.not_allowed.automatic_evolution,Houses grow on their own when their needs are met.,As casas evoluem sozinhas quando as necessidades são atendidas.
 command.not_allowed.protected_building,The village cannot do without this building.,A vila não pode ficar sem esta construção.
 command.not_allowed.residents_without_shelter,Its residents would have nowhere to sleep.,Os moradores ficariam sem lugar para dormir.
 command.not_allowed.session_busy,"One moment, the village is still waking up.","Só um instante, a vila ainda está acordando."
 command.invalid_value,That value is not valid.,Esse valor não é válido.
+command.needs_water,This building must be next to water.,Esta construção precisa ficar ao lado da água.
 command.missing,Missing: {list},Faltam: {list}
 command.required,Requires: {list},Requer: {list}
 command.required_item,{name} level {level},{name} nível {level}
@@ -186,6 +203,7 @@ problem.new_village,Start a new village,Começar uma nova vila
 problem.quit,Close the game,Fechar o jogo
 problem.confirm_new,Tap again to confirm,Toque de novo para confirmar
 toast.construction_completed,{name} is ready! Level {level}.,{name}: obra concluída! Nível {level}.
+toast.house_evolved,A household has grown! Level {level}.,Um lar cresceu! Nível {level}.
 toast.villager_arrived,{name} joined the village!,{name} chegou à vila!
 toast.season_changed,{season} has arrived. Year {year}.,{season} chegou. Ano {year}.
 toast.season_warning,{season} arrives in {time}. Get ready!,{season} chega em {time}. Prepare-se!

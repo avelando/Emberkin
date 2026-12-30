@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_lvl"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_bld"]
+
+[sub_resource type="Resource" id="level_1"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"wood": 40
+})
+construction_work_seconds = 120
+worker_slots = 1
+service_capacity_per_worker = 12
+
+[sub_resource type="Resource" id="level_2"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"wood": 70
+})
+construction_work_seconds = 240
+worker_slots = 2
+service_capacity_per_worker = 14
+
+[sub_resource type="Resource" id="level_3"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"cloth": 30,
+&"wood": 110
+})
+construction_work_seconds = 420
+worker_slots = 3
+service_capacity_per_worker = 16
+required_building_levels = Dictionary[StringName, int]({
+&"warehouse": 2
+})
+
+[resource]
+script = ExtResource("2_bld")
+id = &"healer_hut"
+name_key = "building.healer_hut"
+category = &"service"
+footprint = Vector2i(2, 2)
+profession_id = &"healer"
+service_id = &"health"
+levels = Array[ExtResource("1_lvl")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])

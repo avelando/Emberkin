@@ -3,7 +3,7 @@ extends SimulationTestCase
 const STEPS_PER_SECOND := 10
 const IDLE_WORKER_SECONDS := 15.0
 const STUCK_SECONDS := 20.0
-const STOCK: Array = [&"food", &"firewood", &"wood", &"cloth", &"fiber"]
+const STOCK: Array = [&"grain", &"firewood", &"wood", &"cloth", &"fiber"]
 
 var _village: VillagerVillage
 var _travel_since: Dictionary[int, float] = {}

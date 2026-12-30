@@ -5,10 +5,15 @@ const BUILDER: StringName = &"builder"
 const FARMER: StringName = &"farmer"
 const LUMBERJACK: StringName = &"lumberjack"
 const TAILOR: StringName = &"tailor"
+const FISHER: StringName = &"fisher"
+const HEALER: StringName = &"healer"
+const ENTERTAINER: StringName = &"entertainer"
+const FOODS: Array[StringName] = [&"grain", &"fish", &"fruit"]
 const TERRAIN_FAILURES: Array[CommandResult.Code] = [
 	CommandResult.Code.OUT_OF_BOUNDS,
 	CommandResult.Code.OVERLAPS_BUILDING,
 	CommandResult.Code.BLOCKED_TERRAIN,
+	CommandResult.Code.NEEDS_WATER,
 ]
 
 var simulation: VillageSimulation
@@ -79,14 +84,11 @@ func get_builder_demand() -> int:
 	return demand
 
 
-func get_shelter() -> int:
-	var shelter := simulation.catalog.balance.camp_capacity
-	for building in simulation.state.buildings:
-		if building.definition_id != &"house":
-			continue
-		var level := building.construction.target_level if building.construction != null else building.level
-		shelter += simulation.catalog.get_building(&"house").get_level(maxi(1, level)).housing_capacity
-	return shelter
+func get_house_capacity() -> int:
+	var capacity := 0
+	for building in find_buildings(&"house"):
+		capacity += simulation.catalog.get_building(&"house").get_level(maxi(1, building.level)).housing_capacity
+	return capacity
 
 
 func place(definition_id: StringName) -> CommandResult:
@@ -144,6 +146,48 @@ func get_fill(resource_id: StringName) -> float:
 	return float(simulation.get_amount(resource_id)) / float(maxi(1, simulation.get_capacity(resource_id)))
 
 
+func get_food_fill() -> float:
+	var amount := 0
+	var capacity := 0
+	for food_id in FOODS:
+		amount += simulation.get_amount(food_id)
+		capacity += simulation.get_capacity(food_id)
+	return float(amount) / float(maxi(1, capacity))
+
+
+func count_evolved(level: int) -> int:
+	var found := 0
+	for building in find_buildings(&"house"):
+		found += int(building.level >= level)
+	return found
+
+
+func count_full_houses() -> int:
+	var found := 0
+	for building in find_buildings(&"house"):
+		var report := simulation.get_household_report(building.id)
+		found += int(not report.is_empty() and report["residents"] >= report["capacity"])
+	return found
+
+
+func get_service_workers(definition_id: StringName) -> int:
+	var definition := simulation.catalog.get_building(definition_id)
+	var per_worker := definition.get_level(maxi(1, get_best_level(definition_id))).service_capacity_per_worker
+	return ceili(float(get_population()) / float(per_worker))
+
+
+func pause_surplus(definition_id: StringName, workers: int) -> void:
+	var covered := 0
+	for building in find_buildings(definition_id):
+		if building.level == 0:
+			continue
+		var wanted := covered < workers
+		if building.is_enabled != wanted:
+			simulation.set_building_enabled(building.id, wanted)
+		if wanted:
+			covered += simulation.catalog.get_building(definition_id).get_level(building.level).worker_slots
+
+
 func get_need_severity(need_id: StringName) -> int:
 	for need in simulation.get_needs():
 		if need["id"] == need_id:
@@ -151,20 +195,16 @@ func get_need_severity(need_id: StringName) -> int:
 	return -1
 
 
-func get_rate_per_worker(recipe_id: StringName, resource_id: StringName, season: SeasonDefinition, level: int) -> float:
+func get_rate_per_worker(definition_id: StringName, recipe_id: StringName, resource_id: StringName, season: SeasonDefinition) -> float:
 	var recipe := simulation.catalog.get_recipe(recipe_id)
-	var definition_id: StringName = &"farm"
-	if recipe_id == &"fell_timber" or recipe_id == &"split_firewood":
-		definition_id = &"lumber_hut"
+	var level := get_best_level(definition_id)
 	var productivity := simulation.catalog.get_building(definition_id).get_level(maxi(1, level)).productivity_permille
 	var seasonal: int = recipe.season_permille.get(season.id, 1000)
 	return recipe.outputs[resource_id] * 60.0 / recipe.work_seconds * productivity / 1000.0 * seasonal / 1000.0
 
 
 func get_food_demand_per_minute() -> float:
-	var balance := simulation.catalog.balance
-	var per_interval := (get_population() * balance.food_per_ten_villagers + 9) / 10
-	return per_interval * 60.0 / balance.consumption_interval_seconds
+	return get_population() * 60.0 / simulation.catalog.balance.consumption_interval_seconds
 
 
 func get_firewood_demand_per_minute(season: SeasonDefinition) -> float:

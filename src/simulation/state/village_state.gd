@@ -18,6 +18,7 @@ var amounts: Dictionary[StringName, int] = {}
 var reserved: Dictionary[StringName, int] = {}
 var protected_stock: Dictionary[StringName, int] = {}
 var overflow_allowance: Dictionary[StringName, int] = {}
+var last_meal: Dictionary[StringName, int] = {}
 var villagers: Array[VillagerState] = []
 var buildings: Array[BuildingState] = []
 var trees: Array[TreeState] = []

@@ -38,7 +38,7 @@ func _required_keys() -> PackedStringArray:
 		keys.append(resource.name_key + ".short")
 	for code: int in CommandResult.Code.values():
 		keys.append(UiText.result_key(CommandResult.failure(code)))
-	for reason: String in ["protected_building", "residents_without_shelter", VillageSession.BUSY_REASON]:
+	for reason: String in ["protected_building", "residents_without_shelter", "automatic_evolution", VillageSession.BUSY_REASON]:
 		keys.append(UiText.result_key(CommandResult.failure(CommandResult.Code.NOT_ALLOWED, {"reason": reason})))
 	keys.append(UiText.result_key(CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "camp"})))
 	for reason: int in BuildingState.BlockReason.values():

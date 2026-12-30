@@ -6,7 +6,7 @@
 script = ExtResource("1_3ycqg")
 id = &"winter"
 name_key = "season.winter"
-firewood_per_ten_villagers = 5
+firewood_per_ten_villagers = 10
 requires_winter_clothes = true
 tree_growth_permille = 400
 ground_tint = Color(0.9098, 0.9412, 0.9804, 1)

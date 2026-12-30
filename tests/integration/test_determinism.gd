@@ -27,6 +27,8 @@ func test_random_slicing_matches_single_advance() -> void:
 			for simulation: VillageSimulation in [whole, sliced, reloaded]:
 				_interfere(simulation, segment)
 		assert_equal(_describe(sliced_events), _describe(whole_events), "same events")
+		if scenario_seed == 1:
+			assert_true(count_events(whole_events, SimulationEvent.Kind.HOUSE_EVOLVED) > 0, "households evolved during the run")
 
 
 func _scenario(scenario_seed: int) -> VillageSimulation:
@@ -35,6 +37,16 @@ func _scenario(scenario_seed: int) -> VillageSimulation:
 	spawn(simulation, &"lumber_hut")
 	spawn(simulation, &"textile_workshop")
 	spawn(simulation, &"house")
+	spawn(simulation, &"house")
+	spawn(simulation, &"fishing_house")
+	spawn(simulation, &"orchard")
+	spawn(simulation, &"bandstand")
+	spawn(simulation, &"healer_hut", 3)
+	simulation.state.amounts[&"fish"] = 100
+	simulation.state.amounts[&"fruit"] = 100
+	simulation.set_profession_count(&"fisher", 2)
+	simulation.set_profession_count(&"entertainer", 1)
+	simulation.set_profession_count(&"healer", 2)
 	simulation.set_profession_count(&"farmer", 3)
 	simulation.set_profession_count(&"lumberjack", 3)
 	simulation.set_profession_count(&"tailor", 2)
@@ -44,7 +56,7 @@ func _scenario(scenario_seed: int) -> VillageSimulation:
 	simulation.upgrade_building(building_of(simulation, &"lumber_hut").id)
 	if scenario_seed > 1:
 		simulation.state.season_index = scenario_seed
-		set_amount(simulation, &"food", 5)
+		set_amount(simulation, &"grain", 5)
 		set_amount(simulation, &"firewood", 0)
 	return simulation
 

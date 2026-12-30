@@ -19,6 +19,9 @@ var _production: ProductionSystem
 var _population: PopulationSystem
 var _seasons: SeasonSystem
 var _needs: NeedsSystem
+var _meals: MealSystem
+var _households: HouseholdSystem
+var _food_reports: FoodReportSystem
 
 
 func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
@@ -28,9 +31,12 @@ func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
 	_validator = PlacementValidator.new(_context, _ledger)
 	_construction = ConstructionSystem.new(_context, _ledger, _validator)
 	_production = ProductionSystem.new(_context, _ledger)
+	_meals = MealSystem.new(_context, _ledger)
 	_population = PopulationSystem.new(_context, _ledger)
 	_seasons = SeasonSystem.new(_context)
-	_needs = NeedsSystem.new(_context, _ledger)
+	_needs = NeedsSystem.new(_context, _ledger, _meals)
+	_households = HouseholdSystem.new(_context, _population, ServiceSystem.new(_context, _workforce), _workforce)
+	_food_reports = FoodReportSystem.new(_context, _ledger, _workforce, _production)
 
 
 static func create_new(game_catalog: GameCatalog, random_seed: int) -> VillageSimulation:
@@ -164,6 +170,26 @@ func get_needs() -> Array[Dictionary]:
 	return _needs.get_needs(_population, _seasons.get_remaining_ms())
 
 
+func get_food_report() -> Dictionary:
+	return _food_reports.get_food_report()
+
+
+func get_feeding_report(building_id: int) -> Dictionary:
+	return _food_reports.get_feeding_report(building_id)
+
+
+func get_household_report(building_id: int) -> Dictionary:
+	return _households.get_report(building_id)
+
+
+func get_service_report(service_id: StringName) -> Dictionary:
+	return _households.get_service_report(service_id)
+
+
+func get_water_cells() -> Array[Vector2i]:
+	return catalog.map.water_cells.duplicate()
+
+
 func find_invariant_violations() -> PackedStringArray:
 	return InvariantChecker.new(_context, _ledger, _workforce).find_violations()
 
@@ -183,6 +209,7 @@ func _advance_step(limit_ms: int) -> int:
 	var jobs := _production.collect_tree_jobs()
 	jobs.append_array(_construction.collect_jobs(builders, comfort))
 	jobs.append_array(_production.collect_jobs(producers, comfort))
+	jobs.append_array(_households.collect_jobs(producers, comfort))
 	var welcoming := _population.can_welcome(comfort)
 	var next_event := mini(_seasons.get_time_to_next_event(), _needs.get_time_to_consumption())
 	if welcoming:
@@ -207,8 +234,9 @@ func _resolve_events() -> void:
 	_needs.resolve_consumption()
 	var completed := _construction.complete_finished()
 	_production.complete_finished()
+	var evolved := _households.complete_finished()
 	var arrived := _population.resolve_arrival(_needs.get_comfort_permille())
-	if completed or arrived:
+	if completed or evolved or arrived:
 		_refresh_assignments()
 	_refresh_work()
 	_flush_events()

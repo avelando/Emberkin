@@ -45,6 +45,7 @@ const FIELDS := {
 		&"reserved": [Kind.COUNTS],
 		&"protected_stock": [Kind.COUNTS],
 		&"overflow_allowance": [Kind.COUNTS],
+		&"last_meal": [Kind.COUNTS],
 		&"villagers": [Kind.ENTITY_LIST, VILLAGER],
 		&"buildings": [Kind.ENTITY_LIST, BUILDING],
 		&"trees": [Kind.ENTITY_LIST, TREE],
@@ -70,6 +71,8 @@ const FIELDS := {
 		&"target_tree_id": OPTIONAL_REFERENCE,
 		&"block_reason": [Kind.INTEGER, 0, BuildingState.BlockReason.OUT_OF_SEASON],
 		&"construction": [Kind.OPTIONAL_ENTITY, CONSTRUCTION],
+		&"last_meal": [Kind.COUNTS],
+		&"evolution_ms": NATURAL,
 	},
 	CONSTRUCTION: {
 		&"sequence": POSITIVE,

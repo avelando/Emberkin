@@ -15,7 +15,9 @@ storage_bonus = Dictionary[StringName, int]({
 &"cloth": 100,
 &"fiber": 100,
 &"firewood": 100,
-&"food": 100,
+&"fish": 100,
+&"fruit": 100,
+&"grain": 100,
 &"winter_clothes": 50,
 &"wood": 100
 })
@@ -31,7 +33,9 @@ storage_bonus = Dictionary[StringName, int]({
 &"cloth": 250,
 &"fiber": 250,
 &"firewood": 250,
-&"food": 250,
+&"fish": 250,
+&"fruit": 250,
+&"grain": 250,
 &"winter_clothes": 125,
 &"wood": 250
 })
@@ -48,7 +52,9 @@ storage_bonus = Dictionary[StringName, int]({
 &"cloth": 500,
 &"fiber": 500,
 &"firewood": 500,
-&"food": 500,
+&"fish": 500,
+&"fruit": 500,
+&"grain": 500,
 &"winter_clothes": 250,
 &"wood": 500
 })

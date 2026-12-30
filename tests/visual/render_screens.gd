@@ -140,7 +140,7 @@ func _populate(session: VillageSession, clock: FakeClock) -> void:
 		building.level = 1
 		simulation.state.buildings.append(building)
 	simulation.state.amounts[&"wood"] = 140
-	simulation.state.amounts[&"food"] = 42
+	simulation.state.amounts[&"grain"] = 42
 	session.set_profession_count(&"farmer", 4)
 	session.set_profession_count(&"lumberjack", 3)
 	session.set_profession_count(&"builder", 2)

@@ -13,6 +13,8 @@ static func translate(key: String, values: Dictionary = {}) -> String:
 
 
 static func resource_name(catalog: GameCatalog, resource_id: StringName) -> String:
+	if resource_id == SimulationContext.FOOD:
+		return translate("resource.food")
 	var definition := catalog.get_resource(resource_id)
 	return translate(definition.name_key) if definition != null else String(resource_id)
 

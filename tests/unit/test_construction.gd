@@ -138,10 +138,10 @@ func test_losing_capacity_keeps_the_surplus_valid() -> void:
 	var custom := catalog.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameCatalog
 	custom.get_building(&"warehouse").is_demolishable = true
 	var simulation := VillageSimulation.create_new(custom, 1)
-	stock_up(simulation, [&"food"])
+	stock_up(simulation, [&"grain"])
 	assert_ok(simulation.demolish_building(building_of(simulation, &"warehouse").id), "demolish storage")
-	assert_equal(simulation.get_amount(&"food"), 200, "surplus kept")
-	assert_equal(simulation.get_capacity(&"food"), 100, "capacity dropped")
+	assert_equal(simulation.get_amount(&"grain"), 200, "surplus kept")
+	assert_equal(simulation.get_capacity(&"grain"), 100, "capacity dropped")
 	assert_valid(simulation, "surplus allowed")
 	simulation.advance(2 * MINUTE)
 	assert_valid(simulation, "surplus shrinking")

@@ -20,11 +20,11 @@ func test_new_game_has_fifteen_unique_unassigned_villagers() -> void:
 
 func test_new_game_resources_and_buildings() -> void:
 	var simulation := new_simulation()
-	assert_equal(simulation.get_amount(&"food"), 120, "food")
+	assert_equal(simulation.get_amount(&"grain"), 120, "food")
 	assert_equal(simulation.get_amount(&"wood"), 120, "wood")
 	assert_equal(simulation.get_amount(&"firewood"), 40, "firewood")
 	assert_equal(simulation.get_amount(&"fiber"), 10, "fiber")
-	assert_equal(simulation.get_capacity(&"food"), 200, "food capacity")
+	assert_equal(simulation.get_capacity(&"grain"), 200, "food capacity")
 	assert_equal(simulation.state.buildings.size(), 2, "initial buildings")
 	var summary := simulation.get_population_summary()
 	assert_equal(summary["unassigned"], 15, "unassigned")
@@ -49,13 +49,13 @@ func test_map_has_trees_pond_and_free_camp_cells() -> void:
 
 
 func test_catalog_defines_every_identifier() -> void:
-	for id: StringName in [&"food", &"wood", &"firewood", &"fiber", &"cloth", &"winter_clothes"]:
+	for id: StringName in [&"grain", &"fish", &"fruit", &"wood", &"firewood", &"fiber", &"cloth", &"winter_clothes"]:
 		assert_true(catalog.get_resource(id) != null, "resource %s" % id)
-	for id: StringName in [&"farmer", &"lumberjack", &"builder", &"tailor"]:
+	for id: StringName in [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer"]:
 		assert_true(catalog.get_profession(id) != null, "profession %s" % id)
-	for id: StringName in [&"gather_supplies", &"grow_grain", &"grow_flax", &"fell_timber", &"split_firewood", &"weave_cloth", &"sew_winter_clothes"]:
+	for id: StringName in [&"gather_supplies", &"grow_grain", &"grow_flax", &"fell_timber", &"split_firewood", &"weave_cloth", &"sew_winter_clothes", &"grow_fruit", &"catch_fish"]:
 		assert_true(catalog.get_recipe(id) != null, "recipe %s" % id)
-	for id: StringName in [&"campfire", &"warehouse", &"house", &"farm", &"lumber_hut", &"builder_workshop", &"textile_workshop"]:
+	for id: StringName in [&"campfire", &"warehouse", &"house", &"farm", &"lumber_hut", &"builder_workshop", &"textile_workshop", &"orchard", &"fishing_house", &"healer_hut", &"bandstand"]:
 		assert_equal(catalog.get_building(id).get_max_level(), 3, "levels of %s" % id)
 	assert_equal(catalog.seasons.size(), 4, "seasons")
 

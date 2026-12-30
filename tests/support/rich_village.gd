@@ -17,9 +17,10 @@ static func create() -> VillageState:
 	state.next_villager_id = 10
 	state.next_building_id = 10
 	state.next_construction_sequence = 5
-	state.amounts = {&"wood": 40, &"food": 25}
+	state.amounts = {&"wood": 40, &"grain": 25}
 	state.reserved = {&"wood": 12}
-	state.protected_stock = {&"food": 10}
+	state.protected_stock = {&"grain": 10}
+	state.last_meal = {&"grain": 3}
 	state.overflow_allowance = {&"wood": 40}
 	var worker := VillagerState.new()
 	worker.id = 1
@@ -44,6 +45,8 @@ static func create() -> VillageState:
 	farm.work_done = 777
 	farm.target_tree_id = 0
 	farm.block_reason = BuildingState.BlockReason.OUT_OF_SEASON
+	farm.last_meal = {&"grain": 2}
+	farm.evolution_ms = 1234
 	var site := BuildingState.new()
 	site.id = 3
 	site.definition_id = &"house"
@@ -71,7 +74,7 @@ static func create() -> VillageState:
 static func create_catalog() -> GameCatalog:
 	var catalog := GameCatalog.new()
 	catalog.map = MapDefinition.new()
-	for resource_id: StringName in [&"wood", &"food"]:
+	for resource_id: StringName in [&"wood", &"grain"]:
 		var resource := ResourceDefinition.new()
 		resource.id = resource_id
 		catalog.resources.append(resource)

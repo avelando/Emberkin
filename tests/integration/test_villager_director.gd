@@ -107,13 +107,13 @@ func test_changing_profession_changes_clothes_but_keeps_identity() -> void:
 func test_demolishing_and_upgrading_keep_one_consistent_actor_per_villager() -> void:
 	var simulation := new_simulation()
 	var farm := spawn(simulation, &"farm")
-	var house := spawn(simulation, &"house")
-	stock_up(simulation, [&"wood", &"food", &"firewood", &"cloth"])
+	var hut := spawn(simulation, &"lumber_hut")
+	stock_up(simulation, [&"wood", &"grain", &"firewood", &"cloth"])
 	_village = VillagerVillage.new(simulation)
 	assert_ok(simulation.set_profession_count(&"farmer", 3), "farmers")
 	assert_ok(simulation.set_profession_count(&"builder", 2), "builders")
 	_village.run(20.0)
-	assert_ok(simulation.upgrade_building(house.id), "upgrade")
+	assert_ok(simulation.upgrade_building(hut.id), "upgrade")
 	_village.run(30.0)
 	var builders_working := 0
 	for actor in _village.actors():
@@ -152,7 +152,7 @@ func test_lumberjacks_chop_the_target_tree_and_carry_wood() -> void:
 	var chopped := false
 	var carried := false
 	for second in 240:
-		stock_up(simulation, [&"food", &"firewood"])
+		stock_up(simulation, [&"grain", &"firewood"])
 		simulation.state.amounts[&"wood"] = 0
 		_village.run(1.0)
 		for actor in _village.actors():
@@ -173,7 +173,7 @@ func test_production_sends_a_worker_to_the_warehouse() -> void:
 	_village = VillagerVillage.new(simulation)
 	assert_ok(simulation.set_profession_count(&"farmer", 4), "assign")
 	_village.run(20.0, false)
-	simulation.event_raised.emit(SimulationEvent.create(SimulationEvent.Kind.RESOURCE_PRODUCED, 0, {"building_id": farm.id, "resources": {&"food": 5}}))
+	simulation.event_raised.emit(SimulationEvent.create(SimulationEvent.Kind.RESOURCE_PRODUCED, 0, {"building_id": farm.id, "resources": {&"grain": 5}}))
 	_village.run(1.0, false)
 	var haulers := _village.actors().filter(func(actor: VillagerActor) -> bool: return actor.task != null and actor.task.kind == VillagerTask.Kind.HAUL)
 	assert_equal(haulers.size(), _village.director.settings.haulers_per_delivery, "haulers")
@@ -204,6 +204,8 @@ func test_appearance_tolerates_more_variants_than_art() -> void:
 	assert_true(appearance.hair_colors.has(appearance.hair_color_of(look)), "hair colour")
 	assert_true(appearance.body_scale_of(look) > 0.0, "body")
 	for profession in catalog.professions:
+		if profession.tool_id == &"":
+			continue
 		var tool_path := "res://assets/characters/tools/%s.svg" % appearance.tool_art_of(profession.tool_id)
 		assert_true(ResourceLoader.exists(tool_path), "tool art for %s" % profession.id)
 

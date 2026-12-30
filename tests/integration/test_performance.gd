@@ -20,7 +20,7 @@ func test_eight_hours_with_a_large_village() -> void:
 	for index in 2:
 		spawn(simulation, &"textile_workshop", 2)
 	spawn(simulation, &"builder_workshop")
-	stock_up(simulation, [&"wood", &"food", &"firewood", &"cloth"])
+	stock_up(simulation, [&"wood", &"grain", &"firewood", &"cloth"])
 	assert_ok(simulation.set_profession_count(&"farmer", 30), "farmers")
 	assert_ok(simulation.set_profession_count(&"lumberjack", 12), "lumberjacks")
 	assert_ok(simulation.set_profession_count(&"tailor", 6), "tailors")

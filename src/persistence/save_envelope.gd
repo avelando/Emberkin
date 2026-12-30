@@ -73,6 +73,7 @@ static func _inspect_content(
 		return _invalid("; ".join(decoded.errors))
 	var inspection := SaveInspection.new()
 	inspection.state = decoded.state
+	inspection.schema_version = schema_version
 	inspection.saved_at_unix = saved_at_unix
 	inspection.last_trusted_unix = last_trusted_unix
 	return inspection
