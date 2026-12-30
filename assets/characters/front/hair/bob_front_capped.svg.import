@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvlub0jubm5fv"
-path="res://.godot/imported/calm_white.svg-c8dbad4f8ef4e2577a55296d543e971f.ctex"
+uid="uid://dk2035fuasdjo"
+path="res://.godot/imported/bob_front_capped.svg-084e6efe92c3d65bf10a4f49a74e64e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/calm_white.svg"
-dest_files=["res://.godot/imported/calm_white.svg-c8dbad4f8ef4e2577a55296d543e971f.ctex"]
+source_file="res://assets/characters/front/hair/bob_front_capped.svg"
+dest_files=["res://.godot/imported/bob_front_capped.svg-084e6efe92c3d65bf10a4f49a74e64e9.ctex"]
 
 [params]
 

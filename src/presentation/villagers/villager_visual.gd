@@ -5,7 +5,7 @@ enum Facing { FRONT, BACK }
 
 const PARTS_ROOT: String = "res://assets/characters/"
 const DATA: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
-const PART_SCALE: float = 1.0 / 3.0
+const CANVAS_WIDTH_UNITS: float = 384.0
 const TOOL_SCALE: float = 1.0 / 2.64
 const UNIT: float = 0.25
 const CANVAS_ORIGIN: Vector2 = Vector2(-48.0, -120.0)
@@ -206,7 +206,7 @@ func _build_rig() -> void:
 	_add_joint(&"arm_near", [&"arm_near_skin", &"arm_near_outfit", &"arm_near_winter"])
 	_add_joint(&"neck", [&"neck_accessory", &"scarf"])
 	_add_joint(&"head", [
-		&"head_skin", &"blush", &"eye_white", &"eye_iris", &"eye_lines", &"mouth",
+		&"head_skin", &"blush", &"eye_iris", &"eye_lines", &"mouth",
 		&"hair_front", &"hair_top", &"brows", &"accessory", &"hat", &"effect",
 	])
 	_tool_joint = Node2D.new()
@@ -231,7 +231,6 @@ func _add_joint(joint_name: StringName, sprite_names: Array[StringName]) -> void
 	_joints[joint_name] = joint
 	for sprite_name: StringName in sprite_names:
 		var sprite := _create_sprite()
-		sprite.scale = Vector2.ONE * PART_SCALE
 		joint.add_child(sprite)
 		_sprites[sprite_name] = sprite
 
@@ -273,6 +272,8 @@ func _set_part(sprite_name: StringName, path: String, tint: Color = Color.WHITE)
 	sprite.texture = part.texture
 	sprite.offset = part.offset
 	sprite.self_modulate = tint
+	if sprite_name != &"tool" and part.full_size.x > 0:
+		sprite.scale = Vector2.ONE * (UNIT * CANVAS_WIDTH_UNITS / part.full_size.x)
 
 
 func _refresh() -> void:
@@ -346,7 +347,7 @@ func _set_accessory(view: String) -> void:
 
 
 func _clear_face() -> void:
-	for sprite_name: StringName in [&"blush", &"eye_white", &"eye_iris", &"eye_lines", &"mouth", &"brows", &"effect"]:
+	for sprite_name: StringName in [&"blush", &"eye_iris", &"eye_lines", &"mouth", &"brows", &"effect"]:
 		_set_part(sprite_name, "")
 
 
@@ -361,12 +362,11 @@ func _set_face(expression_id: StringName, blinking: bool) -> void:
 	var eyes := _look.eyes if expression.eyes == &"" else expression.eyes
 	if blinking:
 		eyes = &"closed"
-	_set_part(&"eye_white", "faces/eyes/%s_white" % eyes)
 	_set_part(&"eye_iris", "faces/eyes/%s_iris" % eyes, _look.eye_color)
 	_set_part(&"eye_lines", "faces/eyes/%s_lines" % eyes)
 	_set_part(&"mouth", "faces/mouths/%s" % (_look.mouth if expression.mouth == &"" else expression.mouth))
 	_set_part(&"blush", "faces/blush/%s" % expression.blush)
-	_set_part(&"brows", "faces/brows/%s" % expression.brows if expression.brows != &"" else "")
+	_set_part(&"brows", "faces/brows/%s" % expression.brows if expression.brows != &"" else "", DATA.brow_color_of(_look.hair_color))
 	_set_part(&"effect", "faces/effects/%s" % expression.effect if expression.effect != &"" else "")
 
 

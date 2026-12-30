@@ -1,14 +1,20 @@
 import math
 
+import locks
 from svg import capsule_d, ellipse_d, smooth_d
-from characters import canvas, head_d, LINE, SHADOW, TINT_INK
+from characters import canvas, head_d, HEAD, LINE, SHADOW, TINT_INK
 
 BASE = "#D8D2D0"
 SHADE = "#B3A7A6"
 SHINE = "#FFFFFF"
 GRADIENT = "hair"
 GRADIENT_STOPS = (("0", "#EBE6E4"), ("0.4", BASE), ("1", "#C3B9B8"))
-CAP_REGION = "M-192 -270 L-192 -286 Q-150 -346 2 -350 Q154 -346 192 -286 L192 40 L-192 40 Z"
+HAIR_SCALE = 0.625
+FACE_SHRINK = 0.975
+HEAD_CENTRE_Y = -277
+BODY_REGION = "M-104 -200 H104 V0 H-104 Z"
+CAP_EDGE = "M-192 -286 Q-150 -346 2 -350 Q154 -346 192 -286"
+CAP_REGION = f"{CAP_EDGE} L192 40 L-192 40 Z"
 
 
 def fill(svg):
@@ -18,15 +24,54 @@ def fill(svg):
 	return f"url(#{GRADIENT})"
 
 
-def merged(svg, points, tension=0.9, seam=-262):
+def face_region():
+	points = [(x * FACE_SHRINK, HEAD_CENTRE_Y + (y - HEAD_CENTRE_Y) * FACE_SHRINK) for x, y in HEAD]
+	return f"{smooth_d(points)} {BODY_REGION}"
+
+
+def gather(svg, d, shades=()):
+	if svg.anchor is None:
+		svg.anchor = len(svg.items)
+	svg.parts.append((d, shades))
+
+
+def hull(svg, d):
+	if svg.hull is not None:
+		gather(svg.hull, d)
+
+
+def merged(svg, points, tension=0.9):
 	d = smooth_d(points, True, tension)
-	svg.path(d, fill(svg))
-	svg.clip(f"M-192 {seam} H192 V40 H-192 Z")
-	svg.path(d, "none", TINT_INK, LINE)
-	svg.end()
+	gather(svg, d)
+	hull(svg, d)
+
+
+def flush(svg, region=None):
+	if not svg.parts:
+		return
+	start = len(svg.items)
+	if region:
+		svg.clip(region)
+	for d, _ in svg.parts:
+		svg.path(d, "none", TINT_INK, LINE * 2)
+	if region:
+		svg.end()
+	for d, _ in svg.parts:
+		svg.path(d, fill(svg))
+	for d, shades in svg.parts:
+		for shade in shades:
+			svg.clip(d)
+			svg.path(shade, SHADE)
+			svg.end()
+	block = svg.items[start:]
+	del svg.items[start:]
+	svg.items[svg.anchor:svg.anchor] = block
 
 
 def shape(svg, d, shades=()):
+	if svg.collects:
+		gather(svg, d, shades)
+		return
 	svg.shaded(d, fill(svg), TINT_INK, LINE, [(shade, SHADE) for shade in shades])
 
 
@@ -35,7 +80,17 @@ def blob(svg, points, tension=1.0, shades=()):
 
 
 def cluster(svg, shapes):
+	if svg.collects:
+		for d in shapes:
+			gather(svg, d)
+		return
 	svg.union(shapes, fill(svg), TINT_INK, LINE)
+
+
+def face_cluster(svg, shapes):
+	for d in shapes:
+		gather(svg, d)
+		hull(svg, d)
 
 
 def circles(points):
@@ -77,7 +132,8 @@ def fringe_shadow(svg, d):
 
 def bangs(svg, d):
 	fringe_shadow(svg, d)
-	shape(svg, d, [side_shade()])
+	gather(svg, d, (side_shade(),))
+	hull(svg, d)
 
 
 def lock(svg, sign, length, width=1.0, flick=0.0):
@@ -123,67 +179,6 @@ def ties(svg, x, y):
 	svg.ellipse(x, y, 15, 13, "#FFFFFF", TINT_INK, LINE)
 
 
-def short_front(behind, front, top):
-	blob(behind, [(0, -426), (112, -396), (150, -302), (144, -222), (110, -200), (0, -230), (-108, -200), (-144, -224), (-150, -304), (-110, -398)])
-	bangs(front, cap(SHORT_SWEPT, -262))
-	shape(top, "M-8 -418 C-12 -456 30 -470 52 -446 C30 -448 20 -436 24 -420 Z")
-	shine(front)
-	strand(front, [(30, -396), (58, -362), (92, -340)])
-
-
-def short_back(behind, front, top):
-	back_cap(front, NAPE_SHORT, -250)
-	shape(top, "M8 -418 C12 -456 -30 -470 -52 -446 C-30 -448 -20 -436 -24 -420 Z")
-	whorl(front)
-	shine(front)
-
-
-def bob_front(behind, front, top):
-	blob(behind, [(0, -428), (116, -396), (156, -302), (164, -220), (156, -170), (124, -150), (96, -166), (60, -184), (-60, -184), (-96, -166), (-124, -150), (-156, -170), (-164, -220), (-156, -302), (-116, -396)], 0.95)
-	for sign in (-1, 1):
-		strand(behind, [(150 * sign, -228), (148 * sign, -188), (128 * sign, -164)])
-	bangs(front, cap(BLUNT))
-	for sign in (-1, 1):
-		merged(front, [(104 * sign, -312), (134 * sign, -306), (148 * sign, -244), (142 * sign, -196), (112 * sign, -168), (120 * sign, -200), (112 * sign, -250)], 0.9)
-	shine(front)
-	strand(front, [(34, -398), (66, -366), (90, -316)])
-	strand(front, [(-20, -340), (-30, -308), (-44, -286)], 4.5)
-
-
-def bob_back(behind, front, top):
-	blob(front, [(0, -428), (116, -396), (158, -300), (166, -208), (148, -162), (104, -158), (52, -148), (0, -156), (-52, -148), (-104, -158), (-148, -162), (-166, -208), (-158, -300), (-116, -396)], 0.95, [side_shade()])
-	whorl(front)
-	shine(front)
-	strand(front, [(-104, -268), (-108, -214), (-126, -176)])
-	strand(front, [(104, -268), (108, -214), (126, -176)])
-	strand(front, [(-30, -230), (-34, -194), (-48, -170)])
-	strand(front, [(46, -236), (50, -196), (64, -170)])
-
-
-WAVY = [
-	(0, -428), (114, -398), (152, -308), (154, -240), (176, -196), (158, -156), (178, -116), (156, -78), (170, -52), (126, -46), (96, -74),
-	(60, -54), (20, -76), (-20, -56), (-60, -76), (-96, -54), (-128, -46), (-170, -54), (-156, -80), (-178, -116), (-158, -156), (-176, -196), (-154, -240), (-152, -308), (-114, -398),
-]
-
-
-def long_wavy_front(behind, front, top):
-	blob(behind, WAVY, 1.0)
-	for sign in (-1, 1):
-		strand(behind, [(140 * sign, -224), (150 * sign, -180), (136 * sign, -140), (148 * sign, -96)])
-	bangs(front, cap(CURTAIN))
-	for sign in (-1, 1):
-		x = 122 * sign
-		merged(front, [(x - 16 * sign, -296), (x + 16 * sign, -290), (x + 26 * sign, -232), (x + 10 * sign, -196), (x + 28 * sign, -158), (x + 6 * sign, -136), (x - 6 * sign, -168), (x - 16 * sign, -196), (x - 4 * sign, -232), (x - 18 * sign, -262)])
-	shine(front)
-
-
-def long_wavy_back(behind, front, top):
-	back_cap(front, NAPE_HIGH)
-	blob(front, [(0, -424), (110, -392), (146, -306), (150, -236), (170, -203), (152, -172), (174, -142), (150, -116), (160, -100), (110, -96), (70, -112), (30, -95), (-10, -112), (-50, -95), (-92, -112), (-130, -95), (-164, -101), (-150, -122), (-172, -147), (-152, -176), (-170, -204), (-148, -238), (-146, -308), (-108, -394)], 1.0, [side_shade()])
-	whorl(front)
-	shine(front)
-	for x in (-82, -18, 52, 108):
-		strand(front, [(x, -270), (x + 20, -223), (x - 6, -179), (x + 14, -130)])
 
 
 def long_front(behind, front, top):
@@ -205,16 +200,16 @@ def long_back(behind, front, top):
 
 def tail_shape(sign, high):
 	if high:
-		points = [(84, -376), (150, -384), (188, -318), (184, -224), (160, -150), (170, -120), (128, -142), (120, -212), (126, -286), (92, -318)]
+		points = [(84, -376), (136, -386), (168, -320), (166, -226), (148, -156), (156, -124), (120, -142), (114, -212), (122, -286), (92, -318)]
 	else:
-		points = [(104, -262), (150, -262), (182, -218), (172, -160), (188, -108), (146, -116), (112, -146), (104, -204)]
+		points = [(104, -262), (146, -262), (170, -218), (162, -160), (174, -108), (140, -116), (112, -146), (104, -204)]
 	return smooth_d([(x * sign, y) for x, y in points], True, 0.95)
 
 
 def tail(svg, sign, high):
 	shape(svg, tail_shape(sign, high))
 	if high:
-		strand(svg, [(120 * sign, -360), (162 * sign, -300), (150 * sign, -190)])
+		strand(svg, [(114 * sign, -360), (148 * sign, -300), (138 * sign, -190)])
 	else:
 		strand(svg, [(132 * sign, -244), (156 * sign, -196), (150 * sign, -136)])
 
@@ -239,32 +234,13 @@ def tails_back(behind, front, top):
 	shine(front)
 
 
-def ponytail_front(behind, front, top):
-	tail(behind, -1, True)
-	blob(behind, [(0, -426), (112, -396), (146, -302), (134, -222), (0, -214), (-134, -222), (-146, -302), (-112, -396)])
-	bangs(front, cap(CHOPPY))
-	lock(front, -1, 40, 0.6, -6)
-	lock(front, 1, 62, 0.7, -8)
-	ties(front, -112, -374)
-	shine(front)
-
-
-def ponytail_back(behind, front, top):
-	back_cap(front, NAPE_HIGH)
-	tail(front, 1, True)
-	ties(front, 100, -368)
-	strand(front, [(-110, -250), (-60, -330), (60, -376)])
-	strand(front, [(-20, -196), (20, -300), (70, -368)])
-	shine(front)
-
-
 def bun(svg, x, y, r):
 	shape(svg, ellipse_d(x, y, r, r * 0.92), [ellipse_d(x + r * 0.9, y + r * 0.5, r, r)])
 	strand(svg, [(x - r * 0.55, y + r * 0.2), (x - r * 0.2, y - r * 0.45), (x + r * 0.45, y - r * 0.3), (x + r * 0.4, y + r * 0.25), (x, y + r * 0.2)])
 
 
 def bun_front(behind, front, top):
-	bun(behind, -6, -428, 50)
+	bun(behind, -6, -422, 48)
 	blob(behind, [(0, -424), (110, -392), (142, -300), (128, -224), (0, -210), (-128, -224), (-142, -300), (-110, -392)])
 	bangs(front, cap(CURTAIN, -262))
 	for sign in (-1, 1):
@@ -320,22 +296,6 @@ def side_braid(sign):
 	return [(124 * sign, -232, 25), (130 * sign, -198, 25), (132 * sign, -164, 23), (130 * sign, -132, 20)]
 
 
-def braids_front(behind, front, top):
-	blob(behind, [(0, -426), (112, -396), (146, -300), (132, -210), (0, -196), (-132, -210), (-146, -300), (-112, -396)])
-	bangs(front, cap(CURTAIN))
-	for sign in (-1, 1):
-		braid(front, side_braid(sign))
-	shine(front)
-
-
-def braids_back(behind, front, top):
-	back_cap(front, NAPE_HIGH)
-	strand(front, [(0, -422), (-4, -310), (0, -190)])
-	for sign in (-1, 1):
-		braid(front, [(92 * sign, -212, 27), (108 * sign, -178, 27), (116 * sign, -143, 25), (118 * sign, -110, 21)])
-	shine(front)
-
-
 def plait_front(behind, front, top):
 	blob(behind, [(0, -426), (114, -396), (150, -300), (138, -208), (0, -190), (-138, -208), (-150, -300), (-114, -396)])
 	bangs(front, cap(SWEPT))
@@ -365,30 +325,6 @@ def curl_marks(svg, points):
 		svg.curve([(x - 10, y + 2), (x - 6, y - 8), (x + 5, y - 9), (x + 10, y), (x + 3, y + 5)], SHADE, 5.5)
 
 
-AFRO_MARKS = [(-128, -360), (-70, -410), (2, -424), (76, -406), (132, -356), (-150, -288), (150, -290), (-96, -352), (94, -354), (-32, -382), (40, -376)]
-
-
-def afro_behind():
-	return circles(ring(130, 122, -308, 13, 44, 148, 244)) + [ellipse_d(0, -310, 148, 122)]
-
-
-def afro_cap(svg):
-	shapes = circles(ring(108, 104, -312, 9, 30, 180, 180)) + [cap("Q132 -268 118 -274 Q108 -300 82 -302 Q60 -330 34 -312 Q8 -334 -18 -312 Q-46 -332 -70 -306 Q-96 -310 -112 -280 Q-126 -268 -138 -252", -252)]
-	cluster(svg, shapes)
-
-
-def afro_front(behind, front, top):
-	cluster(behind, afro_behind())
-	fringe_shadow(front, cap("Q108 -300 34 -312 Q-18 -312 -70 -306 Q-112 -280 -138 -252", -252))
-	afro_cap(front)
-	curl_marks(front, AFRO_MARKS)
-	front.curve([(-108, -372), (-84, -402), (-50, -418)], SHINE, 12, 0.9)
-
-
-def afro_back(behind, front, top):
-	cluster(front, afro_behind() + [ellipse_d(0, -250, 120, 76)])
-	curl_marks(front, AFRO_MARKS + [(-60, -292), (10, -310), (76, -288), (-112, -244), (-40, -224), (38, -232), (108, -244)])
-	front.curve([(-108, -372), (-84, -402), (-50, -418)], SHINE, 12, 0.9)
 
 
 CURL_EDGE = [(-132, -228, 25), (-146, -266, 27), (-142, -310, 30), (-122, -354, 34), (-86, -388, 36), (-40, -408, 38), (12, -412, 38), (62, -400, 38), (104, -376, 36), (132, -338, 32), (146, -294, 29), (140, -250, 27), (128, -214, 22)]
@@ -397,7 +333,7 @@ CURL_EDGE = [(-132, -228, 25), (-146, -266, 27), (-142, -310, 30), (-122, -354, 
 def curls_cap(svg):
 	fringe = [(-92, -306, 27), (-54, -304, 30), (-12, -312, 30), (32, -302, 31), (74, -308, 29), (108, -292, 25)]
 	shapes = circles(CURL_EDGE[2:-2] + fringe) + [ellipse_d(2, -352, 122, 58)]
-	cluster(svg, shapes)
+	face_cluster(svg, shapes)
 
 
 def curls_front(behind, front, top):
@@ -460,8 +396,8 @@ def locs_front(behind, front, top):
 	for sign in (-1, 1):
 		loc(front, [(52 * sign, -402), (116 * sign, -350), (140 * sign, -262), (144 * sign, -186)])
 		loc(front, [(20 * sign, -408), (84 * sign, -378), (118 * sign, -310), (122 * sign, -234), (114 * sign, -176)])
-	loc(front, [(6, -412), (-30, -376), (-66, -336), (-84, -292)], 22)
-	loc(front, [(16, -410), (50, -382), (82, -336), (98, -296)], 22)
+	loc(front, [(4, -414), (-44, -398), (-90, -362), (-114, -310)], 22)
+	loc(front, [(16, -414), (64, -396), (102, -358), (122, -308)], 22)
 	shine(front, 0, 4)
 
 
@@ -479,7 +415,7 @@ def coils_front(behind, front, top):
 	blob(behind, [(0, -420), (110, -388), (138, -300), (124, -240), (0, -230), (-124, -240), (-138, -300), (-110, -388)])
 	d = cap(HAIRLINE, -262)
 	fringe_shadow(front, d)
-	cluster(front, circles(COIL_EDGE) + [d])
+	face_cluster(front, circles(COIL_EDGE) + [d])
 	curl_marks(front, [(-88, -358), (-44, -382), (6, -390), (54, -380), (98, -354), (-106, -320), (-62, -350), (-14, -360), (36, -356), (82, -334), (114, -302)])
 	shine(front, 0, 2)
 
@@ -506,17 +442,17 @@ def pixie_back(behind, front, top):
 
 
 STYLES = {
-	"short": (short_front, short_back),
-	"bob": (bob_front, bob_back),
+	"short": locks.STYLES["short"],
+	"bob": locks.STYLES["bob"],
 	"tails": (tails_front, tails_back),
-	"long_wavy": (long_wavy_front, long_wavy_back),
+	"long_wavy": locks.STYLES["long_wavy"],
 	"long": (long_front, long_back),
-	"ponytail": (ponytail_front, ponytail_back),
+	"ponytail": locks.STYLES["ponytail"],
 	"bun": (bun_front, bun_back),
 	"space_buns": (buns_front, buns_back),
-	"braids": (braids_front, braids_back),
+	"braids": locks.STYLES["braids"],
 	"plait": (plait_front, plait_back),
-	"afro": (afro_front, afro_back),
+	"afro": locks.STYLES["afro"],
 	"curls": (curls_front, curls_back),
 	"puffs": (puffs_front, puffs_back),
 	"locs": (locs_front, locs_back),
@@ -524,29 +460,45 @@ STYLES = {
 	"pixie": (pixie_front, pixie_back),
 }
 
-CAPPED = ("afro", "curls")
+CAPPED = ("curls",) + tuple(locks.STYLES)
 
 
-def build_layers(view, style):
+def cut_line(svg):
+	if not svg.silhouette:
+		return
+	svg.clips += 1
+	name = f"c{svg.clips}"
+	paths = "".join(f'<path d="{d}"/>' for d in svg.silhouette)
+	svg.defs.append(f'<clipPath id="{name}">{paths}</clipPath>')
+	svg.add(f'<g clip-path="url(#{name})">')
+	svg.path(CAP_EDGE, "none", TINT_INK, LINE * 1.8)
+	svg.end()
+
+
+def build_layers(view, style, capped=False):
 	build = STYLES[style][0 if view == "front" else 1]
-	layers = {name: canvas() for name in ("behind", "front", "top")}
-	build(layers["behind"], layers["front"], layers["top"])
-	return layers
-
-
-def capped_layers(view, style):
-	build = STYLES[style][0 if view == "front" else 1]
-	layers = {name: canvas() for name in ("behind", "front", "top")}
+	layers = {name: canvas(HAIR_SCALE) for name in ("behind", "front", "top")}
+	for layer in layers.values():
+		layer.parts, layer.anchor, layer.hull, layer.collects, layer.silhouette = [], None, None, False, []
+	behind, front = layers["behind"], layers["front"]
+	if view == "front" and style not in locks.STYLES:
+		behind.collects = True
+		front.hull = behind
+	if capped:
+		behind.clip(CAP_REGION)
+		front.clip(CAP_REGION)
+	opened = {name: len(layer.items) for name, layer in layers.items()}
+	build(behind, front, layers["top"])
+	flush(front, face_region())
+	flush(behind)
+	if capped:
+		for layer in (behind, front):
+			cut_line(layer)
 	for name in ("behind", "front"):
-		layers[name].clip(CAP_REGION)
-	start = {name: len(layer.items) for name, layer in layers.items()}
-	build(layers["behind"], layers["front"], layers["top"])
-	for name in ("behind", "front"):
-		layer = layers[name]
-		if len(layer.items) > start[name]:
-			layer.end()
-		else:
-			layer.items.clear()
+		if capped and len(layers[name].items) > opened[name]:
+			layers[name].end()
+		elif capped:
+			layers[name].items.clear()
 	return layers
 
 
@@ -556,7 +508,7 @@ def hair(view, style):
 			layer.save(f"characters/{view}/hair/{style}_{name}.svg")
 	if style not in CAPPED:
 		return
-	layers = capped_layers(view, style)
+	layers = build_layers(view, style, True)
 	for name in ("behind", "front"):
 		if layers[name].items:
 			layers[name].save(f"characters/{view}/hair/{style}_{name}_capped.svg")

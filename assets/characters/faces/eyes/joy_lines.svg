@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="288" height="384" viewBox="-192 -480 384 512">
-<defs><radialGradient id="g1"><stop offset="0" stop-color="#F7A29C" stop-opacity="0.16"/><stop offset="0.55" stop-color="#F7A29C" stop-opacity="0.11"/><stop offset="1" stop-color="#F7A29C" stop-opacity="0"/></radialGradient><radialGradient id="g2"><stop offset="0" stop-color="#F7A29C" stop-opacity="0.16"/><stop offset="0.55" stop-color="#F7A29C" stop-opacity="0.11"/><stop offset="1" stop-color="#F7A29C" stop-opacity="0"/></radialGradient></defs>
-<path d="M-85 -227 A34 18 0 1 0 -17 -227 A34 18 0 1 0 -85 -227 Z" fill="url(#g1)"/>
 <path d="M-74 -223 C-70.17 -226.33 -58.67 -243 -51 -243 C-43.33 -243 -31.83 -226.33 -28 -223" fill="none" stroke="#462629" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M-72 -226 L-81 -229" fill="none" stroke="#462629" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M35 -227 A34 18 0 1 0 103 -227 A34 18 0 1 0 35 -227 Z" fill="url(#g2)"/>
 <path d="M46 -223 C49.83 -226.33 61.33 -243 69 -243 C76.67 -243 88.17 -226.33 92 -223" fill="none" stroke="#462629" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M90 -226 L99 -229" fill="none" stroke="#462629" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

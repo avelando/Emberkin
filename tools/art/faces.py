@@ -8,27 +8,30 @@ MOUTH = (CENTRE + 1, -188)
 BROW_Y = -281
 EYE_SIDES = (-1, 1)
 
-WHITE = "#FFFDF8"
-LID_SHADE = "#C9B4C2"
-LIP_TINT = "#F7A29C"
+
+ROUND = ((-1.0, 0.0), (-0.74, -0.72), (0.0, -1.0), (0.74, -0.72), (1.0, 0.0), (0.74, 0.72), (0.0, 1.0), (-0.74, 0.72))
+ALMOND = ((-1.06, 0.14), (-0.66, -0.7), (0.06, -1.0), (0.72, -0.72), (1.1, -0.18), (0.68, 0.7), (0.0, 1.0), (-0.66, 0.72))
+DROOPY = ((-1.0, -0.22), (-0.64, -0.84), (0.0, -0.98), (0.68, -0.6), (1.04, 0.2), (0.8, 0.8), (0.04, 1.0), (-0.76, 0.66))
+SHARP = ((-1.02, 0.1), (-0.76, -0.66), (-0.02, -0.98), (0.66, -0.84), (1.2, -0.5), (0.86, 0.46), (0.08, 1.0), (-0.68, 0.74))
+CALM = ((-1.02, -0.34), (-0.62, -0.92), (0.0, -1.0), (0.62, -0.92), (1.02, -0.34), (0.8, 0.66), (0.0, 1.0), (-0.8, 0.66))
 
 SHAPES = {
-	"round": {"rx": 24, "top": 29, "bottom": 29, "tilt": 0, "flat": 0.0, "lash": "flick", "lid": 8},
-	"tall": {"rx": 20, "top": 33, "bottom": 31, "tilt": 0, "flat": 0.0, "lash": "flick", "lid": 8},
-	"almond": {"rx": 27, "top": 22, "bottom": 23, "tilt": 5, "flat": 0.0, "lash": "wing", "lid": 8},
-	"droopy": {"rx": 25, "top": 27, "bottom": 27, "tilt": -7, "flat": 0.15, "lash": "drop", "lid": 8},
-	"sharp": {"rx": 26, "top": 22, "bottom": 25, "tilt": 10, "flat": 0.25, "lash": "wing", "lid": 9},
-	"calm": {"rx": 25, "top": 19, "bottom": 29, "tilt": 0, "flat": 0.95, "lash": "flick", "lid": 9},
-	"lashed": {"rx": 24, "top": 28, "bottom": 28, "tilt": 3, "flat": 0.0, "lash": "three", "lid": 8},
-	"starry": {"rx": 25, "top": 31, "bottom": 30, "tilt": 2, "flat": 0.0, "lash": "flick", "lid": 8, "star": True},
-	"button": {"rx": 16, "top": 22, "bottom": 22, "tilt": 0, "flat": 0.0, "lash": "none", "lid": 0, "solid": True},
-	"wide": {"rx": 25, "top": 31, "bottom": 31, "tilt": 0, "flat": 0.0, "lash": "none", "lid": 6, "iris": 0.66},
-	"half": {"rx": 25, "top": 9, "bottom": 27, "tilt": -3, "flat": 1.0, "lash": "flick", "lid": 9},
-	"teary": {"rx": 24, "top": 26, "bottom": 29, "tilt": -8, "flat": 0.1, "lash": "drop", "lid": 8, "wet": True},
+	"round": {"rx": 24, "top": 29, "bottom": 29, "outline": ROUND, "lash": "flick", "lid": 6.5, "pupil": (0.42, 0.42), "glints": "classic"},
+	"tall": {"rx": 19, "top": 34, "bottom": 32, "outline": ROUND, "lash": "flick", "lid": 6.5, "pupil": (0.42, 0.48), "glints": "stacked"},
+	"almond": {"rx": 28, "top": 23, "bottom": 23, "outline": ALMOND, "lash": "tip", "lid": 6.5, "pupil": (0.34, 0.54), "glints": "classic"},
+	"droopy": {"rx": 25, "top": 28, "bottom": 27, "outline": DROOPY, "lash": "drop", "lid": 6.5, "pupil": (0.44, 0.42), "glints": "low"},
+	"sharp": {"rx": 24, "top": 26, "bottom": 25, "outline": SHARP, "lash": "wing", "lid": 7.5, "pupil": (0.26, 0.56), "glints": "single"},
+	"calm": {"rx": 26, "top": 20, "bottom": 28, "outline": CALM, "lash": "flick", "lid": 8, "pupil": (0.4, 0.42), "glints": "calm"},
+	"lashed": {"rx": 24, "top": 29, "bottom": 28, "outline": ROUND, "lash": "three", "lid": 6.5, "pupil": (0.4, 0.42), "glints": "classic", "ring": True},
+	"starry": {"rx": 26, "top": 32, "bottom": 30, "outline": ROUND, "lash": "flick", "lid": 6.5, "pupil": (0.38, 0.4), "glints": "star"},
+	"button": {"rx": 17, "top": 22, "bottom": 22, "outline": ROUND, "lash": "none", "lid": 5.5, "pupil": (0.62, 0.62), "glints": "single"},
+	"wide": {"rx": 26, "top": 32, "bottom": 32, "outline": ROUND, "lash": "none", "lid": 5.5, "pupil": (0.26, 0.26), "glints": "classic", "ring": True},
+	"half": {"rx": 25, "top": 8, "bottom": 27, "outline": CALM, "lash": "flick", "lid": 8, "pupil": (0.4, 0.42), "glints": "calm"},
+	"teary": {"rx": 24, "top": 27, "bottom": 30, "outline": DROOPY, "lash": "drop", "lid": 6.5, "pupil": (0.42, 0.42), "glints": "wet"},
 }
 
 
-EYE_SIZE = 1.12
+EYE_SIZE = 1.17
 
 
 def face_canvas():
@@ -50,112 +53,104 @@ def sized(name):
 	return shape
 
 
-def outline(shape, sign):
+def anchors(shape, sign):
 	cx, cy = eye_centre(sign)
 	rx = shape["rx"] * eye_scale(sign)
-	top, bottom, flat = shape["top"], shape["bottom"], shape["flat"]
 
 	def at(u, v):
-		return (cx + u * rx * sign, cy + v - shape["tilt"] * u)
+		return (cx + u * rx * sign, cy + v * (shape["top"] if v < 0 else shape["bottom"]))
 
-	shoulder = 0.72 + 0.24 * flat
-	upper = [at(-1, -top * 0.15), at(-0.72, -top * shoulder), at(0, -top), at(0.72, -top * shoulder), at(1, -top * 0.15)]
-	lower = [at(0.78, bottom * 0.68), at(0, bottom), at(-0.78, bottom * 0.68)]
-	return upper, lower, at
+	return [at(u, v) for u, v in shape["outline"]], at
 
 
 def eye_path(shape, sign):
-	upper, lower, _ = outline(shape, sign)
-	return smooth_d(upper + lower, True, 0.95)
-
-
-def iris_box(shape, sign):
-	cx, cy = eye_centre(sign)
-	scale = shape.get("iris", 0.86)
-	rx = shape["rx"] * eye_scale(sign) * scale
-	ry = max(shape["bottom"], shape["top"]) * (scale + 0.08)
-	return (cx - 2 * sign, cy + 2, rx, ry)
-
-
-def eye_white(name):
-	shape = sized(name)
-	svg = face_canvas()
-	if not shape.get("solid"):
-		for sign in EYE_SIDES:
-			d = eye_path(shape, sign)
-			cx, cy = eye_centre(sign)
-			svg.path(d, WHITE)
-			svg.clip(d)
-			svg.path(ellipse_d(cx, cy - shape["top"], shape["rx"] * 1.3, 13), LID_SHADE, opacity=0.55)
-			svg.end()
-	svg.save(f"characters/faces/eyes/{name}_white.svg")
+	points, _ = anchors(shape, sign)
+	return smooth_d(points, True, 0.95)
 
 
 def eye_iris(name):
 	shape = sized(name)
 	svg = face_canvas()
-	paint = svg.gradient([(0, "#6B6B6B"), (0.45, "#A9A9A9"), (0.62, "#E2E2E2"), (1, "#FFFFFF")])
+	paint = svg.gradient([(0, "#4A4A4A"), (0.34, "#787878"), (0.62, "#C9C9C9"), (1, "#FFFFFF")])
 	for sign in EYE_SIDES:
-		svg.clip(eye_path(shape, sign))
-		if shape.get("solid"):
-			svg.path(eye_path(shape, sign), paint)
-		else:
-			x, y, rx, ry = iris_box(shape, sign)
-			svg.ellipse(x, y, rx, ry, paint, "#636363", 4.5)
-			svg.curve([(x - rx * 0.55, y + ry * 0.45), (x, y + ry * 0.72), (x + rx * 0.55, y + ry * 0.45)], "#FFFFFF", 6)
+		d = eye_path(shape, sign)
+		cx, cy = eye_centre(sign)
+		svg.path(d, paint)
+		svg.clip(d)
+		svg.curve([(cx - shape["rx"] * 0.5, cy + shape["bottom"] * 0.58), (cx, cy + shape["bottom"] * 0.78), (cx + shape["rx"] * 0.5, cy + shape["bottom"] * 0.58)], "#FFFFFF", 7)
 		svg.end()
+		if shape.get("ring"):
+			svg.clip(d)
+			svg.ellipse(cx, cy + 2, shape["rx"] * 0.68, shape["bottom"] * 0.7, "none", "#8C8C8C", 4)
+			svg.end()
 	svg.save(f"characters/faces/eyes/{name}_iris.svg")
 
 
+def glints(svg, shape, sign):
+	cx, cy = eye_centre(sign)
+	rx, top, bottom = shape["rx"], max(shape["top"], 14), shape["bottom"]
+	kind = shape["glints"]
+	left, right = cx - rx * 0.36, cx + rx * 0.36
+	if kind == "classic":
+		svg.ellipse(left, cy - top * 0.34, 7.5, 9, "#FFFFFF")
+		svg.circle(right, cy + bottom * 0.4, 3.8, "#FFFFFF")
+	elif kind == "stacked":
+		svg.ellipse(left, cy - top * 0.36, 6.5, 10, "#FFFFFF")
+		svg.circle(left + 3, cy + bottom * 0.04, 3.2, "#FFFFFF")
+	elif kind == "low":
+		svg.ellipse(left, cy - top * 0.3, 7, 8, "#FFFFFF")
+		svg.circle(right - 3, cy + bottom * 0.46, 3.6, "#FFFFFF")
+		svg.circle(right + 6, cy + bottom * 0.24, 2.4, "#FFFFFF")
+	elif kind == "single":
+		svg.ellipse(left, cy - top * 0.3, 6, 7, "#FFFFFF")
+	elif kind == "calm":
+		svg.ellipse(left, cy + bottom * 0.02, 7.5, 5, "#FFFFFF")
+		svg.circle(right, cy + bottom * 0.44, 3, "#FFFFFF")
+	elif kind == "star":
+		svg.path(star_d(left + 1, cy - top * 0.3, 12.5), "#FFFFFF")
+		svg.path(star_d(right, cy + bottom * 0.36, 7), "#FFFFFF")
+	elif kind == "wet":
+		svg.ellipse(left, cy - top * 0.26, 8, 9, "#FFFFFF")
+		svg.circle(right, cy + bottom * 0.34, 5.2, "#FFFFFF")
+		svg.circle(left + 2, cy + bottom * 0.54, 3, "#FFFFFF")
+
+
 def lid_line(svg, shape, sign):
-	upper, lower, at = outline(shape, sign)
-	width = shape["lid"]
-	points = [(x, y - 1) for x, y in upper]
-	svg.curve(points, INK, width)
-	svg.curve(points[1:4], INK, width + 4)
+	points, at = anchors(shape, sign)
+	upper = [(x, y - 0.5) for x, y in points[:5]]
+	svg.curve(upper, INK, shape["lid"])
+	svg.curve(upper[1:4], INK, shape["lid"] + 2)
+	outer = shape["outline"][4]
+	tip_u, tip_v = outer[0], outer[1]
 	kind = shape["lash"]
-	top = shape["top"]
 	if kind == "flick":
-		svg.line([at(0.92, -top * 0.35), at(1.22, -top * 0.5 - 4)], INK, 6)
+		svg.line([at(tip_u * 0.92, tip_v - 0.16), at(tip_u + 0.2, tip_v - 0.34)], INK, 5.5)
+	elif kind == "tip":
+		svg.line([at(tip_u * 0.9, tip_v - 0.08), at(tip_u + 0.14, tip_v - 0.08)], INK, 5)
 	elif kind == "wing":
-		svg.line([at(0.8, -top * 0.5), at(1.34, -top * 0.55 - 7)], INK, 7)
+		svg.path(f"M{at(0.6, -0.86)[0]:.1f} {at(0.6, -0.86)[1]:.1f} L{at(1.42, -0.74)[0]:.1f} {at(1.42, -0.74)[1]:.1f} L{at(1.08, -0.3)[0]:.1f} {at(1.08, -0.3)[1]:.1f} Z", INK, INK, 3)
 	elif kind == "drop":
-		svg.line([at(0.94, -top * 0.2), at(1.24, 2)], INK, 6)
+		svg.line([at(tip_u * 0.96, tip_v - 0.12), at(tip_u + 0.22, tip_v + 0.16)], INK, 5.5)
 	elif kind == "three":
-		for u, v, du, dv in ((0.9, -0.45, 1.34, -0.66), (0.66, -0.78, 0.98, -1.18), (0.3, -0.96, 0.44, -1.42)):
-			svg.line([at(u, top * v), at(du, top * dv)], INK, 5.5)
+		for u, v, du, dv in ((0.9, -0.46, 1.34, -0.68), (0.66, -0.8, 0.98, -1.18), (0.3, -0.96, 0.44, -1.4)):
+			svg.line([at(u, v), at(du, dv)], INK, 5.5)
 
 
 def eye_lines(name):
 	shape = sized(name)
 	svg = face_canvas()
 	for sign in EYE_SIDES:
-		x, y, rx, ry = iris_box(shape, sign)
+		d = eye_path(shape, sign)
 		cx, cy = eye_centre(sign)
-		if not shape.get("solid"):
-			svg.clip(eye_path(shape, sign))
-			svg.ellipse(x, y - 2, rx * 0.46, ry * 0.46, "#2A1420", opacity=0.9)
-			svg.end()
-			_, lower, _ = outline(shape, sign)
-			svg.curve(lower, INK, 3, 0.55)
-		hx = cx - shape["rx"] * 0.36
-		hy = cy - min(shape["top"] * 0.34, 10) + (4 if shape["flat"] > 0.9 else 0)
-		if shape.get("solid"):
-			svg.ellipse(cx, cy, shape["rx"], shape["bottom"], "none", INK, 5)
-			svg.ellipse(cx, cy - 3, shape["rx"] * 0.9, shape["bottom"] * 0.8, INK)
-			svg.ellipse(cx - 5, cy - 8, 5.5, 7, "#FFFFFF")
-			svg.circle(cx + 5, cy + 8, 2.5, "#FFFFFF")
-		elif shape.get("star"):
-			svg.path(star_d(hx + 1, hy - 1, 12), "#FFFFFF")
-			svg.path(star_d(cx + shape["rx"] * 0.34, cy + 12, 6), "#FFFFFF")
-		else:
-			svg.ellipse(hx, hy, 8, 9.5, "#FFFFFF")
-			svg.circle(cx + shape["rx"] * 0.34, cy + 12, 4.2, "#FFFFFF")
-		if shape.get("wet"):
-			svg.circle(cx - shape["rx"] * 0.05, cy + 17, 3.2, "#FFFFFF")
-			svg.curve([(cx - 16, cy + 22), (cx, cy + 28), (cx + 16, cy + 22)], "#CDEBFF", 6)
-		if shape["lid"]:
-			lid_line(svg, shape, sign)
+		points, _ = anchors(shape, sign)
+		pupil_x, pupil_y = shape["pupil"]
+		svg.clip(d)
+		svg.ellipse(cx, cy - shape["top"] * 0.92, shape["rx"] * 1.5, shape["top"] * 0.66, "#1E0E1C", opacity=0.42)
+		svg.ellipse(cx, cy + 1, shape["rx"] * pupil_x, shape["bottom"] * pupil_y, "#1E0E1C", opacity=0.78)
+		svg.end()
+		svg.curve(points[4:] + points[:1], INK, 3, 0.75)
+		glints(svg, shape, sign)
+		lid_line(svg, shape, sign)
 	svg.save(f"characters/faces/eyes/{name}_lines.svg")
 
 
@@ -171,7 +166,6 @@ def closed_eyes(name):
 	svg = face_canvas()
 	for sign in EYE_SIDES:
 		cx, cy = eye_centre(sign)
-		svg.glow(cx, cy + 4, 34, 18, LIP_TINT, 0.16)
 		if name == "closed":
 			svg.curve([(cx - 23, cy), (cx, cy + 12), (cx + 23, cy)], INK, 8.5)
 			svg.line([(cx + 20 * sign, cy + 4), (cx + 29 * sign, cy + 9)], INK, 5.5)
@@ -196,7 +190,6 @@ def open_mouth(svg, d, tongue_box, teeth=None):
 def mouth(name):
 	x, y = MOUTH
 	svg = face_canvas()
-	svg.glow(x, y + 3, 20, 12, LIP_TINT, 0.3)
 	if name == "smile":
 		svg.curve([(x - 11, y - 3), (x, y + 4), (x + 11, y - 3)], INK, 5.5)
 	elif name == "cat":
@@ -222,7 +215,7 @@ def mouth(name):
 		svg.path(f"M{x + 1} {y} h9 v7 q-4.5 3 -9 0 Z", "#FFF9F2", INK, 3.5)
 		svg.curve([(x - 13, y - 5), (x, y + 1), (x + 13, y - 5)], INK, 5.5)
 	elif name == "wavy":
-		svg.curve([(x - 14, y + 1), (x - 7, y - 3), (x, y + 1), (x + 7, y - 3), (x + 14, y + 1)], INK, 4.5)
+		svg.curve([(x - 12, y), (x - 6, y - 2), (x, y), (x + 6, y - 2), (x + 12, y)], INK, 4.5)
 	elif name == "beam":
 		d = f"M{x - 20} {y - 7} Q{x} {y - 4} {x + 20} {y - 7} Q{x + 17} {y + 18} {x} {y + 19} Q{x - 17} {y + 18} {x - 20} {y - 7} Z"
 		open_mouth(svg, d, (x, y + 19, 15, 10))
@@ -254,6 +247,7 @@ MOUTHS = (
 
 
 def brows(name):
+	ink = "#FFFFFF"
 	svg = face_canvas()
 	for sign in EYE_SIDES:
 		cx = eye_centre(sign)[0]
@@ -262,12 +256,11 @@ def brows(name):
 			points = [(inner, BROW_Y - 8), (cx, BROW_Y - 16), (outer, BROW_Y - 8)]
 		elif name == "worried":
 			points = [(inner, BROW_Y - 12), (cx, BROW_Y - 6), (outer, BROW_Y + 2)]
-		elif name == "firm":
-			points = [(inner, BROW_Y + 8), (cx, BROW_Y - 1), (outer, BROW_Y - 7)]
 		elif name == "soft":
 			points = [(inner, BROW_Y - 1), (cx, BROW_Y - 5), (outer, BROW_Y)]
-		svg.curve(points, "#FFF4EE", 11, 0.85)
-		svg.curve(points, INK, 6)
+		elif name == "keen":
+			points = [(inner, BROW_Y), (cx, BROW_Y - 6), (outer, BROW_Y - 5)]
+		svg.curve(points, ink, 6.5)
 	svg.save(f"characters/faces/brows/{name}.svg")
 
 
@@ -311,15 +304,13 @@ def effect(name):
 
 def faces():
 	for name, shape in SHAPES.items():
-		if not shape.get("solid"):
-			eye_white(name)
 		eye_iris(name)
 		eye_lines(name)
 	for name in ("closed", "joy", "squeeze"):
 		closed_eyes(name)
 	for name in MOUTHS:
 		mouth(name)
-	for name in ("soft", "raised", "worried", "firm"):
+	for name in ("soft", "raised", "worried", "keen"):
 		brows(name)
 	blush("warm", "#F4677A", 0.75)
 	blush("cold", "#5E94EC", 0.85)

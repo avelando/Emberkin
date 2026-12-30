@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0f74v85u6ylx"
-path="res://.godot/imported/tall_white.svg-e67f928434406eebe53feb94dd60ba24.ctex"
+uid="uid://c1wpgjdw1t7l"
+path="res://.godot/imported/braids_front_capped.svg-6a1d0e8a1dea6ea45cf9cf3006c99037.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/tall_white.svg"
-dest_files=["res://.godot/imported/tall_white.svg-e67f928434406eebe53feb94dd60ba24.ctex"]
+source_file="res://assets/characters/back/hair/braids_front_capped.svg"
+dest_files=["res://.godot/imported/braids_front_capped.svg-6a1d0e8a1dea6ea45cf9cf3006c99037.ctex"]
 
 [params]
 

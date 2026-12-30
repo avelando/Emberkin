@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://epea5a3gmv2i"
-path="res://.godot/imported/lashed_white.svg-2763663cfdbe588045fba40161a16616.ctex"
+uid="uid://co5xwhme75k58"
+path="res://.godot/imported/short_front_capped.svg-73b9555f58fc25e7a88f7fb835843034.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/lashed_white.svg"
-dest_files=["res://.godot/imported/lashed_white.svg-2763663cfdbe588045fba40161a16616.ctex"]
+source_file="res://assets/characters/front/hair/short_front_capped.svg"
+dest_files=["res://.godot/imported/short_front_capped.svg-73b9555f58fc25e7a88f7fb835843034.ctex"]
 
 [params]
 

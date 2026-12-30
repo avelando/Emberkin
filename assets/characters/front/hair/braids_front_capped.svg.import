@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bw2y4w0kr8dbl"
-path="res://.godot/imported/firm.svg-2914780de2a25e37ee8dec6976a4b7ab.ctex"
+uid="uid://bbkaiua2btrsn"
+path="res://.godot/imported/braids_front_capped.svg-9dc225f6df76b1fb0ae315d9391e10ff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/brows/firm.svg"
-dest_files=["res://.godot/imported/firm.svg-2914780de2a25e37ee8dec6976a4b7ab.ctex"]
+source_file="res://assets/characters/front/hair/braids_front_capped.svg"
+dest_files=["res://.godot/imported/braids_front_capped.svg-9dc225f6df76b1fb0ae315d9391e10ff.ctex"]
 
 [params]
 

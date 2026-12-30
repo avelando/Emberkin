@@ -1,5 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="288" height="384" viewBox="-192 -480 384 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="320" viewBox="-192 -480 384 512">
 <defs><linearGradient id="hair" gradientUnits="userSpaceOnUse" x1="0" y1="-460" x2="0" y2="-60"><stop offset="0" stop-color="#EBE6E4"/><stop offset="0.4" stop-color="#D8D2D0"/><stop offset="1" stop-color="#C3B9B8"/></linearGradient></defs>
+<path d="M0 -420 C36.67 -420 87 -408 110 -388 C133 -368 135.67 -324.67 138 -300 C140.33 -275.33 147 -251.67 124 -240 C101 -228.33 41.33 -230 0 -230 C-41.33 -230 -101 -228.33 -124 -240 C-147 -251.67 -140.33 -275.33 -138 -300 C-135.67 -324.67 -133 -368 -110 -388 C-87 -408 -36.67 -420 0 -420 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-142 -262 A14 14 0 1 0 -114 -262 A14 14 0 1 0 -142 -262 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-148 -290 A16 16 0 1 0 -116 -290 A16 16 0 1 0 -148 -290 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-143 -322 A17 17 0 1 0 -109 -322 A17 17 0 1 0 -143 -322 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-129 -354 A19 19 0 1 0 -91 -354 A19 19 0 1 0 -129 -354 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-106 -380 A20 20 0 1 0 -66 -380 A20 20 0 1 0 -106 -380 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-77 -398 A21 21 0 1 0 -35 -398 A21 21 0 1 0 -77 -398 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-43 -408 A21 21 0 1 0 -1 -408 A21 21 0 1 0 -43 -408 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-5 -410 A21 21 0 1 0 37 -410 A21 21 0 1 0 -5 -410 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M31 -402 A21 21 0 1 0 73 -402 A21 21 0 1 0 31 -402 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M66 -384 A20 20 0 1 0 106 -384 A20 20 0 1 0 66 -384 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M93 -356 A19 19 0 1 0 131 -356 A19 19 0 1 0 93 -356 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M111 -322 A17 17 0 1 0 145 -322 A17 17 0 1 0 111 -322 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M118 -290 A16 16 0 1 0 150 -290 A16 16 0 1 0 118 -290 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M116 -264 A14 14 0 1 0 144 -264 A14 14 0 1 0 116 -264 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-138 -262 C-154 -350 -96 -424 2 -424 C100 -424 156 -350 140 -262 Q132 -264 120 -262 Q118 -306 92 -322 Q50 -336 8 -328 Q-44 -336 -88 -318 Q-112 -302 -116 -262 Q-126 -262 -138 -262 Z" fill="none" stroke="#5E3B3A" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
 <path d="M0 -420 C36.67 -420 87 -408 110 -388 C133 -368 135.67 -324.67 138 -300 C140.33 -275.33 147 -251.67 124 -240 C101 -228.33 41.33 -230 0 -230 C-41.33 -230 -101 -228.33 -124 -240 C-147 -251.67 -140.33 -275.33 -138 -300 C-135.67 -324.67 -133 -368 -110 -388 C-87 -408 -36.67 -420 0 -420 Z" fill="url(#hair)"/>
-<path d="M0 -420 C36.67 -420 87 -408 110 -388 C133 -368 135.67 -324.67 138 -300 C140.33 -275.33 147 -251.67 124 -240 C101 -228.33 41.33 -230 0 -230 C-41.33 -230 -101 -228.33 -124 -240 C-147 -251.67 -140.33 -275.33 -138 -300 C-135.67 -324.67 -133 -368 -110 -388 C-87 -408 -36.67 -420 0 -420 Z" fill="none" stroke="#5E3B3A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-142 -262 A14 14 0 1 0 -114 -262 A14 14 0 1 0 -142 -262 Z" fill="url(#hair)"/>
+<path d="M-148 -290 A16 16 0 1 0 -116 -290 A16 16 0 1 0 -148 -290 Z" fill="url(#hair)"/>
+<path d="M-143 -322 A17 17 0 1 0 -109 -322 A17 17 0 1 0 -143 -322 Z" fill="url(#hair)"/>
+<path d="M-129 -354 A19 19 0 1 0 -91 -354 A19 19 0 1 0 -129 -354 Z" fill="url(#hair)"/>
+<path d="M-106 -380 A20 20 0 1 0 -66 -380 A20 20 0 1 0 -106 -380 Z" fill="url(#hair)"/>
+<path d="M-77 -398 A21 21 0 1 0 -35 -398 A21 21 0 1 0 -77 -398 Z" fill="url(#hair)"/>
+<path d="M-43 -408 A21 21 0 1 0 -1 -408 A21 21 0 1 0 -43 -408 Z" fill="url(#hair)"/>
+<path d="M-5 -410 A21 21 0 1 0 37 -410 A21 21 0 1 0 -5 -410 Z" fill="url(#hair)"/>
+<path d="M31 -402 A21 21 0 1 0 73 -402 A21 21 0 1 0 31 -402 Z" fill="url(#hair)"/>
+<path d="M66 -384 A20 20 0 1 0 106 -384 A20 20 0 1 0 66 -384 Z" fill="url(#hair)"/>
+<path d="M93 -356 A19 19 0 1 0 131 -356 A19 19 0 1 0 93 -356 Z" fill="url(#hair)"/>
+<path d="M111 -322 A17 17 0 1 0 145 -322 A17 17 0 1 0 111 -322 Z" fill="url(#hair)"/>
+<path d="M118 -290 A16 16 0 1 0 150 -290 A16 16 0 1 0 118 -290 Z" fill="url(#hair)"/>
+<path d="M116 -264 A14 14 0 1 0 144 -264 A14 14 0 1 0 116 -264 Z" fill="url(#hair)"/>
+<path d="M-138 -262 C-154 -350 -96 -424 2 -424 C100 -424 156 -350 140 -262 Q132 -264 120 -262 Q118 -306 92 -322 Q50 -336 8 -328 Q-44 -336 -88 -318 Q-112 -302 -116 -262 Q-126 -262 -138 -262 Z" fill="url(#hair)"/>
 </svg>

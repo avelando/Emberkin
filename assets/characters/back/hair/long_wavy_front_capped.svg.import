@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dabt4f2xpclxt"
-path="res://.godot/imported/starry_white.svg-26d497b6977b829739da85e7fcaf4686.ctex"
+uid="uid://dbpea0yv2h8hd"
+path="res://.godot/imported/long_wavy_front_capped.svg-37d45a52dd6b4cff536bdecdf18d7482.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/starry_white.svg"
-dest_files=["res://.godot/imported/starry_white.svg-26d497b6977b829739da85e7fcaf4686.ctex"]
+source_file="res://assets/characters/back/hair/long_wavy_front_capped.svg"
+dest_files=["res://.godot/imported/long_wavy_front_capped.svg-37d45a52dd6b4cff536bdecdf18d7482.ctex"]
 
 [params]
 

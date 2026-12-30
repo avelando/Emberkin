@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rp4h2j64ib66"
-path="res://.godot/imported/teary_white.svg-24c8ba3d75908ca957f21c2a20b9d0fb.ctex"
+uid="uid://bounk3yctqso2"
+path="res://.godot/imported/long_wavy_front_capped.svg-d67261b56b6d29c377f1c22da9184bb8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/teary_white.svg"
-dest_files=["res://.godot/imported/teary_white.svg-24c8ba3d75908ca957f21c2a20b9d0fb.ctex"]
+source_file="res://assets/characters/front/hair/long_wavy_front_capped.svg"
+dest_files=["res://.godot/imported/long_wavy_front_capped.svg-d67261b56b6d29c377f1c22da9184bb8.ctex"]
 
 [params]
 

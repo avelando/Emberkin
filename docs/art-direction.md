@@ -7,7 +7,7 @@ Super Chibi 2D, acolhedor, com formas arredondadas e poucos detalhes. A cabeça 
 ### Personagens
 
 - Cabeça muito grande, larga e macia, com cerca de 60% da altura total. Rosto achatado, de queixo largo e bochechas suaves.
-- Olhos grandes, baixos e afastados, com pálpebra superior marcada, íris em dois ou três tons e brilho simples.
+- Olhos grandes, baixos e afastados, totalmente preenchidos pela cor da íris, sem parte branca, mais escuros sob a pálpebra e mais claros embaixo, com brilho simples.
 - Boca minúscula e delicada, próxima da linha dos olhos. Nariz ausente ou quase invisível.
 - Cabelo com silhueta própria: franja definida, mechas que emolduram o rosto e volume que ultrapassa os ombros nos penteados longos. Poucas linhas internas.
 - Corpo pequeno e simples, em forma de sino, com pernas curtas e pés arredondados.

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c50ktns6jwp7l"
-path="res://.godot/imported/round_white.svg-b281258f3ee9d75ccf13f026fd299e4b.ctex"
+uid="uid://cujwbdmpaew5h"
+path="res://.godot/imported/short_behind_capped.svg-92491ff9b4f6aedd39d12ed8f4750b96.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/round_white.svg"
-dest_files=["res://.godot/imported/round_white.svg-b281258f3ee9d75ccf13f026fd299e4b.ctex"]
+source_file="res://assets/characters/front/hair/short_behind_capped.svg"
+dest_files=["res://.godot/imported/short_behind_capped.svg-92491ff9b4f6aedd39d12ed8f4750b96.ctex"]
 
 [params]
 

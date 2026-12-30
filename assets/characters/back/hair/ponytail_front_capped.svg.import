@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://t0taku3xwjhd"
-path="res://.godot/imported/almond_white.svg-db4cff262cf16b88bb621e40c45015bd.ctex"
+uid="uid://beklvhda7u367"
+path="res://.godot/imported/ponytail_front_capped.svg-5fc648e100d7c5f9164a44a210a8a201.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/almond_white.svg"
-dest_files=["res://.godot/imported/almond_white.svg-db4cff262cf16b88bb621e40c45015bd.ctex"]
+source_file="res://assets/characters/back/hair/ponytail_front_capped.svg"
+dest_files=["res://.godot/imported/ponytail_front_capped.svg-5fc648e100d7c5f9164a44a210a8a201.ctex"]
 
 [params]
 

@@ -12,8 +12,11 @@ HIP_Y = -66
 NECK_Y = -168
 
 
-def canvas():
-	return Svg(-192, -480, 384, 512, 0.75)
+ART_SCALE = 0.75
+
+
+def canvas(scale=ART_SCALE):
+	return Svg(-192, -480, 384, 512, scale)
 
 
 def side(view):

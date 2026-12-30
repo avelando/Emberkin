@@ -544,7 +544,7 @@ def ribbon(svg, view, base, half, color, width=24):
 def straw_hat(view):
 	s = side(view)
 	svg = canvas()
-	brim = [(0, -392), (96, -382), (178, -340), (186, -310), (146, -308), (80, -336), (2, -346), (-78, -336), (-144, -308), (-184, -310), (-176, -340), (-96, -382)]
+	brim = [(0, -392), (96, -382), (172, -340), (178, -310), (142, -308), (80, -336), (2, -346), (-78, -336), (-140, -308), (-176, -310), (-170, -340), (-96, -382)]
 	svg.shaded(smooth_d(mirrored(brim, s)), STRAW[0], INK, LINE, [(ellipse_d(120, -300, 90, 44), STRAW[1])])
 	crown = smooth_d(mirrored([(-112, -350), (-106, -420), (-62, -462), (4, -470), (70, -460), (112, -418), (118, -350), (2, -368)], s))
 	svg.shaded(crown, STRAW[0], INK, LINE, [(ellipse_d(128, -410, 60, 90), STRAW[1])])
@@ -560,7 +560,7 @@ def straw_hat(view):
 def bucket_hat(view):
 	s = side(view)
 	svg = canvas()
-	brim = smooth_d(mirrored([(-132, -396), (0, -420), (136, -396), (188, -318), (170, -302), (90, -336), (2, -346), (-86, -336), (-168, -302), (-184, -318)], s), True, 0.7)
+	brim = smooth_d(mirrored([(-132, -396), (0, -420), (136, -396), (178, -318), (164, -302), (90, -336), (2, -346), (-86, -336), (-164, -302), (-176, -318)], s), True, 0.7)
 	svg.shaded(brim, TEAL[0], INK, LINE, [(ellipse_d(140, -310, 90, 50), TEAL[1])])
 	crown = smooth_d(mirrored([(-126, -360), (-108, -446), (-50, -470), (4, -474), (62, -470), (116, -444), (134, -360), (2, -384)], s), True, 0.8)
 	svg.shaded(crown, TEAL[0], INK, LINE, [(ellipse_d(140, -420, 62, 90), TEAL[1])])
@@ -612,7 +612,7 @@ def beanie(view):
 	for x in range(-116, 130, 26):
 		y = -352 + abs(x) * 0.13
 		svg.line([(x, y - 8), (x, y + 8)], CREAM[1], 7)
-	pom = [(4 * s + dx, -456 + dy) for dx, dy in ((0, -23), (18, -18), (26, -1), (18, 16), (0, 20), (-18, 16), (-26, -1), (-18, -18))]
+	pom = [(4 * s + dx, -447 + dy) for dx, dy in ((0, -23), (18, -18), (26, -1), (18, 16), (0, 20), (-18, 16), (-26, -1), (-18, -18))]
 	svg.shaded(smooth_d(pom), CREAM[0], INK, LINE, [(ellipse_d(4 * s + 24, -446, 24, 22), CREAM[1])])
 	svg.save(f"characters/outfits/winter/{view}/hat.svg")
 
@@ -685,9 +685,9 @@ def tools():
 	svg.end()
 	svg.save("characters/tools/scissors.svg")
 	svg = tool_canvas()
-	svg.curve([(0, 20), (4, -60), (20, -124), (58, -160)], INK, 16)
-	svg.curve([(0, 20), (4, -60), (20, -124), (58, -160)], TAN[0], 7)
-	svg.line([(58, -160), (74, -70)], "#F4F8FF", 4)
+	svg.curve([(0, 20), (4, -58), (20, -118), (58, -150)], INK, 16)
+	svg.curve([(0, 20), (4, -58), (20, -118), (58, -150)], TAN[0], 7)
+	svg.line([(58, -150), (74, -70)], "#F4F8FF", 4)
 	svg.ellipse(74, -60, 11, 13, RED[0], INK, 4.5)
 	svg.path("M63 -62 q11 -5 22 0", "none", WHITE, 6)
 	svg.circle(6, -12, 11, STONE[0], INK, 4.5)

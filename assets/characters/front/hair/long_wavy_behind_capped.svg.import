@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbvnnmr7cvt77"
-path="res://.godot/imported/half_white.svg-36c69aff21694e59d718d8e00f08f2fb.ctex"
+uid="uid://cn3x848q0vq62"
+path="res://.godot/imported/long_wavy_behind_capped.svg-546d207412426021199c2c17029fd716.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/faces/eyes/half_white.svg"
-dest_files=["res://.godot/imported/half_white.svg-36c69aff21694e59d718d8e00f08f2fb.ctex"]
+source_file="res://assets/characters/front/hair/long_wavy_behind_capped.svg"
+dest_files=["res://.godot/imported/long_wavy_behind_capped.svg-546d207412426021199c2c17029fd716.ctex"]
 
 [params]
 

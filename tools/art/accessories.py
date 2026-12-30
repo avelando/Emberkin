@@ -10,6 +10,8 @@ LEAF = "#86C265"
 PLUM = "#9E66B0"
 RED = "#E4604E"
 TEAL = "#48A79E"
+GOLD = "#FFD45C"
+AQUA = "#9BE0F2"
 
 
 def save(svg, view, name):
@@ -68,7 +70,7 @@ def beret(svg, view):
 	s = side(view)
 	body = smooth_d(mirrored([(-138, -356), (-126, -426), (-52, -460), (40, -450), (92, -410), (78, -382), (0, -388), (-80, -362), (-116, -340)], s), True, 0.9)
 	svg.shaded(body, PLUM, INK, LINE, [(ellipse_d(60 * s, -386, 96, 34), "#7D4E91")])
-	svg.line([(-46 * s, -456), (-56 * s, -476)], INK, 14)
+	svg.line([(-46 * s, -454), (-54 * s, -465)], INK, 14)
 
 
 def sprig(svg, view):
@@ -87,21 +89,26 @@ def hair_pins(svg, view):
 		svg.line(points, color, 10)
 
 
+def frame(svg, d, core):
+	svg.path(d, "none", INK, 14)
+	svg.path(d, "none", core, 6.5)
+
+
 def round_glasses(svg, view):
 	for sign in (-1, 1):
 		x = eye_centre(sign)[0]
-		svg.ellipse(x, EYE_Y + 2, 43, 41, "none", "#8A5A36", 7)
+		frame(svg, ellipse_d(x, EYE_Y + 2, 43, 41), GOLD)
 		svg.curve([(x - 24, EYE_Y - 15), (x - 16, EYE_Y - 23), (x - 6, EYE_Y - 26)], "#FFFFFF", 6, 0.8)
-	svg.curve([(CENTRE - 19, EYE_Y - 4), (CENTRE + 1, EYE_Y - 13), (CENTRE + 20, EYE_Y - 4)], "#8A5A36", 7)
+	frame(svg, smooth_d([(CENTRE - 16, EYE_Y - 6), (CENTRE + 1, EYE_Y - 14), (CENTRE + 17, EYE_Y - 6)], False), GOLD)
 
 
 def square_glasses(svg, view):
 	for sign in (-1, 1):
 		x = eye_centre(sign)[0]
 		d = smooth_d([(x - 38, EYE_Y - 28), (x, EYE_Y - 32), (x + 38, EYE_Y - 28), (x + 39, EYE_Y + 6), (x + 28, EYE_Y + 32), (x - 28, EYE_Y + 32), (x - 39, EYE_Y + 6)], True, 0.5)
-		svg.path(d, "none", "#3F6F8A", 8.5)
+		frame(svg, d, AQUA)
 		svg.line([(x - 24, EYE_Y - 17), (x - 12, EYE_Y - 23)], "#FFFFFF", 5.5, 0.8)
-	svg.line([(CENTRE - 17, EYE_Y - 14), (CENTRE + 19, EYE_Y - 14)], "#3F6F8A", 8)
+	frame(svg, f"M{CENTRE - 14} {EYE_Y - 14} H{CENTRE + 16}", AQUA)
 
 
 def freckles(svg, view):

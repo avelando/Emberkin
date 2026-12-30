@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://qlcfv4knln1u"
-path="res://.godot/imported/short_top.svg-ee2ee17754aed0e08d6dc7e0d03fcc5c.ctex"
+uid="uid://byic43qm643oh"
+path="res://.godot/imported/ponytail_front_capped.svg-e1a541c03af452cf6e4d525c0cb1a39a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/front/hair/short_top.svg"
-dest_files=["res://.godot/imported/short_top.svg-ee2ee17754aed0e08d6dc7e0d03fcc5c.ctex"]
+source_file="res://assets/characters/front/hair/ponytail_front_capped.svg"
+dest_files=["res://.godot/imported/ponytail_front_capped.svg-e1a541c03af452cf6e4d525c0cb1a39a.ctex"]
 
 [params]
 

@@ -25,6 +25,9 @@ const CLOTHES := &"clothes"
 @export_group("Rules")
 @export var expressions: Array[VillagerExpression] = []
 @export var default_outfit: StringName = &"everyday"
+@export var brow_shade := 0.5
+@export var brow_lift := 0.3
+@export var brow_dark_limit := 0.06
 @export var slots_hidden_by_hat: Array[StringName] = []
 @export var slots_hidden_by_winter: Array[StringName] = []
 @export var tool_aliases: Dictionary[StringName, StringName] = {}
@@ -85,6 +88,12 @@ func accessory_of(appearance: Dictionary[StringName, int], seed_value: int = 0) 
 	if accessory.excluded_hair.has(hair_style_of(appearance, seed_value)):
 		return null
 	return accessory
+
+
+func brow_color_of(hair_color: Color) -> Color:
+	if hair_color.get_luminance() < brow_dark_limit * 4.0:
+		return hair_color.lightened(brow_lift)
+	return hair_color.darkened(brow_shade)
 
 
 func body_scale_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> float:
