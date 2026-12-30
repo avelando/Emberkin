@@ -14,7 +14,6 @@ housing_capacity = 4
 [sub_resource type="Resource" id="Resource_wvt6a"]
 script = ExtResource("1_22yc1")
 cost = Dictionary[StringName, int]({
-&"cloth": 4,
 &"wood": 50
 })
 construction_work_seconds = 150
@@ -23,7 +22,7 @@ housing_capacity = 6
 [sub_resource type="Resource" id="Resource_ti82r"]
 script = ExtResource("1_22yc1")
 cost = Dictionary[StringName, int]({
-&"cloth": 10,
+&"cloth": 40,
 &"wood": 90
 })
 construction_work_seconds = 240

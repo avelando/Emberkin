@@ -15,7 +15,6 @@ recipe_ids = Array[StringName]([&"weave_cloth", &"sew_winter_clothes"])
 [sub_resource type="Resource" id="Resource_gcwxy"]
 script = ExtResource("1_amrwr")
 cost = Dictionary[StringName, int]({
-&"cloth": 5,
 &"wood": 90
 })
 construction_work_seconds = 270
@@ -26,7 +25,7 @@ recipe_ids = Array[StringName]([&"weave_cloth", &"sew_winter_clothes"])
 [sub_resource type="Resource" id="Resource_k7rl7"]
 script = ExtResource("1_amrwr")
 cost = Dictionary[StringName, int]({
-&"cloth": 12,
+&"cloth": 30,
 &"wood": 140
 })
 construction_work_seconds = 420
