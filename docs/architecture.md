@@ -1,0 +1,105 @@
+# Arquitetura do Emberkin
+
+## Camadas
+
+| Camada | Diretório | Responsabilidade | Pode depender de |
+|---|---|---|---|
+| Definições | `src/definitions`, `data/` | Conteúdo e balanceamento em `Resource` (`.tres`) | nada |
+| Simulação | `src/simulation` | Regras da vila, sem nós de cena | Definições |
+| Persistência | `src/persistence` | Codec, arquivos, migrações, tempo offline | Simulação |
+| Aplicação | `src/application` | Autoload `GameSession`, que liga tempo real, simulação e salvamento | Persistência |
+| Apresentação | `src/presentation` | Mapa, câmera, personagens, interface | Aplicação |
+
+A apresentação lê o estado e envia comandos. Ela nunca altera o estado diretamente. Um defeito de animação ou navegação não afeta a economia.
+
+## Tempo e determinismo
+
+- O tempo da simulação é um inteiro em milissegundos.
+- `VillageSimulation.advance(delta_ms)` calcula o próximo evento, avança todos os acumuladores até ele, resolve o evento e repete. O progresso offline usa a mesma função.
+- Eventos: fim de ciclo de produção, fim de etapa de construção, maturação de árvore, consumo periódico, chegada de habitante, aviso e troca de estação.
+- Trabalho é inteiro: `taxa = trabalhadores x permille efetivo` por ms; `necessário = segundos x 1000 x 1000`. Tempo restante = `ceil((necessário - feito) / taxa)`. O excedente do ciclo é descartado.
+- O permille efetivo combina nível, estação e conforto com divisão inteira, em ordem fixa.
+- Eventos no mesmo milissegundo são resolvidos em ordem fixa: estação, consumo, árvores, construção, produção, chegada. Dentro de cada grupo, por ID.
+- Consequência testável: `advance(a + b)` produz o mesmo estado que `advance(a)` seguido de `advance(b)`.
+
+## Fachada `VillageSimulation`
+
+`extends RefCounted`. Sinal `event_raised(event: SimulationEvent)`. Propriedades `catalog: GameCatalog` e `state: VillageState`.
+
+```
+static func create_new(catalog: GameCatalog, random_seed: int) -> VillageSimulation
+static func restore(catalog: GameCatalog, state: VillageState) -> VillageSimulation
+func advance(delta_ms: int) -> void
+
+func set_profession_count(profession_id: StringName, count: int) -> CommandResult
+func place_building(definition_id: StringName, cell: Vector2i) -> CommandResult
+func upgrade_building(building_id: int) -> CommandResult
+func cancel_construction(building_id: int) -> CommandResult
+func demolish_building(building_id: int) -> CommandResult
+func set_building_enabled(building_id: int, enabled: bool) -> CommandResult
+func select_recipe(building_id: int, recipe_id: StringName) -> CommandResult
+func set_protected_stock(resource_id: StringName, amount: int) -> CommandResult
+
+func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult
+func check_upgrade(building_id: int) -> CommandResult
+func get_amount(resource_id: StringName) -> int
+func get_available(resource_id: StringName) -> int
+func get_capacity(resource_id: StringName) -> int
+func get_population_summary() -> Dictionary
+func get_construction_progress(building_id: int) -> float
+func get_production_progress(building_id: int) -> float
+func get_workers(building_id: int) -> Array[VillagerState]
+func get_worker_slots(building_id: int) -> int
+func get_season() -> SeasonDefinition
+func get_next_season() -> SeasonDefinition
+func get_season_remaining_ms() -> int
+func get_comfort_permille() -> int
+func get_needs() -> Array[Dictionary]
+func find_invariant_violations() -> PackedStringArray
+```
+
+`get_population_summary` devolve: `total`, `unassigned`, `active`, `idle`, `total_slots`, `occupied_slots`, `housing_capacity`, `housed`, `camping`, `without_winter_clothes` e `professions` (`id -> {assigned, active, idle, slots}`). `idle` conta apenas quem tem profissão e está sem posto.
+
+`get_needs` devolve itens `{id, severity, details}`, com `severity` de 0 (informativo) a 2 (crítico).
+
+Falhas por recursos trazem `details.missing` (`id -> quantidade`). Requisitos trazem `details.required` (`building_id -> nível`).
+
+## Regras
+
+**Recursos.** `ResourceLedger` é o único que altera `amounts` e `reserved`. Disponível = saldo - reservado. O consumo informa a finalidade: sobrevivência usa todo o disponível; produção e construção respeitam `protected_stock`. Entradas acima da capacidade são descartadas.
+
+**Trabalho.** Profissão e posto são independentes. Após qualquer mudança, excedentes ficam ociosos e ociosos ocupam vagas, por ID crescente. Edificações da mesma profissão são preenchidas por ID, o que mantém postos estáveis. Reduzir uma profissão libera primeiro os ociosos. A fogueira tem postos sem profissão: habitantes sem profissão fazem coleta básica, garantindo recuperação de qualquer escassez.
+
+**Construção.** A confirmação valida mapa, sobreposição, água, árvores, limite e recursos, e reserva o custo. Obras são ordenadas por `sequence`; as primeiras N ficam ativas (N = base + bônus da oficina de construção). Construtores ocupam `builder_slots` das obras ativas. Sem construtores, a obra espera. O custo é consumido em `construction_stages` parcelas, no início de cada etapa. Cancelar devolve todo o reservado e uma fração do consumido. Cancelar uma melhoria mantém o nível atual. Durante a melhoria, a edificação continua funcionando.
+
+**Produção.** Insumos são consumidos no início do ciclo. Com `selected_recipe_id` vazio, o modo automático escolhe, a cada ciclo, a receita viável cuja saída tem a menor razão saldo/capacidade. O ciclo não começa se todas as saídas estiverem lotadas. Sem trabalhadores, o progresso para, mas não se perde. `fell_timber` reserva uma árvore madura, que volta a crescer após o corte.
+
+**População.** Casas são preenchidas por ID; quem não tem casa usa o acampamento até `camp_capacity`. Uma chegada exige vaga em casa ou acampamento, comida mínima por habitante e conforto mínimo. O contador zera quando alguma condição falha.
+
+**Necessidades.** A cada intervalo, consome comida e, conforme a estação, lenha. Falta aumenta fome ou frio de modo proporcional; atendimento reduz. No inverno, habitantes sem roupa elevam o frio na proporção deles. Fome e frio reduzem a produtividade até um piso. Ninguém morre. Roupas prontas são vestidas automaticamente e parte delas se desgasta no fim do inverno.
+
+**Demolição.** Exige que não haja obra em andamento, devolve parte do custo acumulado e libera trabalhadores e moradores, sem tirar a profissão de ninguém. É recusada se os moradores não couberem em outro lugar.
+
+## IDs
+
+- Recursos: `food`, `wood`, `firewood`, `fiber`, `cloth`, `winter_clothes`
+- Profissões: `farmer`, `lumberjack`, `builder`, `tailor`; vazio = sem profissão
+- Edificações: `campfire`, `warehouse`, `house`, `farm`, `lumber_hut`, `builder_workshop`, `textile_workshop`
+- Receitas: `gather_supplies`, `grow_grain`, `grow_flax`, `fell_timber`, `split_firewood`, `weave_cloth`, `sew_winter_clothes`
+- Estações: `spring`, `summer`, `autumn`, `winter`
+- Áreas ocupadas: fogueira, casa e cabana 2x2; armazém, plantação e oficinas 3x3
+
+## Mapa
+
+Células inteiras, com `x` para sudeste e `y` para sudoeste. Bloco de 128x64. Tela = `((x - y) * 64, (x + y) * 32)`.
+
+## Persistência
+
+`VillageStateCodec` converte `VillageState` em dicionário compatível com JSON e valida ao ler. O arquivo contém `schema_version`, `saved_at_unix`, `checksum` e `village`. A gravação usa arquivo temporário, validação e renomeação, com duas cópias rotativas. Migrações são funções de versão N para N+1.
+
+## Regras de código
+
+- Inglês em todo o código. Sem comentários nem docstrings.
+- Tipagem estática. Valores de balanceamento ficam em `data/`.
+- Textos visíveis usam chaves de `localization/strings.csv` (`en`, `pt_BR`).
+- Testes em `tests/unit` e `tests/integration`, estendendo `TestCase`.
