@@ -356,18 +356,31 @@ func _advance_chat(actor: VillagerActor, delta: float) -> bool:
 
 
 func _update_mood(actor: VillagerActor) -> void:
+	actor.visual.set_expression(_mood_of(actor))
+
+
+func _mood_of(actor: VillagerActor) -> StringName:
 	var reacting := fmod(actor.mood_time, settings.mood_period_seconds) < settings.mood_reaction_seconds
 	var state := _simulation.state
-	var expression: StringName = &"neutral"
 	var animation := actor.visual.animation
 	var is_exposed := _world.is_freezing() and not actor.visual.is_winter_layer_shown()
 	if reacting and (is_exposed or state.cold_permille >= settings.cold_reaction_permille):
-		expression = &"cold"
-	elif reacting and state.hunger_permille >= settings.hunger_reaction_permille:
-		expression = &"closed"
-	elif animation == &"chat" or animation == &"wave" or animation == &"warm" or (animation == &"sit" and reacting):
-		expression = &"happy"
-	actor.visual.set_expression(expression)
+		return &"cold"
+	if reacting and state.hunger_permille >= settings.sad_hunger_permille:
+		return &"sad"
+	if reacting and state.hunger_permille >= settings.hunger_reaction_permille:
+		return &"hungry"
+	if animation == &"wave" and actor.task != null and actor.task.duration - actor.time_left < settings.surprise_seconds:
+		return &"surprised"
+	if animation == &"chat" or animation == &"wave" or animation == &"warm":
+		return &"happy"
+	if animation == &"sit":
+		return &"happy" if reacting else &"sleeping"
+	if reacting and animation == &"work":
+		return &"effort"
+	if reacting and animation == &"carry":
+		return &"tired"
+	return &"neutral"
 
 
 func _start_task(actor: VillagerActor, task: VillagerTask) -> void:

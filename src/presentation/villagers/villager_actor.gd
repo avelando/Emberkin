@@ -35,17 +35,13 @@ func _init(id: int = 0) -> void:
 
 
 func dress(villager: VillagerState, appearance: VillagerAppearance, outfit_id: StringName, winter: bool) -> void:
-	visual.set_outfit(outfit_id if outfit_id != &"" else appearance.default_outfit)
+	visual.set_outfit(outfit_id if outfit_id != &"" else appearance.clothes_of(villager.appearance, villager.id))
 	visual.set_winter_layer(winter)
 
 
 func look_like(villager: VillagerState, appearance: VillagerAppearance) -> void:
-	visual.set_appearance(
-		appearance.skin_of(villager.appearance),
-		appearance.hair_style_of(villager.appearance),
-		appearance.hair_color_of(villager.appearance)
-	)
-	visual.scale = Vector2.ONE * appearance.body_scale_of(villager.appearance)
+	visual.set_look(appearance.look_of(villager.appearance, villager.id))
+	visual.scale = Vector2.ONE * appearance.body_scale_of(villager.appearance, villager.id)
 
 
 func face(grid_direction: Vector2) -> void:

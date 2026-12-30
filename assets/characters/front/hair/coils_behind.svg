@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="384" viewBox="-192 -480 384 512">
+<defs><linearGradient id="hair" gradientUnits="userSpaceOnUse" x1="0" y1="-460" x2="0" y2="-60"><stop offset="0" stop-color="#EBE6E4"/><stop offset="0.4" stop-color="#D8D2D0"/><stop offset="1" stop-color="#C3B9B8"/></linearGradient></defs>
+<path d="M0 -420 C36.67 -420 87 -408 110 -388 C133 -368 135.67 -324.67 138 -300 C140.33 -275.33 147 -251.67 124 -240 C101 -228.33 41.33 -230 0 -230 C-41.33 -230 -101 -228.33 -124 -240 C-147 -251.67 -140.33 -275.33 -138 -300 C-135.67 -324.67 -133 -368 -110 -388 C-87 -408 -36.67 -420 0 -420 Z" fill="url(#hair)"/>
+<path d="M0 -420 C36.67 -420 87 -408 110 -388 C133 -368 135.67 -324.67 138 -300 C140.33 -275.33 147 -251.67 124 -240 C101 -228.33 41.33 -230 0 -230 C-41.33 -230 -101 -228.33 -124 -240 C-147 -251.67 -140.33 -275.33 -138 -300 C-135.67 -324.67 -133 -368 -110 -388 C-87 -408 -36.67 -420 0 -420 Z" fill="none" stroke="#5E3B3A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

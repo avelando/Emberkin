@@ -5,42 +5,118 @@ const SKIN := &"skin"
 const HAIR := &"hair"
 const HAIR_COLOR := &"hair_color"
 const BODY := &"body"
+const EYES := &"eyes"
+const EYE_COLOR := &"eye_color"
+const MOUTH := &"mouth"
+const ACCESSORY := &"accessory"
+const CLOTHES := &"clothes"
 
+@export_group("Variants")
 @export var skin_tones: PackedColorArray = []
 @export var hair_colors: PackedColorArray = []
+@export var eye_colors: PackedColorArray = []
 @export var hair_styles: Array[StringName] = []
+@export var eye_styles: Array[StringName] = []
+@export var mouth_styles: Array[StringName] = []
+@export var accessories: Array[VillagerAccessory] = []
+@export var clothes: Array[StringName] = []
 @export var body_scales: PackedFloat32Array = []
+
+@export_group("Rules")
+@export var expressions: Array[VillagerExpression] = []
 @export var default_outfit: StringName = &"everyday"
+@export var slots_hidden_by_hat: Array[StringName] = []
+@export var slots_hidden_by_winter: Array[StringName] = []
 @export var tool_aliases: Dictionary[StringName, StringName] = {}
+@export var work_styles: Dictionary[StringName, StringName] = {}
 
 
-func skin_of(appearance: Dictionary[StringName, int]) -> Color:
+func look_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> VillagerLook:
+	var look := VillagerLook.new()
+	look.skin = skin_of(appearance, seed_value)
+	look.hair_style = hair_style_of(appearance, seed_value)
+	look.hair_color = hair_color_of(appearance, seed_value)
+	look.eyes = eyes_of(appearance, seed_value)
+	look.eye_color = eye_color_of(appearance, seed_value)
+	look.mouth = mouth_of(appearance, seed_value)
+	look.accessory = accessory_of(appearance, seed_value)
+	return look
+
+
+func skin_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> Color:
 	if skin_tones.is_empty():
 		return Color.WHITE
-	return skin_tones[_index(appearance, SKIN, skin_tones.size())]
+	return skin_tones[_index(appearance, SKIN, skin_tones.size(), seed_value)]
 
 
-func hair_color_of(appearance: Dictionary[StringName, int]) -> Color:
+func hair_color_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> Color:
 	if hair_colors.is_empty():
 		return Color.WHITE
-	return hair_colors[_index(appearance, HAIR_COLOR, hair_colors.size())]
+	return hair_colors[_index(appearance, HAIR_COLOR, hair_colors.size(), seed_value)]
 
 
-func hair_style_of(appearance: Dictionary[StringName, int]) -> StringName:
-	if hair_styles.is_empty():
-		return &"short"
-	return hair_styles[_index(appearance, HAIR, hair_styles.size())]
+func eye_color_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> Color:
+	if eye_colors.is_empty():
+		return Color.WHITE
+	return eye_colors[_index(appearance, EYE_COLOR, eye_colors.size(), seed_value)]
 
 
-func body_scale_of(appearance: Dictionary[StringName, int]) -> float:
+func hair_style_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> StringName:
+	return _pick(hair_styles, appearance, HAIR, seed_value, &"short")
+
+
+func eyes_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> StringName:
+	return _pick(eye_styles, appearance, EYES, seed_value, &"round")
+
+
+func mouth_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> StringName:
+	return _pick(mouth_styles, appearance, MOUTH, seed_value, &"smile")
+
+
+func clothes_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> StringName:
+	return _pick(clothes, appearance, CLOTHES, seed_value, default_outfit)
+
+
+func accessory_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> VillagerAccessory:
+	var index := posmod(appearance.get(ACCESSORY, 0), accessories.size() + 1)
+	if index == 0:
+		return null
+	var accessory := accessories[index - 1]
+	if accessory.excluded_hair.has(hair_style_of(appearance, seed_value)):
+		return null
+	return accessory
+
+
+func body_scale_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> float:
 	if body_scales.is_empty():
 		return 1.0
-	return body_scales[_index(appearance, BODY, body_scales.size())]
+	return body_scales[_index(appearance, BODY, body_scales.size(), seed_value)]
+
+
+func expression_of(id: StringName) -> VillagerExpression:
+	for expression in expressions:
+		if expression.id == id:
+			return expression
+	return null
 
 
 func tool_art_of(tool_id: StringName) -> StringName:
 	return tool_aliases.get(tool_id, tool_id)
 
 
-func _index(appearance: Dictionary[StringName, int], feature: StringName, count: int) -> int:
-	return posmod(appearance.get(feature, 0), count)
+func work_style_of(tool_art: StringName) -> StringName:
+	return work_styles.get(tool_art, &"strike")
+
+
+func _pick(options: Array[StringName], appearance: Dictionary[StringName, int], feature: StringName, seed_value: int, fallback: StringName) -> StringName:
+	if options.is_empty():
+		return fallback
+	return options[_index(appearance, feature, options.size(), seed_value)]
+
+
+func _index(appearance: Dictionary[StringName, int], feature: StringName, count: int, seed_value: int) -> int:
+	if appearance.has(feature):
+		return posmod(appearance[feature], count)
+	if seed_value == 0:
+		return 0
+	return posmod(("%s:%d" % [feature, seed_value]).hash(), count)

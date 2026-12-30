@@ -50,3 +50,5 @@ extends Resource
 @export var hunger_reaction_permille := 100
 @export var mood_period_seconds := 7.0
 @export var mood_reaction_seconds := 2.5
+@export var sad_hunger_permille := 600
+@export var surprise_seconds := 0.5

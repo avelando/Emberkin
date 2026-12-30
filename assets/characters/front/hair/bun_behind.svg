@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="384" viewBox="-192 -480 384 512">
+<defs><linearGradient id="hair" gradientUnits="userSpaceOnUse" x1="0" y1="-460" x2="0" y2="-60"><stop offset="0" stop-color="#EBE6E4"/><stop offset="0.4" stop-color="#D8D2D0"/><stop offset="1" stop-color="#C3B9B8"/></linearGradient><clipPath id="c1"><path d="M-56 -428 A50 46 0 1 0 44 -428 A50 46 0 1 0 -56 -428 Z"/></clipPath></defs>
+<path d="M-56 -428 A50 46 0 1 0 44 -428 A50 46 0 1 0 -56 -428 Z" fill="url(#hair)"/>
+<g clip-path="url(#c1)">
+<path d="M-11 -403 A50 50 0 1 0 89 -403 A50 50 0 1 0 -11 -403 Z" fill="#B3A7A6"/>
+</g>
+<path d="M-56 -428 A50 46 0 1 0 44 -428 A50 46 0 1 0 -56 -428 Z" fill="none" stroke="#5E3B3A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-33.5 -418 C-30.58 -423.42 -24.33 -446.33 -16 -450.5 C-7.67 -454.67 11.5 -448.83 16.5 -443 C21.5 -437.17 17.75 -419.67 14 -415.5 C10.25 -411.33 -2.67 -417.58 -6 -418" fill="none" stroke="#B3A7A6" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -424 C36.67 -424 86.33 -412.67 110 -392 C133.67 -371.33 139 -328 142 -300 C145 -272 151.67 -239 128 -224 C104.33 -209 42.67 -210 0 -210 C-42.67 -210 -104.33 -209 -128 -224 C-151.67 -239 -145 -272 -142 -300 C-139 -328 -133.67 -371.33 -110 -392 C-86.33 -412.67 -36.67 -424 0 -424 Z" fill="url(#hair)"/>
+<path d="M0 -424 C36.67 -424 86.33 -412.67 110 -392 C133.67 -371.33 139 -328 142 -300 C145 -272 151.67 -239 128 -224 C104.33 -209 42.67 -210 0 -210 C-42.67 -210 -104.33 -209 -128 -224 C-151.67 -239 -145 -272 -142 -300 C-139 -328 -133.67 -371.33 -110 -392 C-86.33 -412.67 -36.67 -424 0 -424 Z" fill="none" stroke="#5E3B3A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
