@@ -2,6 +2,8 @@ class_name VillageMap
 extends Node2D
 
 const NOTHING := -1
+const WINTER_SUFFIX := "_winter.svg"
+const SCREE_COLUMNS := 3
 
 @export_group("World textures")
 @export var ground_texture: Texture2D
@@ -10,10 +12,13 @@ const NOTHING := -1
 @export var ground_decor_texture: Texture2D
 @export var water_texture: Texture2D
 @export var water_ripple_texture: Texture2D
-@export var river_atlas_texture: Texture2D
+@export var river_wall_texture: Texture2D
+@export var shore_fringe_texture: Texture2D
 @export var mountain_rock_texture: Texture2D
-@export var mountain_crags_texture: Texture2D
-@export var mountain_props_texture: Texture2D
+@export var mountain_ledges_texture: Texture2D
+@export var mountain_scree_texture: Texture2D
+@export var mountain_scree_winter_texture: Texture2D
+@export var bush_texture: Texture2D
 @export var sapling_texture: Texture2D
 @export var young_tree_texture: Texture2D
 @export var mature_tree_texture: Texture2D
@@ -21,6 +26,12 @@ const NOTHING := -1
 @export var tree_trunk_texture: Texture2D
 @export var tree_canopy_texture: Texture2D
 @export var tree_snow_texture: Texture2D
+@export var tree_canopy_variants: Array[Texture2D] = []
+@export var tree_snow_variants: Array[Texture2D] = []
+@export var waterfront_texture_front: Texture2D
+@export var waterfront_texture_front_winter: Texture2D
+@export var waterfront_texture_back: Texture2D
+@export var waterfront_texture_back_winter: Texture2D
 @export var building_snow_textures: Dictionary[String, Texture2D] = {}
 @export var construction_textures: Array[Texture2D] = []
 
@@ -36,8 +47,12 @@ const NOTHING := -1
 @export var building_art_offset := Vector2.ZERO
 @export var tree_art_offset := Vector2(0.0, -16.0)
 @export var villager_hit_size := Vector2(56.0, 96.0)
+@export var tree_layer_scale := 1.0
+@export var surround_cells := 10
 
 @export_group("Behaviour")
+@export var waterfront_buildings: Array[StringName] = [&"fishing_house"]
+@export var mountain_joined_buildings: Array[StringName] = [&"mine"]
 @export_range(0.0, 1.0) var young_tree_from_ratio := 0.5
 @export var season_blend_seconds := 3.0
 
@@ -54,11 +69,16 @@ var _tree_cells: Dictionary[Vector2i, int] = {}
 var _water_cells: Dictionary[Vector2i, bool] = {}
 var _camp_cells: Dictionary[Vector2i, bool] = {}
 var _mountain_tiles: Dictionary[Vector2i, MountainTile] = {}
+var _mountain_cells: Dictionary[Vector2i, bool] = {}
+var _joined_footprints: Array[Rect2i] = []
+var _river: RiverShape
 
 @onready var _ground: TileLayer = %Ground
-@onready var _water: TileLayer = %Water
-@onready var _banks: BankLayer = %Banks
-@onready var _bank_grass: BankLayer = %BankGrass
+@onready var _river_water: RiverLayer = %River
+@onready var _river_grass: RiverLayer = %RiverGrass
+@onready var _foot_rocks: FootLayer = %FootRocks
+@onready var _foot_grass: FootLayer = %FootGrass
+@onready var _surroundings: Array[SurroundLayer] = [%SurroundBack, %SurroundFront]
 @onready var _patches: ScatterLayer = %Patches
 @onready var _decor: ScatterLayer = %Decor
 @onready var _ripples: Array[RippleLayer] = [%Ripples, %LateRipples]
@@ -83,49 +103,44 @@ func configure(game_catalog: GameCatalog) -> void:
 
 
 func set_water_cells(cells: Array[Vector2i]) -> void:
+	var size := catalog.map.size
+	var area := Rect2i(Vector2i.ZERO, size)
 	_water_cells.clear()
-	var area := Rect2i(Vector2i.ZERO, catalog.map.size)
-	var water: Array[Vector2i] = []
 	for cell in cells:
-		if area.has_point(cell) and not _water_cells.has(cell):
+		if area.has_point(cell):
 			_water_cells[cell] = true
-			water.append(cell)
-	water.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
-	var land: Array[Vector2i] = []
-	for y in catalog.map.size.y:
-		for x in catalog.map.size.x:
-			if not _water_cells.has(Vector2i(x, y)):
-				land.append(Vector2i(x, y))
-	_ground.show_tiles(land, ground_texture, ground_color, tile_overlap, ground_variant_textures)
-	_patches.show_scatter(land, ground_patch_texture)
-	_decor.show_scatter(land, ground_decor_texture)
-	_water.show_tiles(water, water_texture, water_color, tile_overlap)
-	_banks.show_banks(water, _is_river, river_atlas_texture, false)
-	_bank_grass.show_banks(water, _is_river, river_atlas_texture, true)
+	var flowing := RiverShape.extended(cells, size, surround_cells)
+	_river = RiverShape.new(flowing)
+	var all_cells: Array[Vector2i] = []
+	var dry: Array[Vector2i] = []
+	for y in range(-surround_cells, size.y + surround_cells):
+		for x in range(-surround_cells, size.x + surround_cells):
+			var cell := Vector2i(x, y)
+			all_cells.append(cell)
+			if not flowing.has(cell):
+				dry.append(cell)
+	var open: Array[Vector2i] = []
+	open.assign(dry.filter(func(cell: Vector2i) -> bool: return not _touches(cell, flowing)))
+	_ground.show_tiles(all_cells, ground_texture, ground_color, tile_overlap, ground_variant_textures)
+	_patches.show_scatter(open, ground_patch_texture)
+	_decor.show_scatter(open.filter(area.has_point), ground_decor_texture)
+	_river_water.show_river(_river, water_texture, river_wall_texture, water_color)
+	_river_grass.show_river(_river, shore_fringe_texture)
 	for layer in _ripples:
-		layer.show_ripples(water, water_ripple_texture)
+		var wet: Array[Vector2i] = []
+		wet.assign(flowing.keys())
+		layer.show_ripples(wet, water_ripple_texture)
+	_grow_surroundings()
 
 
 func set_mountain_cells(cells: Array[Vector2i]) -> void:
-	for cell in _mountain_tiles:
-		_discard(_mountain_tiles[cell])
-	_mountain_tiles.clear()
 	var area := Rect2i(Vector2i.ZERO, catalog.map.size)
-	var inside: Array[Vector2i] = []
-	inside.assign(cells.filter(func(cell: Vector2i) -> bool: return area.has_point(cell)))
-	var shape := MountainShape.new(inside)
-	for cell in inside:
-		if _mountain_tiles.has(cell):
-			continue
-		var tile := MountainTile.new()
-		tile.setup(shape, cell)
-		tile.rock_texture = mountain_rock_texture
-		tile.crags_texture = mountain_crags_texture
-		tile.props_texture = mountain_props_texture
-		tile.is_snowy = _is_snowy
-		tile.ground_tint = _tint.ground
-		_mountain_tiles[cell] = tile
-		_entities.add_child(tile)
+	_mountain_cells.clear()
+	for cell in cells:
+		if area.has_point(cell):
+			_mountain_cells[cell] = true
+	_raise_mountain()
+	_grow_surroundings()
 
 
 func get_mountain_tile(cell: Vector2i) -> MountainTile:
@@ -133,6 +148,7 @@ func get_mountain_tile(cell: Vector2i) -> MountainTile:
 
 
 func sync(state: VillageState) -> void:
+	_sync_mountain_joints(state.buildings)
 	_sync_buildings(state.buildings)
 	_sync_trees(state.trees)
 
@@ -206,13 +222,100 @@ func find_building_at(world_position: Vector2) -> int:
 func is_cell_blocked(cell: Vector2i) -> bool:
 	if catalog == null or not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell):
 		return true
-	if _water_cells.has(cell) or _camp_cells.has(cell) or _mountain_tiles.has(cell):
+	if _water_cells.has(cell) or _camp_cells.has(cell) or _mountain_cells.has(cell):
 		return true
 	return _tree_cells.has(cell) or _building_cells.has(cell)
 
 
-func _is_river(cell: Vector2i) -> bool:
-	return _water_cells.has(cell) or not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell)
+func _raise_mountain() -> void:
+	for cell in _mountain_tiles:
+		_discard(_mountain_tiles[cell])
+	_mountain_tiles.clear()
+	var rocks: Array[Vector2i] = []
+	rocks.assign(_mountain_cells.keys())
+	var spurs: Array[Vector2i] = []
+	for rect in _joined_footprints:
+		spurs.append_array(MountainShape.spur_of(rect, _mountain_cells))
+	var shape := MountainShape.new(rocks, spurs, _joined_footprints)
+	for cell in shape.get_cells():
+		var tile := MountainTile.new()
+		tile.setup(shape, cell)
+		tile.rock_texture = mountain_rock_texture
+		tile.ledge_texture = mountain_ledges_texture
+		tile.is_snowy = _is_snowy
+		_mountain_tiles[cell] = tile
+		_entities.add_child(tile)
+	var scree := mountain_scree_winter_texture if _is_snowy else mountain_scree_texture
+	_foot_rocks.show_foot(rocks, _is_covered, scree)
+	_foot_grass.show_foot(rocks, _is_covered, scree)
+
+
+func _sync_mountain_joints(buildings: Array[BuildingState]) -> void:
+	var footprints: Array[Rect2i] = []
+	for building in buildings:
+		var definition := catalog.get_building(building.definition_id)
+		if definition != null and mountain_joined_buildings.has(building.definition_id):
+			var rect := Rect2i(building.cell, definition.footprint)
+			if not MountainShape.spur_of(rect, _mountain_cells).is_empty():
+				footprints.append(rect)
+	if footprints == _joined_footprints:
+		return
+	_joined_footprints = footprints
+	_raise_mountain()
+
+
+func _grow_surroundings() -> void:
+	var canopies: Array[Texture2D] = [tree_canopy_texture]
+	canopies.append_array(tree_canopy_variants)
+	var snows: Array[Texture2D] = [tree_snow_texture]
+	snows.append_array(tree_snow_variants)
+	for layer in _surroundings:
+		layer.clear()
+		if tree_trunk_texture == null or tree_canopy_texture == null or bush_texture == null:
+			continue
+		for cell in layer.cells_for(catalog.map.size, surround_cells, _is_beside_water):
+			if layer.is_front:
+				layer.add_bush(cell, bush_texture, art_scale)
+				continue
+			var variant := CellNoise.value(cell, SurroundLayer.PICK_SALT) % canopies.size()
+			layer.add_tree(
+				cell,
+				tree_trunk_texture,
+				canopies[variant],
+				snows[variant % snows.size()],
+				art_scale * tree_layer_scale
+			)
+		layer.set_foliage(_tint.foliage)
+		layer.set_snowy(_is_snowy)
+
+
+func _is_covered(cell: Vector2i) -> bool:
+	if _mountain_tiles.has(cell) or _water_cells.has(cell):
+		return true
+	return _joined_footprints.any(func(rect: Rect2i) -> bool: return rect.has_point(cell))
+
+
+func _touches(cell: Vector2i, water: Dictionary[Vector2i, bool]) -> bool:
+	for corner in RiverShape.CORNERS:
+		if water.has(cell + corner) or water.has(cell - corner):
+			return true
+	return false
+
+
+func _is_beside_water(cell: Vector2i) -> bool:
+	for corner in RiverShape.CORNERS:
+		if _is_flowing(cell + corner) or _is_flowing(cell - corner):
+			return true
+	return false
+
+
+func _is_flowing(cell: Vector2i) -> bool:
+	if _water_cells.has(cell):
+		return true
+	var size := catalog.map.size
+	if Rect2i(Vector2i.ZERO, size).has_point(cell):
+		return false
+	return _water_cells.has(cell.clamp(Vector2i.ZERO, size - Vector2i.ONE))
 
 
 func _sync_buildings(buildings: Array[BuildingState]) -> void:
@@ -271,9 +374,40 @@ func _update_building(
 	view.scaffold_texture = scaffold
 	view.planned_texture = planned_texture
 	view.snow_texture = _snow_for(building)
+	view.winter_texture = _winter_for(texture)
+	_dress_waterfront(view, building, footprint)
 	view.queue_redraw()
 	if is_new:
 		_entities.add_child(view)
+
+
+func _winter_for(texture: Texture2D) -> Texture2D:
+	if not _is_snowy or texture == null or texture.resource_path.is_empty():
+		return null
+	var path := texture.resource_path.get_basename() + WINTER_SUFFIX
+	return load(path) if ResourceLoader.exists(path) else null
+
+
+func _dress_waterfront(view: BuildingView, building: BuildingState, footprint: Vector2i) -> void:
+	view.waterfront_side = Waterfront.NONE
+	view.waterfront_texture = null
+	if building.level == 0 or not waterfront_buildings.has(building.definition_id):
+		return
+	view.waterfront_side = Waterfront.side_of(Rect2i(building.cell, footprint), _water_cells)
+	_dress_waterfront_texture(view)
+
+
+func _dress_waterfront_texture(view: BuildingView) -> void:
+	if view.waterfront_side == Waterfront.NONE:
+		return
+	if Waterfront.is_behind(view.waterfront_side):
+		view.waterfront_texture = (
+			waterfront_texture_back_winter if _is_snowy else waterfront_texture_back
+		)
+	else:
+		view.waterfront_texture = (
+			waterfront_texture_front_winter if _is_snowy else waterfront_texture_front
+		)
 
 
 func _scaffold_for(stage: int) -> Texture2D:
@@ -313,8 +447,15 @@ func _update_tree(tree: TreeState) -> void:
 		view.art_offset = tree_art_offset
 		view.art_scale = art_scale
 		view.trunk_texture = tree_trunk_texture
-		view.canopy_texture = tree_canopy_texture
-		view.snow_texture = tree_snow_texture
+		var variant := tree.id % (tree_canopy_variants.size() + 1)
+		view.canopy_texture = (
+			tree_canopy_texture if variant == 0 else tree_canopy_variants[variant - 1]
+		)
+		view.snow_texture = (
+			tree_snow_texture if variant == 0 or variant > tree_snow_variants.size()
+			else tree_snow_variants[variant - 1]
+		)
+		view.layer_scale = tree_layer_scale
 		view.is_snowy = _is_snowy
 		_tint_tree(view)
 		_tree_views[tree.id] = view
@@ -336,14 +477,12 @@ func _apply_tint() -> void:
 	modulate = _tint.ambient
 	_ground.self_modulate = _tint.ground
 	_patches.self_modulate = _tint.ground
-	_bank_grass.self_modulate = _tint.ground
+	_river_grass.self_modulate = _tint.ground
+	_foot_grass.self_modulate = _tint.ground
 	for id in _tree_views:
 		_tint_tree(_tree_views[id])
-	for cell in _mountain_tiles:
-		var tile := _mountain_tiles[cell]
-		if tile.ground_tint != _tint.ground:
-			tile.ground_tint = _tint.ground
-			tile.queue_redraw()
+	for layer in _surroundings:
+		layer.set_foliage(_tint.foliage)
 	RenderingServer.set_default_clear_color(_tint.ground * _tint.ambient)
 
 
@@ -367,8 +506,16 @@ func _set_snowy(is_snowy: bool) -> void:
 		_tree_views[id].is_snowy = is_snowy
 		_tree_views[id].queue_redraw()
 	for id in _building_views:
-		_building_views[id].snow_texture = _snow_for_key(_building_views[id].art_key)
-		_building_views[id].queue_redraw()
+		var view := _building_views[id]
+		view.snow_texture = _snow_for_key(view.art_key)
+		view.winter_texture = _winter_for(view.texture)
+		_dress_waterfront_texture(view)
+		view.queue_redraw()
+	var scree := mountain_scree_winter_texture if is_snowy else mountain_scree_texture
+	_foot_rocks.set_atlas(scree)
+	_foot_grass.set_atlas(scree)
+	for layer in _surroundings:
+		layer.set_snowy(is_snowy)
 
 
 func _snow_for(building: BuildingState) -> Texture2D:

@@ -52,12 +52,12 @@ func test_the_mountain_can_be_replaced_without_leaks() -> void:
 
 func test_height_rises_from_the_edge_to_the_centre() -> void:
 	var shape := MountainShape.new(MOUNTAIN)
-	var edge := Vector2i(12, 12)
-	var slope := Vector2i(13, 13)
-	var centre := Vector2i(15, 15)
+	var edge := Vector2i(6, 6) * MountainShape.RES
+	var slope := edge + Vector2i.ONE
+	var centre := Vector2i(15, 15) * MountainShape.RES / 2
 	assert_equal(shape.height_of(edge), 0.0, "meets the ground")
 	assert_true(shape.height_of(slope) > 0.0, "rises at once")
-	assert_true(shape.rank_of(centre) > shape.rank_of(slope), "higher inside")
+	assert_true(shape.height_of(centre) > shape.height_of(slope), "higher inside")
 	assert_equal(shape.height_of(centre), MountainShape.new(MOUNTAIN).height_of(centre), "stable between runs")
 
 
@@ -75,3 +75,36 @@ func test_seasons_reach_the_mountain() -> void:
 	map.set_season(winter, true)
 	assert_true(map.get_mountain_tile(Vector2i(7, 7)).is_snowy, "snow on the rock")
 	await (Engine.get_main_loop() as SceneTree).process_frame
+
+
+func test_a_mine_beside_the_mountain_grows_a_spur() -> void:
+	var rocks: Dictionary[Vector2i, bool] = {}
+	for cell in MOUNTAIN:
+		rocks[cell] = true
+	var below := MountainShape.spur_of(Rect2i(6, 9, 3, 3), rocks)
+	assert_equal(below, [Vector2i(6, 9), Vector2i(7, 9), Vector2i(8, 9)] as Array[Vector2i], "back row")
+	var right := MountainShape.spur_of(Rect2i(9, 6, 3, 3), rocks)
+	assert_true(right.has(Vector2i(9, 7)), "reaches the western side")
+	assert_equal(MountainShape.spur_of(Rect2i(1, 1, 3, 3), rocks).size(), 0, "nothing far away")
+
+
+func test_the_spur_stays_inside_the_mine_and_blocks_nothing_new() -> void:
+	map.set_mountain_cells(MOUNTAIN)
+	var mine := BuildingDefinition.new()
+	mine.id = &"mine"
+	mine.footprint = Vector2i(3, 3)
+	catalog.buildings.append(mine)
+	var state := VillageState.new()
+	var building := BuildingState.new()
+	building.id = 1
+	building.definition_id = &"mine"
+	building.cell = Vector2i(6, 9)
+	building.level = 1
+	state.buildings.append(building)
+	map.sync(state)
+	assert_true(map.get_mountain_tile(Vector2i(7, 9)) != null, "rock behind the mine")
+	assert_true(map.get_mountain_tile(Vector2i(7, 11)) == null, "front stays open")
+	state.buildings.clear()
+	map.sync(state)
+	assert_true(map.get_mountain_tile(Vector2i(7, 9)) == null, "spur leaves with the mine")
+	assert_false(map.is_cell_blocked(Vector2i(7, 9)), "ground is free again")

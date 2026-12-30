@@ -14,6 +14,9 @@ var scaffold_texture: Texture2D
 var planned_texture: Texture2D
 var snow_texture: Texture2D
 var art_key := ""
+var winter_texture: Texture2D
+var waterfront_side := Waterfront.NONE
+var waterfront_texture: Texture2D
 
 
 func get_scaffold_rect() -> Rect2:
@@ -30,7 +33,12 @@ func _draw() -> void:
 		_draw_diamond(1.0, fallback_color)
 		_draw_planned()
 		return
-	super()
+	_draw_waterfront(true)
+	if winter_texture != null and texture != null:
+		draw_texture_rect(winter_texture, get_art_rect(), false)
+	else:
+		super()
+	_draw_waterfront(false)
 	if snow_texture != null and texture != null:
 		draw_texture_rect(snow_texture, get_art_rect(), false)
 	if construction_stage == NO_CONSTRUCTION:
@@ -41,6 +49,27 @@ func _draw() -> void:
 	var progress := float(construction_stage + 1) / float(stage_count + 1)
 	var mark_scale := progress if level == 0 else progress * UPGRADE_MARK_SCALE
 	_draw_diamond(mark_scale, fallback_color.darkened(PROGRESS_DARKENING))
+
+
+func get_waterfront_rect() -> Rect2:
+	var rect := Waterfront.rect_of(waterfront_side)
+	rect.position += DepthOrder.art_origin(footprint)
+	return rect
+
+
+func _draw_waterfront(behind: bool) -> void:
+	if waterfront_side == Waterfront.NONE or waterfront_texture == null or texture == null:
+		return
+	if Waterfront.is_behind(waterfront_side) != behind:
+		return
+	var rect := get_waterfront_rect()
+	if not Waterfront.is_mirrored(waterfront_side):
+		draw_texture_rect(waterfront_texture, rect, false)
+		return
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2(-1.0, 1.0))
+	rect.position.x = -rect.end.x
+	draw_texture_rect(waterfront_texture, rect, false)
+	draw_set_transform(Vector2.ZERO)
 
 
 func _draw_planned() -> void:

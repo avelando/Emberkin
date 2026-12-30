@@ -7,6 +7,10 @@ from iso import at
 SOOT = "#3A2233"
 GLINT = "#FFF8E8"
 SHADE = "#3D2A55"
+SNOW_WHITE = "#F4F8FF"
+SNOW_SHADE = "#C9DAF0"
+SNOW_LINE = "#8FA3C4"
+DRY_GRASS = "#B7B49A"
 
 
 def rgb(color):
@@ -256,6 +260,9 @@ def thatch(svg, surface, rows, palette, rng, teeth=13):
 
 def ground_patch(svg, centre, radius, fill, rng, inner=None, points=22):
 	u, v = centre
+	if svg.winter:
+		fill, inner = "#DCE6F4", "#EEF3FC" if inner else None
+
 	def ring(scale):
 		shape = []
 		for i in range(points):
@@ -302,13 +309,22 @@ def blades(svg, x, y, color, rng, height=13.0, count=5):
 		)
 
 
+def snow_blob(svg, x, y, rx, ry):
+	svg.blob([(x - rx, y), (x - rx * 0.55, y - ry), (x + rx * 0.45, y - ry * 1.1), (x + rx, y - ry * 0.1), (x + rx * 0.3, y + ry * 0.55), (x - rx * 0.5, y + ry * 0.45)], SNOW_WHITE, SNOW_LINE, 1.4)
+	svg.ellipse(x + rx * 0.25, y + ry * 0.1, rx * 0.5, ry * 0.28, SNOW_SHADE)
+
+
 def tuft(svg, u, v, rng, color="#69A452", height=13.0):
 	x, y = at(u, v)
 	svg.ellipse(x + 2, y, 11, 4, SHADE, opacity=0.2)
-	blades(svg, x, y + 1, color, rng, height)
+	blades(svg, x, y + 1, DRY_GRASS if svg.winter else color, rng, height)
+	if svg.winter:
+		snow_blob(svg, x, y + 1, 9, 4)
 
 
 def flower(svg, x, y, petal, radius=3.0):
+	if svg.winter:
+		return
 	for i in range(5):
 		angle = math.tau * i / 5
 		svg.circle(x + math.cos(angle) * radius * 0.8, y + math.sin(angle) * radius * 0.6, radius * 0.62, petal, tone(petal, -0.35), 0.8)
@@ -323,6 +339,8 @@ def pebble(svg, x, y, radius, color, rng):
 
 
 def leaves(svg, x, y, radius, color, rng, blooms=None):
+	if svg.winter:
+		color = blend(color, "#8FA39A", 0.55)
 	svg.ellipse(x + 2, y + 1, radius * 1.3, radius * 0.45, SHADE, opacity=0.25)
 	for dx, dy, k in ((-0.75, -0.5, 0.7), (0.75, -0.5, 0.72), (0.0, -0.95, 0.85), (0.0, -0.3, 0.8)):
 		svg.circle(x + dx * radius, y + dy * radius, radius * k, tone(color, -0.12), tone(color, -0.5), 1.5)
@@ -331,44 +349,11 @@ def leaves(svg, x, y, radius, color, rng, blooms=None):
 		py = y - radius * 0.75 + rng.uniform(-0.8, 0.5) * radius
 		amount = 0.28 if py < y - radius * 0.8 else -0.05
 		svg.ellipse(px, py, 3.4, 2.2, tone(color, amount))
+	if svg.winter:
+		snow_blob(svg, x, y - radius * 1.45, radius * 0.95, radius * 0.45)
 	if blooms:
 		for dx, dy in ((-0.8, -0.7), (0.15, -1.35), (0.85, -0.45), (-0.1, -0.45)):
 			flower(svg, x + dx * radius, y + dy * radius, blooms, 3.2)
-
-
-def crag(svg, x, y, width, height, rng, cap=None):
-	def jitter(px, py):
-		return (x + px * width + rng.uniform(-0.05, 0.05) * width, y + py * height + rng.uniform(-0.05, 0.05) * height)
-	shape = [jitter(*p) for p in ((-0.48, 0.0), (-0.52, -0.42), (-0.32, -0.82), (-0.04, -1.0), (0.28, -0.88), (0.5, -0.52), (0.47, -0.04), (0.16, 0.08), (-0.2, 0.07))]
-	spine = jitter(-0.02, -0.56)
-	foot = jitter(0.06, 0.07)
-	base = rng.choice(("#AE9D9B", "#A5959B", "#B8A69A"))
-	svg.poly(shape, base)
-	svg.poly([shape[0], shape[1], shape[2], shape[3], spine, foot, shape[8]], tone(base, 0.28))
-	svg.poly([shape[3], shape[4], shape[5], shape[6], shape[7], foot, spine], "#776880")
-	svg.poly([shape[2], shape[3], shape[4], spine], tone(base, 0.52))
-	svg.line([shape[1], shape[2], shape[3]], "#FBF0E2", 2.0, 0.85)
-	svg.line([spine, foot], "#5E4E66", 1.6, 0.9)
-	for _ in range(3):
-		px, py = x + rng.uniform(-0.38, -0.06) * width, y - rng.uniform(0.12, 0.6) * height
-		svg.line([(px, py), (px + width * 0.12, py + height * 0.03), (px + width * 0.2, py - height * 0.02)], "#7C6B78", 1.6, 0.85)
-		svg.line([(px, py + 2.2), (px + width * 0.12, py + height * 0.03 + 2.2)], "#F6EADC", 1.2, 0.7)
-	for _ in range(3):
-		px, py = x + rng.uniform(0.1, 0.38) * width, y - rng.uniform(0.12, 0.6) * height
-		svg.line([(px, py), (px - 2, py + height * 0.09), (px + 2, py + height * 0.16)], "#4E4058", 1.4, 0.8)
-	for _ in range(9):
-		px, py = x + rng.uniform(-0.36, 0.34) * width, y - rng.uniform(0.05, 0.7) * height
-		svg.ellipse(px, py, 1.6, 1.2, rng.choice(("#EFE2D4", "#6E5F74", "#CDBBAE")))
-	svg.poly(shape, "none", "#4E4058", 1.8)
-	if cap == "grass":
-		top = [shape[2], shape[3], shape[4], jitter(0.14, -0.74), jitter(0.0, -0.8), jitter(-0.16, -0.72)]
-		svg.blob(top, "#8CBB66", "#4F7A48", 1.4, tension=0.7)
-		blades(svg, x - width * 0.14, y - height * 0.8, "#86B45E", rng, height * 0.14, 3)
-		blades(svg, x + width * 0.14, y - height * 0.84, "#74A254", rng, height * 0.12, 3)
-	elif cap == "snow":
-		top = [shape[1], shape[2], shape[3], shape[4], shape[5], jitter(0.3, -0.56), jitter(0.14, -0.7), jitter(-0.02, -0.52), jitter(-0.18, -0.68), jitter(-0.34, -0.5)]
-		svg.blob(top, "#F4F8FF", "#8FA3C4", 1.6, tension=0.6)
-		svg.curve([shape[3], shape[4], shape[5]], "#C9DAF0", 2.6)
 
 
 def shadow_dot(svg, x, y, rx, ry=None):

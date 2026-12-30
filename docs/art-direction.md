@@ -56,15 +56,38 @@ Os materiais são desenhados pelo gerador em coordenadas de face (parede, telhad
 - Telhado em fiadas de peças individuais, com borda espessa, beiral e sombra projetada na parede.
 - Base de pedra saliente, oclusão junto ao chão e sombra para sudeste em três camadas suaves.
 - Sem losango de contorno duro sob a edificação: o chão é uma mancha orgânica.
+- Grama, flores e pedrinhas do terreiro nunca são desenhadas sobre a edificação.
+
+## Árvores
+
+Três formas de copa (redonda, alta e pinheiro) com cachos de folhas em luz e sombra, tronco com casca e neve própria. A copa é cinza e recebe o tom da estação. As árvores usam escala 1,5 para poupar memória.
+
+## Inverno
+
+Cada edificação pode ter `level_<n>_winter.svg` ao lado de `level_<n>.svg`. O mapa carrega a versão de inverno só enquanto há neve e só das edificações colocadas.
 
 ## Rio
 
-O mapa desenha o rio a partir de um conjunto de células de água: `MapDefinition.water_cells` por padrão, ou `VillageMap.set_water_cells(cells)`. A borda do mapa conta como água.
+O mapa desenha o rio a partir de um conjunto de células de água: `MapDefinition.water_cells` por padrão, ou `VillageMap.set_water_cells(cells)`. Água que toca a borda do mapa continua para fora dele.
 
-`RiverShape` escolhe as peças pela máscara de vizinhos: margens retas, cantos externos arredondados e cantos internos. As margens norte e oeste mostram o barranco; as margens sul e leste mostram só a borda de grama. A terra mantém a própria cor e a grama recebe o tom da estação. As ondulações se movem apenas por posição e opacidade, sem redesenho.
+`RiverShape` contorna as células pelos pontos médios e suaviza a margem, de modo que um curso em diagonal vira uma curva. `RiverLayer` desenha a água, o barranco nas margens do fundo, a espuma e a franja de grama, que recebe o tom da estação. As ondulações se movem apenas por posição e opacidade, sem redesenho.
+
+## Cais
+
+Edificações em `VillageMap.waterfront_buildings` ganham um cais até a água do lado com mais células de água vizinhas. São dois desenhos (frente e fundo), espelhados para os outros dois lados.
 
 ## Montanha
 
 A montanha usa a mesma forma de interface: `VillageMap.set_mountain_cells(cells)`, preenchida por `MapDefinition.mountain_cells` quando o campo existir. Essas células bloqueiam construção e passagem.
 
-`MountainShape` monta um campo de altura com meia célula de resolução: a borda encosta no chão e a altura cresce para dentro. Cada célula é um `MountainTile` na camada ordenada das entidades, com facetas de luz, textura de rocha, rochedos pintados, pedras soltas na base e neve no inverno. Regiões com menos de duas células de largura ficam baixas.
+`MountainShape` monta um único campo de altura por maciço, com um ou dois picos, espigões radiais, um lado de luz e um de sombra. Cada célula é um `MountainTile` na camada ordenada das entidades. Pedras soltas e tufos ficam numa camada de chão, abaixo das edificações. A montanha só é redesenhada quando muda ou quando a neve entra ou sai.
+
+Edificações em `VillageMap.mountain_joined_buildings` (a mina) ao lado do maciço ganham um esporão de rocha na parte de trás do terreno delas. O esporão é só visual.
+
+## Entorno
+
+Fora do mapa o chão continua por `VillageMap.surround_cells` células, com árvores ao fundo e arbustos à frente, mais densos quanto mais longe.
+
+## Memória de textura
+
+Orçamento para `assets/buildings` e `assets/world` carregados ao mesmo tempo: 96 MB (RGBA8 com mipmaps). Os níveis são referenciados pelos dados e ficam carregados juntos; as versões de inverno, só quando em uso. Para reduzir: recortar as telas pelo conteúdo, carregar o nível pelo caminho em vez de referência direta nos dados, ou compressão de textura com perda.

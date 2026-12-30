@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://doipr5o0po65m"
-path="res://.godot/imported/river.svg-5d6444faca966d04f7cac752b4a55a3d.ctex"
+uid="uid://b08u8ufnbnltt"
+path="res://.godot/imported/river_wall.svg-11bb95fd7bd6781920e3d79a231df883.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/river.svg"
-dest_files=["res://.godot/imported/river.svg-5d6444faca966d04f7cac752b4a55a3d.ctex"]
+source_file="res://assets/world/river_wall.svg"
+dest_files=["res://.godot/imported/river_wall.svg-11bb95fd7bd6781920e3d79a231df883.ctex"]
 
 [params]
 

@@ -4,7 +4,7 @@ const SCENE: PackedScene = preload("res://src/presentation/village/village_scene
 const VILLAGER_SCENE: PackedScene = preload("res://src/presentation/villagers/villager_visual.tscn")
 const CATALOG: GameCatalog = preload("res://data/catalog.tres")
 const PATH_TEXTURE: Texture2D = preload("res://assets/world/path.svg")
-const RIVER_TEXTURE: Texture2D = preload("res://assets/world/river.svg")
+const PATH_WINTER_TEXTURE: Texture2D = preload("res://assets/world/path_winter.svg")
 const BUILDING_ART := "res://assets/buildings/%s/level_1.svg"
 const MAP_SIZE := Vector2i(14, 14)
 const CAMERA_CELL := Vector2(5.6, 5.6)
@@ -105,7 +105,7 @@ func _capture(size: Vector2i, zoom: float, season: SeasonDefinition) -> Image:
 	map.set_mountain_cells(_mountain())
 	map.sync(state)
 	map.set_season(season, true)
-	_add_path(map)
+	_add_path(map, season)
 	for index in VILLAGERS.size():
 		var villager := VILLAGER_SCENE.instantiate() as VillagerVisual
 		villager.position = GridProjection.cell_centre(VILLAGERS[index])
@@ -162,14 +162,18 @@ func _sample_state(catalog: GameCatalog) -> VillageState:
 	return state
 
 
-func _add_path(map: VillageMap) -> void:
+func _add_path(map: VillageMap, season: SeasonDefinition) -> void:
 	var cells := _path()
-	var dirt := TileLayer.new()
+	var shape := RiverShape.new(RiverShape.extended(cells, MAP_SIZE, map.surround_cells))
+	var snowy := season.requires_winter_clothes
+	var dirt := RiverLayer.new()
+	dirt.has_banks = false
 	map.add_child(dirt)
-	map.move_child(dirt, map.get_node("Entities").get_index())
-	dirt.show_tiles(cells, PATH_TEXTURE, Color.BURLYWOOD, map.tile_overlap)
-	var fringe := BankLayer.new()
+	map.move_child(dirt, map.get_node("River").get_index())
+	dirt.show_river(shape, PATH_WINTER_TEXTURE if snowy else PATH_TEXTURE)
+	var fringe := RiverLayer.new()
+	fringe.is_fringe = true
 	map.add_child(fringe)
 	map.move_child(fringe, dirt.get_index() + 1)
-	fringe.show_banks(cells, func(cell: Vector2i) -> bool: return cells.has(cell) or cell.x < 0, RIVER_TEXTURE, true)
+	fringe.show_river(shape, map.shore_fringe_texture)
 	fringe.self_modulate = (map.get_node("Ground") as Node2D).self_modulate

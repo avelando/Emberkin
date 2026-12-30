@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbdxkyp5747d6"
-path="res://.godot/imported/mountain_crags.svg-f0d0601344ec74dc0eb15e2198b8c595.ctex"
+uid="uid://bbufgjgy3nv34"
+path="res://.godot/imported/level_1_winter.svg-f1d5b1b148ca63552422adec7788ac3d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/mountain_crags.svg"
-dest_files=["res://.godot/imported/mountain_crags.svg-f0d0601344ec74dc0eb15e2198b8c595.ctex"]
+source_file="res://assets/buildings/fishing_house/level_1_winter.svg"
+dest_files=["res://.godot/imported/level_1_winter.svg-f1d5b1b148ca63552422adec7788ac3d.ctex"]
 
 [params]
 

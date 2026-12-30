@@ -71,6 +71,7 @@ class Svg:
 		self.clips = 0
 		self.paints = 0
 		self.weight = None
+		self.winter = False
 
 	def add(self, text):
 		self.items.append(text)

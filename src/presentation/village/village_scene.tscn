@@ -18,13 +18,21 @@
 [ext_resource type="Texture2D" path="res://assets/world/ground_patch.svg" id="ground_patch"]
 [ext_resource type="Texture2D" path="res://assets/world/decor.svg" id="decor"]
 [ext_resource type="Texture2D" path="res://assets/world/water_ripple.svg" id="ripple"]
-[ext_resource type="Texture2D" path="res://assets/world/river.svg" id="river"]
-[ext_resource type="Texture2D" path="res://assets/world/snow_house_level_1.svg" id="snow_house_1"]
-
+[ext_resource type="Texture2D" path="res://assets/world/river_wall.svg" id="river_wall"]
+[ext_resource type="Texture2D" path="res://assets/world/shore_fringe.svg" id="shore_fringe"]
 [ext_resource type="Texture2D" path="res://assets/world/rock_face.svg" id="rock_face"]
-[ext_resource type="Texture2D" path="res://assets/world/mountain_props.svg" id="mountain_props"]
-
-[ext_resource type="Texture2D" path="res://assets/world/mountain_crags.svg" id="mountain_crags"]
+[ext_resource type="Texture2D" path="res://assets/world/mountain_ledges.svg" id="mountain_ledges"]
+[ext_resource type="Texture2D" path="res://assets/world/mountain_scree.svg" id="mountain_scree"]
+[ext_resource type="Texture2D" path="res://assets/world/mountain_scree_winter.svg" id="mountain_scree_winter"]
+[ext_resource type="Texture2D" path="res://assets/world/bush.svg" id="bush"]
+[ext_resource type="Texture2D" path="res://assets/world/tree_canopy_b.svg" id="tree_canopy_b"]
+[ext_resource type="Texture2D" path="res://assets/world/tree_canopy_c.svg" id="tree_canopy_c"]
+[ext_resource type="Texture2D" path="res://assets/world/snow_tree_b.svg" id="snow_tree_b"]
+[ext_resource type="Texture2D" path="res://assets/world/snow_tree_c.svg" id="snow_tree_c"]
+[ext_resource type="Texture2D" path="res://assets/world/jetty_front.svg" id="jetty_front"]
+[ext_resource type="Texture2D" path="res://assets/world/jetty_front_winter.svg" id="jetty_front_winter"]
+[ext_resource type="Texture2D" path="res://assets/world/jetty_back.svg" id="jetty_back"]
+[ext_resource type="Texture2D" path="res://assets/world/jetty_back_winter.svg" id="jetty_back_winter"]
 
 [node name="VillageScene" type="Node2D"]
 script = ExtResource("scene")
@@ -38,21 +46,30 @@ ground_patch_texture = ExtResource("ground_patch")
 ground_decor_texture = ExtResource("decor")
 water_ripple_texture = ExtResource("ripple")
 mountain_rock_texture = ExtResource("rock_face")
-mountain_props_texture = ExtResource("mountain_props")
-mountain_crags_texture = ExtResource("mountain_crags")
-river_atlas_texture = ExtResource("river")
+mountain_ledges_texture = ExtResource("mountain_ledges")
+mountain_scree_texture = ExtResource("mountain_scree")
+mountain_scree_winter_texture = ExtResource("mountain_scree_winter")
+bush_texture = ExtResource("bush")
+river_wall_texture = ExtResource("river_wall")
+shore_fringe_texture = ExtResource("shore_fringe")
+waterfront_texture_front = ExtResource("jetty_front")
+waterfront_texture_front_winter = ExtResource("jetty_front_winter")
+waterfront_texture_back = ExtResource("jetty_back")
+waterfront_texture_back_winter = ExtResource("jetty_back_winter")
 water_texture = ExtResource("water")
 sapling_texture = ExtResource("sapling")
 stump_texture = ExtResource("stump")
 tree_trunk_texture = ExtResource("trunk")
 tree_canopy_texture = ExtResource("canopy")
 tree_snow_texture = ExtResource("snow_tree")
+tree_canopy_variants = Array[Texture2D]([ExtResource("tree_canopy_b"), ExtResource("tree_canopy_c")])
+tree_snow_variants = Array[Texture2D]([ExtResource("snow_tree_b"), ExtResource("snow_tree_c")])
 building_snow_textures = Dictionary[String, Texture2D]({
-"house_1": ExtResource("snow_house_1"),
 "house_2": ExtResource("snow_house"),
 "house_3": ExtResource("snow_house_3")
 })
 art_scale = 0.5
+tree_layer_scale = 1.3333334
 tile_overlap = 2.0
 building_art_offset = Vector2(0, 8)
 tree_art_offset = Vector2(0, -8)
