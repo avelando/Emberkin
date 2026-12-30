@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_output)
-	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd"]:
+	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_checkpoint"]:
 		if _only.is_empty() or _only.has(sheet):
 			await call("_sheet_" + sheet)
 	get_tree().quit()
@@ -244,3 +244,56 @@ func _capture(content: Node2D, size: Vector2i, file_name: String) -> void:
 	print("saved %s (%s)" % [file_name, error_string(error)])
 	viewport.queue_free()
 	await get_tree().process_frame
+
+
+func _sheet_eyes_checkpoint() -> void:
+	var cell := Vector2(330, 250)
+	var tones: Array[int] = [1, 4, 9]
+	var eyes := DATA.eye_styles.size()
+	var size := Vector2i(int(cell.x) * tones.size() + 900, int(cell.y) * eyes + 420)
+	var root := _page(size)
+	for column in tones.size():
+		_label(root, ["light skin", "medium skin", "darkest skin"][column], Vector2(150 + column * cell.x, 8), 24)
+		for row in eyes:
+			var values := [tones[column], 0, 2 if column < 2 else 1, row, row % DATA.eye_colors.size(), 0]
+			_head(root, values, Vector2(200 + column * cell.x, 190 + row * cell.y), 2.5)
+			var at := Vector2(cell.x * tones.size() + 70 + column * 90, 190 + row * cell.y)
+			_add(root, values, at, 1.0)
+			_add(root, values, at + Vector2(380, 0), 0.75)
+	for row in eyes:
+		_label(root, DATA.eye_styles[row], Vector2(12, 90 + row * cell.y), 22)
+	_label(root, "game size, zoom 1.0 and 0.75", Vector2(cell.x * tones.size() + 40, 8), 24)
+	var moods: Array[StringName] = [&"surprised", &"tired", &"sad"]
+	for index in moods.size():
+		_label(root, moods[index], Vector2(cell.x * tones.size() + 40 + index * 270, size.y - 36), 22)
+		var visual := _add(root, [1, 0, 2, 0, index * 2, 0], Vector2(cell.x * tones.size() + 140 + index * 270, size.y - 60), 2.5)
+		visual.set_expression(moods[index])
+	await _capture(root, size, "eyes_checkpoint.png")
+
+
+const CHECKPOINT_HAIR: Array[StringName] = [&"bob", &"long_wavy", &"short", &"afro", &"braids", &"ponytail"]
+const CHECKPOINT_ROW := 330
+
+
+func _sheet_hair_checkpoint() -> void:
+	var size := Vector2i(1700, CHECKPOINT_ROW * CHECKPOINT_HAIR.size() + 40)
+	var root := _page(size)
+	var titles := ["front", "back", "hat", "game 1.0 / 0.75", "silhouette front", "silhouette back"]
+	var columns: Array[float] = [160, 450, 740, 990, 1230, 1520]
+	for column in titles.size():
+		_label(root, titles[column], Vector2(columns[column] - 80, 6), 22)
+	for row in CHECKPOINT_HAIR.size():
+		var y := 340.0 + row * CHECKPOINT_ROW
+		var values := [[1, 3, 8, 5, 6, 0][row], DATA.hair_styles.find(CHECKPOINT_HAIR[row]), [5, 3, 2, 1, 8, 4][row], row, row, 0]
+		_add(root, values, Vector2(columns[0], y), 2.6)
+		_add(root, values, Vector2(columns[1], y), 2.6).set_facing(VillagerVisual.Facing.BACK)
+		_add(root, values, Vector2(columns[2], y), 2.6, [&"farmer", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner"][row])
+		_add(root, values, Vector2(columns[3] - 55, y), 1.0)
+		_add(root, values, Vector2(columns[3] + 55, y), 0.75)
+		for side in 2:
+			var shadow := _add(root, values, Vector2(columns[4 + side], y), 2.6)
+			if side == 1:
+				shadow.set_facing(VillagerVisual.Facing.BACK)
+			shadow.modulate = Color.BLACK
+		_label(root, CHECKPOINT_HAIR[row], Vector2(10, y - 30), 24)
+	await _capture(root, size, "hair_checkpoint_new.png")

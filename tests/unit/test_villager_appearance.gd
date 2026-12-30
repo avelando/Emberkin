@@ -150,6 +150,28 @@ func test_blinking_closes_only_the_villagers_own_eyes() -> void:
 	assert_true(_visual.get_part_texture(&"eye_iris") == null, "blink")
 
 
+func test_no_character_art_reaches_the_canvas_edge() -> void:
+	var paths := _art_paths(ART)
+	var clipped: PackedStringArray = []
+	for path in paths:
+		var image := (load(path) as Texture2D).get_image()
+		var used := image.get_used_rect()
+		if used.position.x <= 0 or used.position.y <= 0 or used.end.x >= image.get_width() or used.end.y >= image.get_height():
+			clipped.append(path)
+	assert_true(paths.size() > BODY_PARTS.size(), "art files were found")
+	assert_equal(clipped, PackedStringArray(), "clipped art")
+
+
+func _art_paths(folder: String) -> PackedStringArray:
+	var paths: PackedStringArray = []
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".svg"):
+			paths.append(folder.path_join(file))
+	for child in DirAccess.get_directories_at(folder):
+		paths.append_array(_art_paths(folder.path_join(child)))
+	return paths
+
+
 func _expect(missing: PackedStringArray, path: String) -> void:
 	if not ResourceLoader.exists(ART + path + ".svg"):
 		missing.append(path)
