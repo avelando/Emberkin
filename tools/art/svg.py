@@ -57,6 +57,11 @@ def ellipse_d(cx, cy, rx, ry):
 	)
 
 
+def stop_mark(offset, color, opacity=1.0):
+	extra = f' stop-opacity="{fmt(opacity)}"' if opacity < 1.0 else ""
+	return f'<stop offset="{fmt(offset)}" stop-color="{color}"{extra}/>'
+
+
 class Svg:
 	def __init__(self, x, y, width, height, scale):
 		self.view = (x, y, width, height)
@@ -139,7 +144,7 @@ class Svg:
 	def gradient(self, stops, x1=0, y1=0, x2=0, y2=1):
 		self.paints += 1
 		name = f"g{self.paints}"
-		marks = "".join(f'<stop offset="{fmt(o)}" stop-color="{c}"/>' for o, c in stops)
+		marks = "".join(stop_mark(*stop) for stop in stops)
 		self.defs.append(f'<linearGradient id="{name}" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">{marks}</linearGradient>')
 		return f"url(#{name})"
 

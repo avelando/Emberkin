@@ -1,7 +1,9 @@
 import buildings
 import characters
+import homestead
 import icons
 import outfits
+import terrain
 import world
 
 
@@ -24,5 +26,7 @@ def build_characters():
 if __name__ == "__main__":
 	build_characters()
 	buildings.build_buildings()
+	homestead.build_homestead()
+	terrain.build_terrain()
 	world.build_world()
 	icons.build_icons()
