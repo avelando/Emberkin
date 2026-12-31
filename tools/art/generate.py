@@ -1,11 +1,13 @@
 import accessories
 import buildings
+import cards
 import characters
 import faces
 import hair
 import holdings
 import homestead
 import icons
+import imports
 import interiors
 import trees
 import loads
@@ -45,3 +47,5 @@ if __name__ == "__main__":
 	trees.build_trees()
 	icons.build_icons()
 	svg.write_crops()
+	cards.build_cards()
+	imports.enable_mipmaps()

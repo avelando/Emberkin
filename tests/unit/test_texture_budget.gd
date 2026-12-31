@@ -11,6 +11,7 @@ const VILLAGE := {
 const EXTRA_HOUSE_LEVELS := 3
 const BYTES_PER_MB := 1048576.0
 const ENGINE_COUNTER_FACTOR := 4.0 / 3.0
+const CARD_WIDTH := 192
 
 
 func test_every_drawn_level_stays_within_its_footprint_budget() -> void:
@@ -36,8 +37,33 @@ func test_a_typical_village_fits_the_budget() -> void:
 		total += largest if largest > 0.0 else float(LEVEL_BUDGET_MB[footprint])
 	total += EXTRA_HOUSE_LEVELS * float(LEVEL_BUDGET_MB[3])
 	total += float(LEVEL_BUDGET_MB[6])
+	total += _cards_mb()
 	print("PERF typical village textures: %.1f MB of %.0f" % [total, BUDGET_MB])
 	assert_true(total <= BUDGET_MB, "%.1f MB" % total)
+
+
+func test_every_layered_level_has_a_small_card() -> void:
+	var cards := 0
+	for id: String in VILLAGE:
+		for number in range(1, 5):
+			var base := BuildingArt.LEVEL_PATH % [id, number]
+			if not ResourceLoader.exists(base + "_back.svg"):
+				continue
+			assert_true(ResourceLoader.exists(base + "_card.svg"), "%s %d has a card" % [id, number])
+			var card: Texture2D = load(base + "_card.svg")
+			cards += 1
+			assert_equal(card.get_width(), CARD_WIDTH, "%s %d card width" % [id, number])
+	print("PERF %d building cards: %.2f MB" % [cards, _cards_mb()])
+
+
+func _cards_mb() -> float:
+	var total := 0.0
+	for id: String in VILLAGE:
+		for number in range(1, 5):
+			var path := BuildingArt.LEVEL_PATH % [id, number] + "_card.svg"
+			if ResourceLoader.exists(path):
+				total += _stored_mb(load(path))
+	return total
 
 
 func _level_mb(id: String, number: int, footprint: int) -> float:
@@ -64,3 +90,18 @@ func _folder_mb(path: String) -> float:
 	for folder in DirAccess.get_directories_at(path):
 		total += _folder_mb(path.path_join(folder))
 	return total
+
+
+func test_map_art_is_imported_with_mipmaps() -> void:
+	for folder: String in ["res://assets/buildings", "res://assets/world"]:
+		_assert_mipmaps(folder)
+
+
+func _assert_mipmaps(path: String) -> void:
+	for file in DirAccess.get_files_at(path):
+		if file.ends_with(".svg.import"):
+			var settings := ConfigFile.new()
+			settings.load(path.path_join(file))
+			assert_true(settings.get_value("params", "mipmaps/generate", false), file + " has mipmaps")
+	for folder in DirAccess.get_directories_at(path):
+		_assert_mipmaps(path.path_join(folder))

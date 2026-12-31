@@ -52,6 +52,7 @@ const SCREE_COLUMNS := 3
 @export_group("Art placement")
 @export var art_scale := 1.0
 @export var tile_overlap := 0.0
+@export var underlay_color := Color("f2f2ef")
 @export var building_art_offset := Vector2.ZERO
 @export var tree_art_offset := Vector2(0.0, -16.0)
 @export var villager_hit_size := Vector2(56.0, 96.0)
@@ -95,6 +96,7 @@ var _spot_cells: Dictionary[Vector2i, int] = {}
 
 @onready var _ground: TileLayer = %Ground
 @onready var _ocean: Polygon2D = %Ocean
+@onready var _underlay: Polygon2D = %Underlay
 @onready var _beach: RiverLayer = %Beach
 @onready var _beach_grass: RiverLayer = %BeachGrass
 @onready var _sea: RiverLayer = %Sea
@@ -209,7 +211,16 @@ func _mouth_of(
 func _show_ocean(area: Rect2, is_island: bool) -> void:
 	_ocean.visible = is_island
 	_ocean.texture = sea_texture
-	_ocean.polygon = RiverLayer.to_screen(PackedVector2Array([
+	_ocean.polygon = _screen_outline(area)
+
+
+func _show_underlay(area: Rect2) -> void:
+	_underlay.color = ground_color if ground_texture == null else underlay_color
+	_underlay.polygon = _screen_outline(area)
+
+
+func _screen_outline(area: Rect2) -> PackedVector2Array:
+	return RiverLayer.to_screen(PackedVector2Array([
 		area.position, Vector2(area.end.x, area.position.y),
 		area.end, Vector2(area.position.x, area.end.y),
 	]))
@@ -242,6 +253,7 @@ func set_water_cells(cells: Array[Vector2i]) -> void:
 	var open: Array[Vector2i] = []
 	open.assign(dry.filter(func(cell: Vector2i) -> bool: return not _touches(cell, wet_ground)))
 	_ground.show_tiles(all_cells, ground_texture, ground_color, tile_overlap, ground_variant_textures)
+	_show_underlay(Rect2(Vector2.ZERO, size).grow(surround_cells))
 	_patches.show_scatter(open, ground_patch_texture)
 	_decor.show_scatter(open.filter(area.has_point), ground_decor_texture)
 	_river_water.show_river(_river, water_texture, river_wall_texture, water_color)
@@ -750,6 +762,7 @@ func _style_named(kind: StringName) -> TreeStyle:
 func _apply_tint() -> void:
 	modulate = _tint.ambient
 	_ground.self_modulate = _tint.ground
+	_underlay.self_modulate = _tint.ground
 	_patches.self_modulate = _tint.ground
 	_river_grass.self_modulate = _tint.ground
 	_beach_grass.self_modulate = _tint.ground

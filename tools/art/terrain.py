@@ -4,6 +4,7 @@ from svg import Svg, smooth_d, poly_d, ellipse_d
 from materials import tone, seeded, lerp, flower, pebble, blades, snow_blob, SHADE
 
 GRASS_BASE = "#F4F4F2"
+MIP_BACKING = 0.02
 GRASS_DARK = "#CCD1C2"
 GRASS_DEEP = "#B6BDAB"
 GRASS_LIGHT = "#FFFFFF"
@@ -44,6 +45,7 @@ def grass_tuft(svg, x, y, rng, height=8.0):
 def ground_tile(name, tufts, mounds, clovers):
 	svg = tile_canvas()
 	rng = seeded(name)
+	svg.poly([(-66, -34), (66, -34), (66, 34), (-66, 34)], GRASS_BASE, opacity=MIP_BACKING)
 	svg.poly(diamond(1.2), GRASS_BASE)
 	for _ in range(mounds):
 		x, y = inside(rng, 0.45)

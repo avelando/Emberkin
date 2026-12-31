@@ -1,6 +1,6 @@
 import math
 
-from materials import tone, seeded, wall_sw, wall_se, quad, stroke, boards, beam, box3, stonework, ground_patch, contact_shadow, cast_shadow, snow_blob, shadow_dot, leaves
+from materials import tone, seeded, wall_sw, wall_se, quad, stroke, boards, beam, box3, stonework, ground_patch, contact_shadow, cast_shadow, snow_blob, shadow_dot, leaves, shingles
 from homestead import Gabled, IRON, TIMBER, FRAME, ASHLAR, plank_door, window, chimney, barrel, sack, flowerpot, scarecrow, ground_decor, drifts, soil_bed, cabbage, fish, net, drying_rack, fish_barrel, rock_lump, rails, mine_cart, rubble_pile, cut_blocks
 from kit import ROOFS, block, walls, stone_base, hip_roof, dormer, lantern, lamp_post, flag, weathervane, crate, plank_stack, stone_stack, ingot_stack, log_pile, post
 from iso import at, SHADOW
@@ -35,35 +35,6 @@ def roof_of(svg, plan, height, rise, roof_name, rng, columns=14, snow=0.5):
 	return roof
 
 
-def cone(svg, u, v, base, radius, rise, roof_name):
-	palette, eave, barge, ridge = ROOFS[roof_name]
-	x, y = at(u, v, base)
-	ry = radius / 2
-	svg.path(f"M{x - radius} {y} Q{x - radius * 0.3} {y - rise * 0.5} {x} {y - rise} Q{x + radius * 0.3} {y - rise * 0.5} {x + radius} {y} A{radius} {ry} 0 0 1 {x - radius} {y} Z", palette[0], INK, 2.6)
-	for k in (0.3, 0.55, 0.78):
-		r = radius * (1 - k)
-		svg.path(f"M{x - r * 1.1} {y - rise * k * 0.85} A{r * 1.1} {r * 0.55} 0 0 0 {x + r * 1.1} {y - rise * k * 0.85}", "none", tone(palette[0], -0.3), 2.4)
-	svg.path(f"M{x} {y - rise} Q{x + radius * 0.3} {y - rise * 0.5} {x + radius} {y} A{radius} {ry} 0 0 1 {x} {y + ry} Z", SHADOW, opacity=0.18)
-	svg.circle(x, y - rise - 4, 5, barge, INK, 1.8)
-	if svg.winter:
-		snow_blob(svg, x, y - rise + 12, radius * 0.5, 9)
-	return x, y - rise - 6
-
-
-def turret(svg, rng, u, v, height, radius, roof_name, color):
-	x, y = at(u, v)
-	ry = radius / 2
-	body = f"M{x - radius} {y - height} L{x - radius} {y} A{radius} {ry} 0 0 0 {x + radius} {y} L{x + radius} {y - height} Z"
-	svg.path(body, color, INK, 2.6)
-	svg.path(f"M{x + radius * 0.25} {y - height} L{x + radius * 0.25} {y + ry * 0.9} A{radius} {ry} 0 0 0 {x + radius} {y} L{x + radius} {y - height} Z", SHADOW, opacity=0.2)
-	for h in (height * 0.36, height * 0.68):
-		svg.path(f"M{x - radius} {y - h} A{radius} {ry} 0 0 0 {x + radius} {y - h}", "none", TIMBER, 6.0)
-	for h in (height * 0.5, height * 0.84):
-		svg.ellipse(x - radius * 0.2, y - h + ry, 8, 11, "#FFCB66", INK, 2.0)
-	top = cone(svg, u, v, height, radius + 9, radius * 2.1, roof_name)
-	flag(svg, *top, "#FFD15C", 24, 24)
-
-
 def crane(svg, rng, u, v, height, reach=44):
 	x, y = at(u, v)
 	shadow_dot(svg, x, y, 22, 9)
@@ -82,22 +53,248 @@ def crane(svg, rng, u, v, height, reach=44):
 		snow_blob(svg, top[0], top[1] - 2, 14, 6)
 
 
+def front_gable(svg, rng, main, u0, u1, h0, h1, rise, roof_name, color, decorate=None):
+	palette, eave, barge, ridge = ROOFS[roof_name]
+	vf = main.q0 - 0.08
+	um, width, over = (u0 + u1) / 2, u1 - u0, 0.14
+
+	def valley(h):
+		start = main.q0 - main.over
+		return max(vf, start + (h - main.low) / (main.top - main.low) * (main.middle - start))
+
+	front = wall_sw(vf, u1)
+	svg.iso_poly([(u0, vf, h0), (u0, vf, h1), (u0, valley(h1), h1), (u0, valley(h0), h0)], tone(color, -0.26), INK, 2.0)
+	svg.poly([front(0, h0), front(0, h1), at(um, vf, h1 + rise), front(width, h1), front(width, h0)], color, INK, 2.2)
+	for t in (0.03, width - 0.03):
+		beam(svg, front, (t, h0), (t, h1), 7.0, TIMBER, rng)
+	beam(svg, front, (0.0, h0), (width, h0), 8.0, TIMBER, rng)
+	beam(svg, front, (0.0, h1), (width, h1), 7.0, TIMBER, rng)
+	if decorate:
+		decorate(front, width)
+	low = h1 - rise * over / (width / 2)
+	top = h1 + rise
+	for edge, shade in ((u1 + over, -0.24), (u0 - over, 0.0)):
+		def surface(s, d, out=0.0, edge=edge):
+			h = low + (top - low) * d
+			x, y = at(edge + (um - edge) * d, (vf - over) + (valley(h) - vf + over) * s, h)
+			return (x, y - out)
+		outline = [surface(0, 0), surface(0, 1), surface(1, 1), surface(1, 0)]
+		svg.poly(outline, tone(palette[0], shade - 0.3), INK, 2.4)
+		shingles(svg, surface, 4, 6, [tone(c, shade) for c in palette], rng)
+		svg.line([surface(0, 0), surface(1, 0)], tone(eave, shade), 8.0)
+	for edge in (u1 + over, u0 - over):
+		line = [at(edge, vf - over, low), at(um, vf - over, top)]
+		svg.line(line, tone(barge, -0.55), 11.0)
+		svg.line(line, barge, 7.0)
+	ridge_line = [at(um, vf - over, top), at(um, valley(top), top)]
+	svg.line(ridge_line, tone(ridge, -0.55), 11.0)
+	svg.line(ridge_line, ridge, 7.0)
+	if svg.winter:
+		snow_blob(svg, *at(um, vf + 0.1, top + 3), 20, 8)
+
+
+def balcony(svg, rng, u0, u1, v, h, depth=0.34):
+	for u in (u0 + 0.08, u1 - 0.08):
+		svg.iso_line([(u, v, h - 30), (u, v - depth + 0.04, h - 7)], INK, 8)
+		svg.iso_line([(u, v, h - 30), (u, v - depth + 0.04, h - 7)], TIMBER, 4.6)
+	box3(svg, u0, u1, v - depth, v, h - 8, h, "#B5754A", INK, 2.0)
+	count = max(2, round((u1 - u0) / 0.19))
+	rail = [(u0 + (u1 - u0) * i / count, v - depth) for i in range(count + 1)]
+	for u, w in rail + [(u0, v - depth / 2)]:
+		svg.iso_line([(u, w, h), (u, w, h + 26)], INK, 6)
+		svg.iso_line([(u, w, h), (u, w, h + 26)], "#FFF0CF", 3.2)
+	svg.iso_line([(u0, v, h + 27), (u0, v - depth, h + 27), (u1, v - depth, h + 27)], INK, 8)
+	svg.iso_line([(u0, v, h + 27), (u0, v - depth, h + 27), (u1, v - depth, h + 27)], "#A56A43", 4.6)
+	if svg.winter:
+		snow_blob(svg, *at((u0 + u1) / 2, v - depth, h + 29), 26, 5)
+
+
+def lean_roof(svg, rng, plan, low, high, roof_name, columns=8):
+	palette, eave, barge, ridge = ROOFS[roof_name]
+	u0, u1, v0, v1 = plan
+	over = 0.12
+
+	def surface(s, d, out=0.0):
+		x, y = at(u1 + over - (u1 - u0 + 2 * over) * s, v0 - over + (v1 - v0 + over) * d, low + (high - low) * d)
+		return (x, y + 5 * 4 * d * (1 - d) - out)
+
+	outline = [surface(0, 0), surface(1, 0), surface(1, 1), surface(0, 1)]
+	svg.poly(outline, tone(palette[0], -0.35), INK, 2.6)
+	shingles(svg, surface, 5, columns, palette, rng)
+	front = [surface(i / 8, 0.0) for i in range(9)]
+	svg.poly(front + [(x, y + 10) for x, y in reversed(front)], eave, tone(eave, -0.5), 2.0)
+	for line in ([surface(1, 0), surface(1, 1)], [surface(0, 1), surface(1, 1)]):
+		svg.line(line, tone(barge, -0.55), 10.0)
+		svg.line(line, barge, 6.4)
+	if svg.winter:
+		cap = [surface(i / 10, 0.5 + (0.08 if i % 2 else -0.04)) for i in range(11)]
+		svg.blob(cap + [surface(1, 1), surface(0, 1)], "#F4F8FF", "#A9B8D8", 2.2, tension=0.5)
+
+
+def sawtooth_roof(svg, rng, plan, height, rise, teeth, roof_name):
+	palette, eave, barge, ridge = ROOFS[roof_name]
+	u0, u1, v0, v1 = plan
+	step = (u1 - u0) / teeth
+	for i in reversed(range(teeth)):
+		a, b = u0 + i * step, u0 + (i + 1) * step
+		front = [(a, v0, height), (b, v0, height + rise), (b, v0, height)]
+		svg.iso_poly(front, "#F0DDBE", INK, 2.4)
+		svg.iso_poly([(a + step * 0.42, v0 - 0.01, height + 8), (b - 0.09, v0 - 0.01, height + rise - 20), (b - 0.09, v0 - 0.01, height + 8)], "#8FD0E8", INK, 2.2)
+		svg.iso_line([(b - 0.09, v0 - 0.02, height + rise - 30), (a + step * 0.6, v0 - 0.02, height + 12)], "#FFFFFF", 3.0, 0.8)
+
+		def surface(s, d, out=0.0, a=a, b=b):
+			x, y = at(a - 0.06 + (b - a + 0.06) * d, v1 + 0.1 - (v1 - v0 + 0.24) * s, height - 4 + (rise + 4) * d)
+			return (x, y - out)
+
+		svg.poly([surface(0, 0), surface(1, 0), surface(1, 1), surface(0, 1)], tone(palette[0], -0.35), INK, 2.6)
+		shingles(svg, surface, 3, 8, palette, rng)
+		svg.line([surface(0, 0), surface(1, 0)], eave, 8.0)
+		top = [surface(0, 1), surface(1, 1)]
+		svg.line(top, tone(barge, -0.55), 12.0)
+		svg.line(top, barge, 8.0)
+		svg.line([surface(1, 0), surface(1, 1)], tone(barge, -0.55), 9.0)
+		svg.line([surface(1, 0), surface(1, 1)], barge, 5.4)
+		if svg.winter:
+			cap = [surface(k / 8, 0.55 + (0.1 if k % 2 else -0.05)) for k in range(9)]
+			svg.blob(cap + [surface(1, 1), surface(0, 1)], "#F4F8FF", "#A9B8D8", 2.0, tension=0.5)
+	beam(svg, wall_sw(v0, u1), (0.0, height - 2), (u1 - u0, height - 2), 9.0, TIMBER, rng)
+
+
+def smokestack(svg, u, v, base, top, radius=13):
+	x, low = at(u, v, base)
+	high = low - (top - base)
+	body = f"M{x - radius} {high} L{x - radius} {low} A{radius} {radius / 2} 0 0 0 {x + radius} {low} L{x + radius} {high} Z"
+	svg.path(body, "#7E7482", INK, 2.4)
+	svg.path(f"M{x + 3} {high} h{radius - 3} v{top - base} h{3 - radius} Z", SHADOW, opacity=0.25)
+	for k in (0.55, 0.8):
+		svg.path(f"M{x - radius} {low - (top - base) * k} A{radius} {radius / 2} 0 0 0 {x + radius} {low - (top - base) * k}", "none", IRON, 4.0)
+	svg.ellipse(x, high, radius + 5, radius / 2 + 3, "#C9614A", INK, 2.2)
+	svg.ellipse(x, high - 1, radius - 2, radius / 3, "#3A2233")
+	for dx, dy, r in ((4, -16, 9), (13, -31, 12), (27, -45, 15)):
+		svg.circle(x + dx, high + dy, r, "#F4F0EA", "#A9A0AA", 1.6)
+
+
+def guarded_blade(svg, x, y, radius):
+	saw_blade(svg, x, y, radius)
+	reach = radius * 1.34
+	hood = f"M{x - reach} {y - 1} A{reach} {reach} 0 0 1 {x + reach} {y - 1}"
+	svg.path(hood, "none", INK, 10.0)
+	svg.path(hood, "none", "#C9925F", 6.0)
+	svg.path(f"M{x - reach - 3} {y + radius * 0.55} L{x + reach + 3} {y + radius * 0.55 + 6} L{x + reach + 3} {y + radius * 1.35 + 6} L{x - reach - 3} {y + radius * 1.35} Z", "#A56A43", INK, 2.2)
+
+
+def gantry(svg, rng, v, height, level):
+	for u in (0.5, 3.5):
+		for dv in (-0.28, 0.28):
+			line = [at(u, v + dv), at(u, v, height)]
+			svg.line(line, INK, 13)
+			svg.line(line, "#A56A43", 8.5)
+		svg.iso_line([(u, v - 0.17, height * 0.42), (u, v + 0.17, height * 0.42)], TIMBER, 6.0)
+	beam_line = [at(3.72, v, height), at(0.28, v, height)]
+	svg.line(beam_line, INK, 19)
+	svg.line(beam_line, "#C9925F", 13)
+	svg.line([(x, y - 3) for x, y in beam_line], "#E6B184", 3.0)
+	x, y = at(1.75, v, height)
+	svg.path(f"M{x - 14} {y - 8} h28 v17 h-28 Z", IRON, INK, 2.2)
+	drop = 46
+	svg.line([(x, y + 8), (x, y + drop)], INK, 4.0)
+	svg.line([(x, y + drop), (x - 24, y + drop + 18)], INK, 2.6)
+	svg.line([(x, y + drop), (x + 24, y + drop + 18)], INK, 2.6)
+	size = 24 + level * 3
+	svg.path(f"M{x - size} {y + drop + 14} L{x} {y + drop + 2} L{x + size} {y + drop + 14} L{x} {y + drop + 27} Z", "#E3D9CC", INK, 2.2)
+	svg.path(f"M{x - size} {y + drop + 14} L{x} {y + drop + 27} L{x} {y + drop + 49} L{x - size} {y + drop + 36} Z", "#C9BFB8", INK, 2.2)
+	svg.path(f"M{x} {y + drop + 27} L{x + size} {y + drop + 14} L{x + size} {y + drop + 36} L{x} {y + drop + 49} Z", "#9E949C", INK, 2.2)
+	if level >= 2:
+		wx, wy = at(0.5, v - 0.12, height * 0.55)
+		svg.circle(wx, wy, 15 + level * 3, "none", INK, 8)
+		svg.circle(wx, wy, 15 + level * 3, "none", "#C9925F", 4.4)
+		for k in range(4):
+			angle = math.pi * k / 4
+			dx, dy = math.cos(angle) * (14 + level * 3), math.sin(angle) * (14 + level * 3)
+			svg.line([(wx - dx, wy - dy), (wx + dx, wy + dy)], "#8E5D3E", 3.2)
+	if level >= 3:
+		for u in (0.5, 3.5):
+			flag(svg, *at(u, v, height), "#FFD15C", 26, 34)
+	if svg.winter:
+		for u in (0.7, 2.6):
+			snow_blob(svg, *at(u, v, height + 9), 24, 6)
+
+
+def scaffold(svg, rng, u0, u1, v, height):
+	for u in (u0, u1):
+		svg.iso_line([(u, v, 0), (u, v, height)], INK, 10)
+		svg.iso_line([(u, v, 0), (u, v, height)], "#C9925F", 6)
+	for h in (height * 0.5, height * 0.9):
+		box3(svg, u0 - 0.06, u1 + 0.06, v - 0.12, v + 0.12, h - 7, h, "#D9AA70", "#6E4430", 1.8)
+	svg.iso_line([(u0, v, 6), (u1, v, height * 0.45)], "#8E5D3E", 4.6)
+	for offset in (0.0, 0.16):
+		svg.iso_line([(u0 - 0.18 + offset, v - 0.34, 0), (u0 - 0.02 + offset, v - 0.12, height * 0.5 + 16)], INK, 6)
+		svg.iso_line([(u0 - 0.18 + offset, v - 0.34, 0), (u0 - 0.02 + offset, v - 0.12, height * 0.5 + 16)], "#A56A43", 3.4)
+	for k in range(1, 6):
+		h = (height * 0.5 + 16) * k / 6
+		shift = 0.16 * k / 6
+		depth = v - 0.34 + 0.22 * k / 6
+		svg.iso_line([(u0 - 0.18 + shift, depth, h), (u0 - 0.02 + shift, depth, h)], "#A56A43", 3.4)
+
+
+def clock_face(svg, front, width, height):
+	x, y = front(width / 2, height, 0.02)
+	svg.circle(x, y, 20, "#8E5D3E", INK, 2.4)
+	svg.circle(x, y, 15, "#FFF3DC", INK, 1.6)
+	for i in range(12):
+		angle = math.tau * i / 12
+		svg.circle(x + math.cos(angle) * 11.5, y + math.sin(angle) * 11.5, 1.2, INK)
+	svg.line([(x, y), (x, y - 10)], INK, 3.0)
+	svg.line([(x, y), (x + 7, y + 3)], INK, 3.0)
+
+
+def big_doors(svg, rng, front, t0, t1, height, color):
+	quad(svg, front, t0 - 0.08, t1 + 0.08, 0, height + 9, "#F6E4C4", INK, 2.4)
+	quad(svg, front, t0, t1, 0, height, "#4A2A22", INK, 1.8)
+	middle = (t0 + t1) / 2
+	for a, b in ((t0 + 0.02, middle - 0.012), (middle + 0.012, t1 - 0.02)):
+		boards(svg, front, a, b, 1, height - 3, 0.13, color, rng, out=0.025, nails=False)
+		quad(svg, front, a, b, 1, height - 3, "none", "#F6E4C4", 4.4, out=0.025)
+		stroke(svg, front, ((a, 3), (b, height - 5)), "#F6E4C4", 4.4, out=0.025)
+	for t in (middle - 0.09, middle + 0.09):
+		x, y = front(t, height * 0.46, 0.04)
+		svg.circle(x, y, 4.2, "#FFD15C", INK, 1.4)
+
+
+def closed_walls(svg, rng, plan, height, color):
+	u0, u1, v0, v1 = plan
+	for surface, length, shade in ((wall_se(u0, v0), v1 - v0, -0.22), (wall_sw(v0, u1), u1 - u0, 0.0)):
+		quad(svg, surface, 0, length, 0, height, tone(color, shade - 0.1), INK, 2.2)
+		boards(svg, surface, 0, length, 0, height, 0.17, tone(color, shade), rng)
+		for t in (0.04, length - 0.04):
+			beam(svg, surface, (t, 0), (t, height), 9.0, tone(TIMBER, shade), rng)
+		beam(svg, surface, (0, height - 4), (length, height - 4), 10.0, tone(TIMBER, shade), rng)
+
+
+def awning(svg, height, level, plan, palette):
+	u0, u1, v0, v1 = plan
+	front = wall_sw(v0 - 0.16, u1)
+	for i in range(12):
+		t = i * (u1 - u0) / 12
+		a, b = front(t, height - 12), front(t + (u1 - u0) / 12, height - 12)
+		color = palette[0] if i % 2 else "#FFF0CF"
+		svg.path(f"M{a[0]} {a[1]} Q{(a[0] + b[0]) / 2} {(a[1] + b[1]) / 2 + 13 + level * 2} {b[0]} {b[1]} Z", color, tone(color, -0.55), 1.6)
+
+
 def house_beds(level):
-	beds = []
 	if level <= 2:
-		beds = [("v", 1.15, 1.62, 1), ("v", 0.45, 1.62, 0), ("u", 1.62, 1.24, 2), ("u", 1.62, 0.62, 3)]
-	elif level == 3:
-		beds = [("v", 0.95, 1.82, 1), ("v", 0.35, 1.82, 0), ("u", 1.82, 1.1, 2), ("u", 1.82, 0.5, 3)]
-	else:
-		beds = [("v", 1.44, 1.82, 2), ("v", 0.86, 1.82, 1), ("v", 0.28, 1.82, 0), ("u", 1.82, 1.1, 3), ("u", 1.82, 0.5, 0)]
-	bunked = {1: 0, 2: 2, 3: 4, 4: 5}[level]
-	placed = []
-	for index, (axis, u, v, color) in enumerate(beds):
-		size = (0.44 if level <= 2 else 0.42, 0.96) if axis == "v" else (0.96, 0.44 if level <= 2 else 0.42)
-		if level <= 2:
-			size = (0.44, 0.96) if axis == "v" else (0.95, 0.44)
-		placed.append((axis, u, u + size[0], v, v + size[1], color, index < bunked))
-	return placed
+		return [
+			("v", 1.15, 1.59, 1.62, 2.58, 1, 1), ("v", 0.45, 0.89, 1.62, 2.58, 0, 2),
+			("u", 1.62, 2.57, 1.24, 1.68, 2, 2), ("u", 1.62, 2.57, 0.62, 1.06, 3, 1),
+		]
+	stacks = 3 if level == 4 else 2
+	return [
+		("u", 0.3, 1.26, 2.3, 2.72, 0, stacks), ("u", 1.36, 2.32, 2.3, 2.72, 1, 2),
+		("v", 2.34, 2.76, 1.2, 2.16, 2, stacks), ("v", 2.34, 2.76, 0.16, 1.12, 3, 2),
+	]
+
+
+BUNK_STEP = 46
 
 
 HOUSE = {
@@ -120,12 +317,12 @@ def house_back(level, winter):
 	inner_walls(svg, rng, plan, min(spec["wall"], 140), "#EBD3A8" if level < 4 else "#F3DCC0", "#B57B4E" if level < 4 else "#9C6B8A")
 	rug(svg, 0.5, 1.6, 0.5, 1.6, ("#C8505A", "#4F93A0", "#8E6BA8")[level - 2])
 	fireplace(svg, rng, u1, v1 - 0.6, v1 - 0.08)
-	for axis, a, b, c, d, color, bunk in house_beds(level):
-		bed(svg, a, b, c, d, BLANKETS[color], 0, axis)
-		if bunk:
-			for u, v in ((a, c), (b, c), (a, d), (b, d)):
-				box3(svg, u - 0.025, u + 0.025, v - 0.025, v + 0.025, 0, 88, "#8E5D3E", INK, 1.5)
-			bed(svg, a, b, c, d, BLANKETS[(color + 2) % 4], 56, axis)
+	for axis, a, b, c, d, color, stacks in sorted(house_beds(level), key=lambda item: -(item[1] + item[3])):
+		for tier in range(stacks):
+			if tier:
+				for u, v in ((a, c), (b, c), (a, d), (b, d)):
+					box3(svg, u - 0.022, u + 0.022, v - 0.022, v + 0.022, 0 if tier == 1 else BUNK_STEP, tier * BUNK_STEP + 26, "#8E5D3E", INK, 1.5)
+			bed(svg, a, b, c, d, BLANKETS[(color + tier * 2 + tier // 2) % 4], tier * BUNK_STEP, axis)
 	table(svg, 0.62, 1.1, 0.62, 1.1)
 	x, y = at(0.86, 0.86, 34)
 	svg.ellipse(x, y - 2, 10, 5.5, "#E8A45A", INK, 1.6)
@@ -164,7 +361,7 @@ def house_front(level, winter):
 	rng = seeded(f"house_front{level}")
 	roof = block(svg, rng, plan, wall, rise, spec["roof"], 2 if level < 4 else 3, "u", "plaster", spec["color"], house_openings(svg, rng, level, plan, spec["door"]), 9, 15, 0.14, 0, 0.5)
 	chimney(svg, roof, 1.95, (v0 + v1) / 2 - 0.45, 0.28, wall + rise + 22, rng)
-	for k, u in enumerate((1.05, 2.15)[: level - 1] if level < 4 else (2.15, 1.3)):
+	for k, u in enumerate((1.05, 2.15)[: level - 1] if level < 4 else (2.2,)):
 		dormer(svg, rng, u, v0 + 0.2, wall + 18, spec["roof"])
 	if level >= 2:
 		palette = ROOFS["ochre" if level < 4 else "slate"][0]
@@ -178,7 +375,10 @@ def house_front(level, winter):
 		if winter:
 			svg.iso_line([(door + 0.4, v0 - 0.1, DOOR + 22), (door - 0.4, v0 - 0.1, DOOR + 22)], "#F4F8FF", 8.0)
 	if level >= 4:
-		turret(svg, rng, u0 + 0.12, v1 - 0.3, wall + 100, 34, "slate", "#FBEBD0")
+		def bay(face, width):
+			window(svg, face, width / 2 - 0.22, width / 2 + 0.22, 144, 186, rng, shutters="#6B9C78", rise=14)
+		front_gable(svg, rng, roof, 0.12, 1.5, 114, 216, 74, spec["roof"], "#FBEBD0", bay)
+		balcony(svg, rng, 0.12, 1.5, v0 - 0.08, 130)
 		lamp_post(svg, u1 + 0.02, v0 - 0.12, 72)
 	ground_decor(svg, rng, ((u1 + 0.14, 0.5), (0.1, 1.9), (0.9, 0.08)), ((0.16, 0.7, "#FFF0D0"), (2.5, 0.1, "#F4A0B0")))
 	barrel(svg, 0.14, 2.3, 13, 29, rng, "#6FA8C9")
@@ -200,20 +400,18 @@ def house_walls(level, winter):
 def house_record(level):
 	spec = HOUSE[level]
 	rest = []
-	for axis, a, b, c, d, color, bunk in house_beds(level):
+	for axis, a, b, c, d, color, stacks in house_beds(level):
 		pillow = ((a + b) / 2, d - 0.185) if axis == "v" else (b - 0.185, (c + d) / 2)
-		rest.append((*pillow, 29, axis))
-		if bunk:
-			rest.append((*pillow, 85, axis))
+		rest.extend((*pillow, 29 + tier * BUNK_STEP, axis) for tier in range(stacks))
 	record("house", level, 3, spec["plan"], (spec["door"], spec["plan"][2]), rest=rest)
 
 
 YARD = (0.3, 3.7, 0.3, 3.7)
-STATIONS = ((2.85, 2.9), (1.45, 2.9), (3.0, 1.55), (1.55, 1.55), (2.25, 2.15))
+STATIONS = ((2.9, 1.95), (1.4, 1.95), (3.0, 1.05), (1.6, 1.05), (2.2, 1.5))
 
 
 def shop_roof_plan(name):
-	return (0.3, 3.7, 2.45, 3.7) if name == "stockyard" else (0.3, 3.7, 2.1, 3.7)
+	return (0.3, 3.7, 2.25 if name == "stockyard" else 2.3, 3.7)
 
 
 def shop_height(level):
@@ -308,6 +506,7 @@ GOODS = {
 }
 SHOP_ROOF = {"warehouse": "ochre", "stockyard": "slate", "lumber_hut": "moss", "sawmill": "sand", "builder_workshop": "crimson"}
 SHOP_WOOD = {"warehouse": "#8E6B3E", "stockyard": "#5E6B85", "lumber_hut": "#5F7F4F", "sawmill": "#B5754A", "builder_workshop": "#A8434E"}
+SHOP_DOORS = {"warehouse": 2.4, "lumber_hut": 2.82}
 SLOTS = {"warehouse": (0, 0, 0), "stockyard": (0, 0, 0), "lumber_hut": (3, 4, 5), "sawmill": (2, 3, 4), "builder_workshop": (3, 4, 5)}
 
 
@@ -354,55 +553,114 @@ def shop_frame(svg, rng, name, height, plan):
 	beam(svg, side, (0, height - 4), (length, height - 4), 9.0, TIMBER, rng)
 
 
-def shop_front(name, level, winter):
-	plan = shop_roof_plan(name)
+def warehouse_front(svg, rng, level, plan):
 	u0, u1, v0, v1 = plan
 	height, rise = shop_height(level)
+	closed_walls(svg, rng, plan, height, "#A9784A")
+	front = wall_sw(v0, u1)
+	big_doors(svg, rng, front, 0.82, 1.78, 98, "#B5754A")
+	window(svg, front, 0.24, 0.6, 46, 86, rng, rise=12, lit=0.7)
+	roof = roof_of(svg, plan, height, rise, "ochre", rng)
+	if level >= 2:
+		def loft(face, width):
+			quad(svg, face, width / 2 - 0.26, width / 2 + 0.26, height + 2, height + 48, "#4A2A22", "#F6E4C4", 4.0)
+			for t, lean in ((width / 2 - 0.42, -1), (width / 2 + 0.42, 1)):
+				quad(svg, face, t - 0.13, t + 0.13, height + 2, height + 46, "#B5754A", INK, 2.0, out=0.03)
+				stroke(svg, face, ((t - 0.12, height + 4), (t + 0.12, height + 44)), "#F6E4C4", 3.0, out=0.03)
+		front_gable(svg, rng, roof, 1.75, 3.05, height - 8, height + 56, 46, "ochre", "#F0DDBE", loft)
+		tip = at(2.4, v0 - 0.08, height + 66)
+		end = at(2.4, v0 - 0.62, height + 66)
+		svg.line([tip, end], INK, 11)
+		svg.line([tip, end], TIMBER, 7)
+		svg.line([end, (end[0], end[1] + 26)], "#E9D5B5", 2.6)
+		sack(svg, end[0], end[1] + 55, "#D8B98C", rng)
+	if level >= 3:
+		for u, v in ((1.2, 1.55), (0.35, 1.55)):
+			post(svg, u, v, 74, "#A56A43", 0.055)
+		crate(svg, 0.42, 1.75, 0.38, 26)
+		sack(svg, *at(1.0, 1.95), "#E8CFA0", rng)
+		lean_roof(svg, rng, (0.3, 1.22, 1.55, v0), 76, 108, "cocoa", 4)
+
+
+def stockyard_front(svg, rng, level, plan):
+	u0, u1, v0, v1 = plan
+	low = 74 + level * 8
+	for u in (u1, (u0 + u1) / 2, u0):
+		post(svg, u, 2.7, low, "#A56A43", 0.06)
+	lean_roof(svg, rng, (u0, u1, 2.7, v1), low, low + 46 + level * 8, "slate", 12)
+	gantry(svg, rng, v0, 150 + level * 26, level)
+
+
+def lumber_front(svg, rng, level, plan):
+	u0, u1, v0, v1 = plan
+	cabin = (1.95, u1, v0, v1)
+
+	def openings(front, side, width, depth):
+		plank_door(svg, front, width / 2 - 0.3, width / 2 + 0.3, 98, "#8E6B3E", rng, 15)
+		window(svg, side, depth * 0.3, depth * 0.3 + 0.4, 40, 76, rng, rise=10, lit=0.7)
+
+	block(svg, rng, cabin, 104, 82 + level * 22, "moss", min(level, 3), "v", "logs", "#B57B4E", openings, 6 + level, 9, 0.14, 0, 0.5)
+	x, y = at((cabin[0] + cabin[1]) / 2, v0 - 0.1, 158 + level * 12)
+	for side in (-1, 1):
+		svg.line([(x - 26 * side, y + 20), (x + 20 * side, y - 18)], INK, 9)
+		svg.line([(x - 26 * side, y + 20), (x + 20 * side, y - 18)], "#C9925F", 5)
+		svg.path(f"M{x + 14 * side} {y - 24} Q{x + 36 * side} {y - 30} {x + 32 * side} {y - 6} L{x + 20 * side} {y - 12} Z", "#C9CFD6", INK, 2.0)
+	if level >= 3:
+		for u in (1.85, 0.35):
+			post(svg, u, 2.75, 70, "#A56A43", 0.055)
+		log_pile(svg, 0.6, 2.85, 3, 5, 0.75, 10)
+		lean_roof(svg, rng, (0.3, 1.9, 2.75, v1), 74, 118, "cocoa", 7)
+	if level >= 2:
+		crane(svg, rng, 0.42, v0 - 0.05, 112 + level * level * 11, -18)
+		tip = at(0.42, v0 - 0.05, 112 + level * level * 11)
+		end = (tip[0] - 18 * -1, tip[1] + 8)
+		log_at = (end[0], end[1] + 56)
+		svg.line([(log_at[0] - 34, log_at[1] - 8), (log_at[0] + 34, log_at[1] + 8)], INK, 25)
+		svg.line([(log_at[0] - 34, log_at[1] - 8), (log_at[0] + 34, log_at[1] + 8)], "#A56A43", 19)
+		svg.ellipse(log_at[0] - 34, log_at[1] - 8, 8, 10, "#E3B584", INK, 2.0)
+
+
+def sawmill_front(svg, rng, level, plan):
+	u0, u1, v0, v1 = plan
+	height, rise = 94 + level * 16, 66 + level * 10
+	shop_frame(svg, rng, "sawmill", height, plan)
+	if level >= 2:
+		smokestack(svg, 2.0, v1 - 0.2, height, height + rise + 70 + level * 14)
+	if level >= 3:
+		smokestack(svg, 3.15, v1 - 0.2, height, height + rise + 90, 10)
+	sawtooth_roof(svg, rng, plan, height, rise, 2 if level == 1 else 3, "sand")
+	x, y = at(u0, v0 + 0.5, 56)
+	guarded_blade(svg, x + 6, y, 13 + level * 3)
+
+
+def builder_front(svg, rng, level, plan):
+	u0, u1, v0, v1 = plan
+	height, rise = shop_height(level)
+	shop_frame(svg, rng, "builder_workshop", height, plan)
+	roof = roof_of(svg, plan, height, rise, "crimson", rng)
+	awning(svg, height, level, plan, ROOFS["crimson"][0])
+	if level == 2:
+		dormer(svg, rng, 2.0, v0 + 0.2, height + 14, "crimson")
+	if level >= 2:
+		crane(svg, rng, 0.45, 1.6, height + 20 + level * 22, 34 + level * 8)
+	if level >= 3:
+		front_gable(svg, rng, roof, 1.45, 2.75, height - 6, height + 66, 44, "crimson", "#FBEBD0", lambda face, width: clock_face(svg, face, width, height + 38))
+		scaffold(svg, rng, 3.05, 3.72, v0 - 0.04, height + 24)
+
+
+SHOP_FRONTS = {
+	"warehouse": warehouse_front,
+	"stockyard": stockyard_front,
+	"lumber_hut": lumber_front,
+	"sawmill": sawmill_front,
+	"builder_workshop": builder_front,
+}
+
+
+def shop_front(name, level, winter):
 	svg = canvas(4, winter)
 	rng = seeded(f"{name}_front{level}")
-	shop_frame(svg, rng, name, height, plan)
-	roof = roof_of(svg, plan, height, rise, SHOP_ROOF[name], rng)
-	palette = ROOFS[SHOP_ROOF[name]][0]
-	if level >= 2:
-		if name in ("warehouse", "builder_workshop"):
-			dormer(svg, rng, 2.0, v0 + 0.2, height + 14, SHOP_ROOF[name])
-		elif name == "sawmill":
-			chimney(svg, roof, 1.0, (v0 + v1) / 2 - 0.45, 0.32, height + rise + 30, rng)
-	if name == "warehouse":
-		if level >= 2:
-			x, y = at(u0, (v0 + v1) / 2, height - 8)
-			svg.line([(x, y), (x + 30, y + 4)], INK, 9)
-			svg.line([(x + 28, y + 4), (x + 28, y + 40)], "#E9D5B5", 2.4)
-			sack(svg, x + 28, y + 68, "#D8B98C", rng)
-		if level >= 3:
-			turret(svg, rng, u0 + 0.3, v0 + 0.25, height + rise + 40, 36, "ochre", "#F0DDBE")
-	elif name == "stockyard":
-		if level >= 2:
-			crane(svg, rng, 0.45, 1.1, height + 40 + level * 14, 40 + level * 8)
-		if level >= 3:
-			crane(svg, rng, 3.45, 2.35, height + 70, 40)
-	elif name == "lumber_hut":
-		x, y = at((u0 + u1) / 2, v0 - 0.1, height - 30)
-		saw_blade(svg, x, y, 17)
-		if level >= 2:
-			crane(svg, rng, 0.45, 1.3, height + 30 + level * 12, 40)
-		if level >= 3:
-			turret(svg, rng, u0 + 0.3, v1 - 0.4, height + rise + 50, 30, "moss", "#C9925F")
-	elif name == "sawmill":
-		x, y = at(u0, v0 + 0.45, 70)
-		saw_blade(svg, x + 6, y, 24 + level * 7)
-		if level >= 3:
-			chimney(svg, roof, 2.6, (v0 + v1) / 2 - 0.45, 0.32, height + rise + 44, rng)
-	elif name == "builder_workshop":
-		crane(svg, rng, 0.45, 1.0, height + 20 + level * 22, 34 + level * 8) if level >= 2 else None
-		if level >= 3:
-			turret(svg, rng, u0 + 0.3, v1 - 0.35, height + rise + 36, 32, "crimson", "#F0DDBE")
-	for i in range(12):
-		t = i * (u1 - u0) / 12
-		front = wall_sw(v0 - 0.16, u1)
-		a, b = front(t, height - 12), front(t + (u1 - u0) / 12, height - 12)
-		color = palette[0] if i % 2 else "#FFF0CF"
-		svg.path(f"M{a[0]} {a[1]} Q{(a[0] + b[0]) / 2} {(a[1] + b[1]) / 2 + 13 + level * 2} {b[0]} {b[1]} Z", color, tone(color, -0.55), 1.6)
+	SHOP_FRONTS[name](svg, rng, level, shop_roof_plan(name))
 	save(svg, path(name, level, "front"))
 
 
@@ -419,7 +677,7 @@ def shop_walls(name, level, winter):
 
 def shop_record(name, level):
 	slots = SLOTS[name][level - 1]
-	record(name, level, 4, shop_roof_plan(name), (2.0, YARD[2]), work=[(u, v - 0.45) for u, v in STATIONS[:slots]])
+	record(name, level, 4, shop_roof_plan(name), (SHOP_DOORS.get(name, 2.0), YARD[2]), work=[(u, v - 0.45) for u, v in STATIONS[:slots]])
 
 
 MINE_HEAD = (1.5, 3.0, 1.5, 3.0)
@@ -529,6 +787,8 @@ def fishing_back(level, winter):
 	x, y = at(1.17, 1.12, 32)
 	fish(svg, x, y - 3, 30, -18, "#8EC3D6", "#E8F4F8")
 	if level >= 3:
+		boat(svg, 0.24, 0.66, 1.55, 2.8)
+		drying_rack(svg, 1.35, 2.75, 0.32, 0, rng)
 		lamp_post(svg, 0.3, 0.9, 72)
 	drifts(svg, ((0.4, 0.4, 0, 14), (2.6, 0.4, 0, 12)))
 	save(svg, path("fishing_house", level, "back"))
@@ -542,6 +802,41 @@ def fishing_openings(svg, rng, level, plan):
 	return openings
 
 
+def lookout(svg, rng, plan, peak):
+	um, vm = plan[0] + 0.5, (plan[2] + plan[3]) / 2
+	u0, u1, v0, v1 = um - 0.34, um + 0.34, vm - 0.34, vm + 0.34
+	floor_height = peak + 14
+	for u, v in ((u1, v0), (u0, v0), (u0, v1)):
+		svg.iso_line([(u, v, floor_height - 44), (u, v, floor_height)], INK, 10)
+		svg.iso_line([(u, v, floor_height - 44), (u, v, floor_height)], TIMBER, 6)
+	box3(svg, u0, u1, v0, v1, floor_height - 8, floor_height, "#D9AA70", INK, 2.0)
+	rail = [(u1, v1), (u0, v1), (u0, v0), (u1, v0), (u1, v1)]
+	for u, v in rail[:-1] + [(um, v0), (u0, vm)]:
+		svg.iso_line([(u, v, floor_height), (u, v, floor_height + 26)], INK, 7)
+		svg.iso_line([(u, v, floor_height), (u, v, floor_height + 26)], "#FFF0CF", 3.6)
+	svg.iso_line([(u, v, floor_height + 27) for u, v in rail], INK, 8)
+	svg.iso_line([(u, v, floor_height + 27) for u, v in rail], "#A56A43", 4.6)
+	svg.iso_line([(um, vm, floor_height), (um, vm, floor_height + 66)], INK, 9)
+	svg.iso_line([(um, vm, floor_height), (um, vm, floor_height + 66)], "#A56A43", 5)
+	x, y = at(um, vm, floor_height + 66)
+	lantern(svg, x, y - 6)
+	flag(svg, x, y - 18, "#C8505A", 30, 24)
+	if svg.winter:
+		snow_blob(svg, *at(um, v0, floor_height + 2), 26, 6)
+
+
+def boat(svg, u0, u1, v0, v1):
+	um = (u0 + u1) / 2
+	hull = [(um, v0, 20), (u0, v0 + 0.3, 20), (u0, v1 - 0.2, 20), (um, v1, 24), (u1, v1 - 0.2, 20), (u1, v0 + 0.3, 20)]
+	svg.iso_poly([(um, v0, 20), (u0, v0 + 0.3, 20), (u0, v1 - 0.2, 20), (um, v1, 24), (um, v1 - 0.1, 0), (u0 + 0.08, v1 - 0.3, 0), (u0 + 0.08, v0 + 0.35, 0)], "#C8505A", INK, 2.4)
+	svg.iso_poly(hull, "#8E5D3E", INK, 2.6)
+	svg.iso_line(hull + hull[:1], "#FFF0CF", 4.0)
+	for v in (v0 + 0.36, (v0 + v1) / 2 + 0.12):
+		box3(svg, u0 + 0.03, u1 - 0.03, v, v + 0.09, 14, 19, "#D9AA70", INK, 1.6)
+	svg.iso_line([(u0 + 0.05, v0 + 0.2, 26), (u1 + 0.1, v1 - 0.3, 24)], INK, 6)
+	svg.iso_line([(u0 + 0.05, v0 + 0.2, 26), (u1 + 0.1, v1 - 0.3, 24)], "#E6B184", 3.2)
+
+
 def fishing_front(level, winter):
 	plan = FISH_HUTS[level]
 	svg = canvas(3, winter)
@@ -550,7 +845,7 @@ def fishing_front(level, winter):
 	if level >= 2:
 		chimney(svg, roof, plan[1] - 0.3, (plan[2] + plan[3]) / 2 - 0.2, 0.24, 108 + level * 8 + 62 + level * 10 + 18, rng)
 	if level >= 3:
-		turret(svg, rng, plan[0] + 0.05, plan[3] - 0.1, 250, 28, "crimson", "#FBEBD0")
+		lookout(svg, rng, plan, 108 + level * 8 + 62 + level * 10)
 	x, y = at((plan[0] + plan[1]) / 2, plan[2] - 0.05, 112 + level * 4)
 	fish(svg, x, y, 30 + level * 6, 0, "#FFD15C", "#FFF0B8")
 	save(svg, path("fishing_house", level, "front"))
@@ -616,6 +911,43 @@ def campfire_back(level, winter):
 	save(svg, path("campfire", level, "back"))
 
 
+def canopy(svg, rng):
+	u0, u1, v0, v1 = 0.45, 2.55, 2.4, 3.0
+	vm = (v0 + v1) / 2
+	low, high = 140, 188
+	for u in (u1, u0):
+		post(svg, u, v1, low, "#A56A43", 0.045)
+	for u in (u1, u0):
+		post(svg, u, v0, low, "#A56A43", 0.045)
+		post(svg, u, vm, high - 4, "#8E5D3E", 0.04)
+
+	def surface(start, end, s, d):
+		u = u1 + 0.1 - (u1 - u0 + 0.2) * s
+		v = start + (end - start) * d
+		h = low + (high - low) * d - 16 * 4 * s * (1 - s) * (0.45 + 0.55 * (1 - d)) - 9 * 4 * d * (1 - d)
+		return at(u, v, h)
+
+	for start, color in ((v1, "#A83C47"), (v0 - 0.08, "#C8505A")):
+		outline = [surface(start, vm, i / 10, 0) for i in range(11)] + [surface(start, vm, i / 10, 1) for i in reversed(range(11))]
+		svg.poly([(x, y + 8) for x, y in outline], tone(color, -0.42), INK, 2.4)
+		svg.poly(outline, color, tone(color, -0.55), 2.4)
+		for k in (1, 3):
+			stripe = [surface(start, vm, k / 5, d / 6) for d in range(7)] + [surface(start, vm, (k + 1) / 5, d / 6) for d in reversed(range(7))]
+			svg.poly(stripe, "#FFF0CF" if start < vm else "#D9C4A8")
+		if start < vm:
+			for i in range(10):
+				a, b = surface(start, vm, i / 10, 0), surface(start, vm, (i + 1) / 10, 0)
+				color = "#FFF0CF" if i % 2 else "#C8505A"
+				svg.path(f"M{a[0]} {a[1] + 4} Q{(a[0] + b[0]) / 2} {(a[1] + b[1]) / 2 + 22} {b[0]} {b[1] + 4} Z", color, "#86303B", 1.8)
+	ridge = [surface(v0 - 0.08, vm, i / 10, 1) for i in range(11)]
+	svg.line(ridge, "#5C2230", 8.0)
+	svg.line(ridge, "#E47459", 4.0)
+	for x, y in (ridge[0], ridge[-1]):
+		svg.circle(x, y - 3, 6, "#FFD15C", INK, 1.8)
+	if svg.winter:
+		snow_blob(svg, *surface(v0 - 0.08, vm, 0.5, 0.82), 42, 11)
+
+
 def campfire_front(level, winter):
 	svg = canvas(3, winter)
 	rng = seeded(f"campfire_front{level}")
@@ -629,21 +961,14 @@ def campfire_front(level, winter):
 		svg.path(body, IRON if level == 2 else "#8E5D3E", INK, 2.4)
 		svg.ellipse(x, y - 10, 18, 6, "#E8A45A", INK, 2.0)
 		if level == 2:
-			for u, v in ((2.75, 2.75), (2.75, 0.5), (0.5, 2.75)):
-				post(svg, u, v, 124, "#A56A43", 0.045)
-			cloth = [(2.75, 0.5, 124), (2.75, 2.75, 158), (0.5, 2.75, 124), (1.9, 1.9, 118)]
-			svg.iso_poly(cloth, "#C8505A", "#86303B", 2.6)
-			for k in (0.25, 0.5, 0.75):
-				svg.iso_line([(2.75, 0.5 + 2.25 * k, 124 + 34 * k), (1.9 - 1.4 * k, 1.9 + 0.85 * k, 118 + 6 * k)], "#FFF0CF", 8.0)
-			if winter:
-				snow_blob(svg, *at(2.5, 2.5, 150), 44, 16)
+			canopy(svg, rng)
 	else:
 		for u, v in ((2.6, 2.6), (0.4, 2.6), (2.6, 0.4), (0.4, 0.4)):
-			post(svg, u, v, 140, "#A56A43", 0.055)
-		top = hip_roof(svg, rng, (0.4, 2.6, 0.4, 2.6), 140, 96, "crimson", 0.14, 5, 10)
+			post(svg, u, v, 184, "#A56A43", 0.055)
+		top = hip_roof(svg, rng, (0.4, 2.6, 0.4, 2.6), 184, 92, "crimson", 0.14, 5, 10)
 		flag(svg, *top, "#FFD15C", 26, 30)
 		for u, v in ((0.4, 0.4), (2.6, 0.4)):
-			x, y = at(u, v, 112)
+			x, y = at(u, v, 150)
 			lantern(svg, x, y)
 	save(svg, path("campfire", level, "front"))
 
