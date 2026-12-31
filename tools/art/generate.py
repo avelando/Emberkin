@@ -2,6 +2,7 @@ import buildings
 import characters
 import homestead
 import icons
+import interiors
 import outfits
 import spots
 import terrain
@@ -34,4 +35,5 @@ if __name__ == "__main__":
 	terrain.build_terrain()
 	world.build_world()
 	spots.build_spots()
+	interiors.build_interiors()
 	icons.build_icons()
