@@ -2,6 +2,7 @@ class_name VillagerWorld
 extends RefCounted
 
 const NONE := -1
+const PERMILLE := 1000.0
 const WAREHOUSE := &"warehouse"
 const CAMPFIRE := &"campfire"
 const DEFAULT_LOAD := &"crate"
@@ -26,6 +27,7 @@ var campfire_id := NONE
 
 var _buildings: Dictionary[int, BuildingState] = {}
 var _trees: Dictionary[int, TreeState] = {}
+var _paces: Dictionary[Vector2i, float] = {}
 
 
 func _init(game_catalog: GameCatalog) -> void:
@@ -51,6 +53,10 @@ func refresh(village_state: VillageState, current_season: SeasonDefinition) -> i
 	for tree in state.trees:
 		_trees[tree.id] = tree
 		layout = hash(Vector3i(layout, tree.id, tree.cell.x * catalog.map.size.y + tree.cell.y))
+	_paces.clear()
+	for road in state.roads:
+		_paces[road.cell] = catalog.get_road(road.road_id).speed_permille / PERMILLE
+		layout = hash(Vector4i(layout, road.cell.x, road.cell.y, road.road_id.hash()))
 	return layout
 
 
@@ -98,13 +104,8 @@ func is_freezing() -> bool:
 	return season != null and season.requires_winter_clothes
 
 
-func storage_of(resource_id: StringName) -> BuildingState:
-	var definition := catalog.get_resource(resource_id)
-	if definition != null:
-		for id in _buildings:
-			if _buildings[id].definition_id == definition.storage_id and _buildings[id].level > 0:
-				return _buildings[id]
-	return building(warehouse_id)
+func pace_at(cell: Vector2i) -> float:
+	return _paces.get(cell, 1.0)
 
 
 func load_of(resource_id: StringName) -> StringName:

@@ -24,7 +24,8 @@ func _init(context: SimulationContext, population: PopulationSystem, services: S
 
 func collect_jobs(producers: Dictionary[int, int], comfort_permille: int) -> Array[WorkJob]:
 	var jobs: Array[WorkJob] = []
-	var growing := _get_advancing(false)
+	var growing := _get_advancing(false).filter(func(building: BuildingState) -> bool:
+		return _has_basics(building, _get_next_level(building), comfort_permille))
 	if growing.is_empty():
 		return jobs
 	var residents := _population.count_residents()
@@ -39,8 +40,7 @@ func collect_jobs(producers: Dictionary[int, int], comfort_permille: int) -> Arr
 			clothed = _count_clothed()
 		var next := _get_next_level(building)
 		var goal := next.evolution_seconds * 1000
-		_cover(coverage, next, households, residents, producers)
-		if _are_all_met(_evaluate(building, next, residents, clothed, coverage, comfort_permille)):
+		if _meets_all(building, next, households, residents, clothed, coverage, producers, comfort_permille):
 			jobs.append(WorkJob.create(building, &"evolution_ms", 1, goal))
 	return jobs
 
@@ -62,8 +62,7 @@ func evolve_next() -> bool:
 		var next := _get_next_level(building)
 		if not _ledger.find_missing(next.cost, ResourceLedger.Purpose.CONSTRUCTION).is_empty():
 			continue
-		_cover(coverage, next, households, residents, producers)
-		if not _are_all_met(_evaluate(building, next, residents, clothed, coverage, comfort)):
+		if not _meets_all(building, next, households, residents, clothed, coverage, producers, comfort):
 			continue
 		for resource_id in next.cost:
 			_ledger.consume(resource_id, next.cost[resource_id], ResourceLedger.Purpose.CONSTRUCTION)
@@ -85,6 +84,41 @@ func _get_advancing(is_ready: bool) -> Array[BuildingState]:
 		if (building.evolution_ms >= definition.levels[building.level].evolution_seconds * 1000) == is_ready:
 			found.append(building)
 	return found
+
+
+func has_waiting_homes() -> bool:
+	return not _get_advancing(true).is_empty()
+
+
+func _meets_all(
+	building: BuildingState,
+	next: BuildingLevelDefinition,
+	households: Array[BuildingState],
+	residents: Dictionary[int, int],
+	clothed: Dictionary[int, int],
+	coverage: Dictionary,
+	producers: Dictionary[int, int],
+	comfort_permille: int
+) -> bool:
+	var living: int = residents.get(building.id, 0)
+	if living < _get_capacity(building) or not _has_basics(building, next, comfort_permille):
+		return false
+	if next.requires_winter_clothes and clothed.get(building.id, 0) < living:
+		return false
+	_cover(coverage, next, households, residents, producers)
+	for service_id in next.required_services:
+		if not (coverage[service_id] as Dictionary).has(building.id):
+			return false
+	return true
+
+
+func _has_basics(building: BuildingState, next: BuildingLevelDefinition, comfort_permille: int) -> bool:
+	if comfort_permille < next.required_comfort_permille:
+		return false
+	for food_id in next.required_foods:
+		if building.last_meal.get(food_id, 0) < 1:
+			return false
+	return true
 
 
 func get_report(building_id: int) -> Dictionary:
@@ -139,11 +173,37 @@ func _cover(
 ) -> void:
 	for service_id in next.required_services:
 		if not coverage.has(service_id):
-			coverage[service_id] = _services.find_covered(households, residents, _services.get_capacity(service_id, producers))
+			var reachable := _services.find_reachable(service_id, households, producers)
+			coverage[service_id] = _services.find_covered(reachable, residents, _services.get_capacity(service_id, producers))
 
 
 func _are_all_met(needs: Array[Dictionary]) -> bool:
 	return needs.all(func(need: Dictionary) -> bool: return need["is_met"])
+
+
+func get_reach_preview(definition_id: StringName, cell: Vector2i) -> Dictionary:
+	var definition := _context.get_building_definition(definition_id)
+	if definition == null or definition.service_id == &"":
+		return {}
+	var cells := _services.find_cells_within(definition, cell)
+	var within: Dictionary[Vector2i, bool] = {}
+	for reached in cells:
+		within[reached] = true
+	var residents := _population.count_residents()
+	var household_ids: Array[int] = []
+	var people := 0
+	for household in _population.get_households():
+		var area := Rect2i(household.cell, _context.get_building_definition(household.definition_id).footprint)
+		var ring := area.grow(1)
+		var is_reached := ring.intersects(Rect2i(cell, definition.footprint))
+		for x in range(ring.position.x, ring.end.x):
+			for y in range(ring.position.y, ring.end.y):
+				var beside := x >= area.position.x and x < area.end.x or y >= area.position.y and y < area.end.y
+				is_reached = is_reached or (beside and within.has(Vector2i(x, y)))
+		if is_reached:
+			household_ids.append(household.id)
+			people += residents.get(household.id, 0)
+	return {"cells": cells, "household_ids": household_ids, "people": people}
 
 
 func get_service_report(service_id: StringName) -> Dictionary:
@@ -151,7 +211,8 @@ func get_service_report(service_id: StringName) -> Dictionary:
 	var builders: Dictionary[int, int] = {}
 	_workforce.count_workers(producers, builders)
 	var capacity := _services.get_capacity(service_id, producers)
-	var covered := _services.find_covered(_population.get_households(), _population.count_residents(), capacity)
+	var reachable := _services.find_reachable(service_id, _population.get_households(), producers)
+	var covered := _services.find_covered(reachable, _population.count_residents(), capacity)
 	var served := 0
 	for household_id in covered:
 		served += covered[household_id]

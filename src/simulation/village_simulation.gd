@@ -24,8 +24,13 @@ var _households: HouseholdSystem
 var _food_reports: FoodReportSystem
 var _gathering: GatheringSystem
 var _reports: StorageReportSystem
+var _routes: RouteSystem
+var _hauls: HaulSystem
+var _roads: RoadSystem
 var _producers: Dictionary[int, int] = {}
 var _builders: Dictionary[int, int] = {}
+var _commands_run := 0
+var _has_waiting_homes := false
 
 
 func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
@@ -34,12 +39,15 @@ func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
 	_workforce = WorkforceSystem.new(_context)
 	_validator = PlacementValidator.new(_context, _ledger)
 	_construction = ConstructionSystem.new(_context, _ledger, _validator)
-	_production = ProductionSystem.new(_context, _ledger)
+	_routes = RouteSystem.new(_context)
+	_hauls = HaulSystem.new(_context, _ledger, _routes)
+	_roads = RoadSystem.new(_context, _ledger, _validator)
+	_production = ProductionSystem.new(_context, _ledger, _hauls)
 	_meals = MealSystem.new(_context, _ledger)
 	_population = PopulationSystem.new(_context, _ledger)
 	_seasons = SeasonSystem.new(_context)
 	_needs = NeedsSystem.new(_context, _ledger, _meals)
-	_households = HouseholdSystem.new(_context, _population, ServiceSystem.new(_context, _workforce), _workforce, _ledger)
+	_households = HouseholdSystem.new(_context, _population, ServiceSystem.new(_context, _workforce, _routes), _workforce, _ledger)
 	_food_reports = FoodReportSystem.new(_context, _ledger, _workforce, _production)
 	_gathering = GatheringSystem.new(_context, _ledger, _production)
 	_reports = StorageReportSystem.new(_context, _ledger)
@@ -58,6 +66,7 @@ static func restore(game_catalog: GameCatalog, village_state: VillageState) -> V
 
 func advance(delta_ms: int) -> void:
 	var remaining := delta_ms
+	_routes.sync()
 	_count_workers()
 	_production.track_growing_trees()
 	while remaining > 0:
@@ -103,6 +112,26 @@ func set_protected_stock(resource_id: StringName, amount: int) -> CommandResult:
 		return CommandResult.failure(CommandResult.Code.INVALID_VALUE)
 	state.protected_stock[resource_id] = amount
 	return _finish_command(CommandResult.success())
+
+
+func place_road(cells: Array[Vector2i], road_id: StringName) -> CommandResult:
+	return _finish_command(_roads.place(cells, road_id))
+
+
+func remove_road(cells: Array[Vector2i]) -> CommandResult:
+	return _finish_command(_roads.remove(cells))
+
+
+func check_road(cell: Vector2i, road_id: StringName) -> CommandResult:
+	return _roads.check(cell, road_id)
+
+
+func get_roads() -> Array[Dictionary]:
+	return _roads.get_roads()
+
+
+func get_road_types() -> Array[Dictionary]:
+	return _roads.get_types()
 
 
 func collect_spot(spot_id: int) -> CommandResult:
@@ -242,11 +271,12 @@ func get_build_preview(definition_id: StringName) -> Dictionary:
 
 
 func get_cargo_in_transit() -> Array[Dictionary]:
-	return []
+	return _hauls.get_cargo()
 
 
-func get_reach_preview(_definition_id: StringName, _cell: Vector2i) -> Dictionary:
-	return {}
+func get_reach_preview(definition_id: StringName, cell: Vector2i) -> Dictionary:
+	_routes.sync()
+	return _households.get_reach_preview(definition_id, cell)
 
 
 func get_style_options(_villager_id: int) -> Dictionary:
@@ -263,6 +293,7 @@ func find_invariant_violations() -> PackedStringArray:
 
 func _finish_command(result: CommandResult) -> CommandResult:
 	if result.is_ok():
+		_commands_run += 1
 		_refresh()
 		_flush_events()
 	return result
@@ -280,7 +311,24 @@ func _advance_step(limit_ms: int) -> int:
 		next_event = mini(next_event, _population.get_time_to_arrival())
 	for job in jobs:
 		next_event = mini(next_event, job.get_time_to_goal())
-	var step := mini(limit_ms, next_event)
+	var elapsed := 0
+	while true:
+		var target := mini(limit_ms, next_event) - elapsed
+		var delivery := _hauls.get_time_to_next_arrival(target + 1)
+		var step := mini(target, delivery)
+		_pass_time(step, jobs, welcoming)
+		elapsed += step
+		if elapsed == next_event:
+			_resolve_events()
+			break
+		if step == delivery and _receive_cargo(comfort, welcoming):
+			break
+		if elapsed == limit_ms:
+			break
+	return elapsed
+
+
+func _pass_time(step: int, jobs: Array[WorkJob], welcoming: bool) -> void:
 	state.elapsed_ms += step
 	state.season_elapsed_ms += step
 	state.consumption_elapsed_ms += step
@@ -288,16 +336,31 @@ func _advance_step(limit_ms: int) -> int:
 		state.arrival_elapsed_ms += step
 	for job in jobs:
 		job.accrue(step)
-	if step == next_event:
-		_resolve_events()
-	return step
+
+
+func _receive_cargo(comfort: int, welcoming: bool) -> bool:
+	var commands := _commands_run
+	var delivered := _hauls.resolve_arrivals()
+	var matters := delivered.has(SimulationContext.WINTER_CLOTHES) or _production.is_awaited(delivered)
+	if _has_waiting_homes and _households.evolve_next():
+		_refresh_assignments()
+		matters = true
+	if not matters and delivered.any(_context.food_ids.has):
+		matters = welcoming != _population.can_welcome(comfort)
+	if matters:
+		_refresh_work()
+	_flush_events()
+	return matters or commands != _commands_run
 
 
 func _resolve_events() -> void:
 	var season_index := state.season_index
 	_seasons.resolve()
 	_needs.resolve_consumption()
+	_hauls.resolve_arrivals()
 	var completed := _construction.complete_finished()
+	if completed:
+		_routes.sync()
 	_production.complete_finished()
 	if completed or state.season_index != season_index:
 		_refresh_assignments()
@@ -310,6 +373,7 @@ func _resolve_events() -> void:
 
 
 func _refresh() -> void:
+	_routes.sync()
 	_refresh_assignments()
 	_refresh_work()
 
@@ -323,9 +387,10 @@ func _refresh_assignments() -> void:
 func _refresh_work() -> void:
 	_needs.dress_villagers()
 	_evolve_households()
+	_has_waiting_homes = _households.has_waiting_homes()
 	_count_workers()
 	_construction.consume_due_stages(_builders)
-	var capacities := _ledger.get_capacities()
+	var capacities := _routes.get_capacities()
 	_production.start_cycles(_producers, capacities)
 	_production.update_block_reasons(_producers, capacities)
 	if not _population.can_welcome(_needs.get_comfort_permille()):

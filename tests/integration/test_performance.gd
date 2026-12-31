@@ -27,11 +27,16 @@ func test_eight_hours_with_a_large_village() -> void:
 	assert_ok(simulation.set_profession_count(&"builder", 4), "builders")
 	assert_ok(simulation.place_building(&"house", find_free_cell(simulation, &"house")), "site")
 	assert_equal(simulation.state.buildings.size(), 21, "twenty buildings and the stockyard")
+	var street: Array[Vector2i] = []
+	for cell in cells_near_campfire(catalog.map):
+		if street.size() < 80 and simulation.check_road(cell, &"dirt").is_ok():
+			street.append(cell)
+	assert_ok(simulation.place_road(street, &"dirt"), "roads")
 	var events := record_events(simulation)
 	var started := Time.get_ticks_msec()
 	simulation.advance(OFFLINE_MS)
 	var duration := Time.get_ticks_msec() - started
-	print("PERF 8h with %d villagers and %d buildings: %d ms, %d events" % [simulation.state.villagers.size(), simulation.state.buildings.size(), duration, events.size()])
+	print("PERF 8h with %d villagers, %d buildings, %d road cells and %d deliveries: %d ms, %d events" % [simulation.state.villagers.size(), simulation.state.buildings.size(), simulation.state.roads.size(), count_events(events, SimulationEvent.Kind.CARGO_DELIVERED), duration, events.size()])
 	assert_true(duration < LIMIT_MS, "advance took %d ms" % duration)
 	assert_true(simulation.state.villagers.size() >= 60, "large village")
 	assert_valid(simulation, "after eight hours")

@@ -1,108 +1,112 @@
-extends TestCase
-
-const SIZE := Vector2i(12, 12)
-const SCENE := preload("res://src/presentation/village/village_scene.tscn")
-const KINDS: Array[StringName] = [&"dirt", &"stone", &"asphalt"]
-
-var catalog: GameCatalog
-var map: VillageMap
+extends SimulationTestCase
 
 
-func before_each() -> void:
-	catalog = MapFixtures.create_catalog()
-	catalog.map.size = SIZE
-	map = MapFixtures.create_map(catalog)
-	map.road_styles = _declared_styles()
-
-
-func after_each() -> void:
-	map.get_parent().remove_child(map)
-	map.free()
-
-
-func _declared_styles() -> Array[RoadStyle]:
-	var scene := SCENE.instantiate()
-	var declared: Array[RoadStyle] = (scene.get_node("VillageMap") as VillageMap).road_styles
-	scene.free()
-	return declared
-
-
-func _street() -> Dictionary[Vector2i, StringName]:
-	var cells: Dictionary[Vector2i, StringName] = {}
-	for x in range(1, 10):
-		cells[Vector2i(x, 4)] = KINDS[(x - 1) / 3]
+func _open_cells(simulation: VillageSimulation, count: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for cell in cells_near_campfire(catalog.map):
+		if cells.size() < count and simulation.check_road(cell, &"dirt").is_ok():
+			cells.append(cell)
 	return cells
 
 
-func _roads() -> RoadLayer:
-	return map.get_node("%Roads")
+func test_dirt_is_free_and_removable() -> void:
+	var simulation := new_simulation()
+	var cells := _open_cells(simulation, 5)
+	var wood := simulation.get_amount(&"wood")
+	assert_ok(simulation.place_road(cells, &"dirt"), "placed")
+	assert_equal(simulation.get_roads().size(), 5, "cells")
+	assert_equal(simulation.get_amount(&"wood"), wood, "free")
+	var lonely: Array[Vector2i] = [Vector2i(21, 28)]
+	assert_ok(simulation.place_road(lonely, &"dirt"), "one more")
+	assert_code(simulation.check_placement(&"house", lonely[0]), CommandResult.Code.BLOCKED_TERRAIN, "nothing is built on a road")
+	assert_ok(simulation.remove_road(lonely), "taken up")
+	assert_ok(simulation.remove_road(cells), "removed")
+	assert_equal(simulation.get_roads(), [] as Array[Dictionary], "gone")
+	assert_code(simulation.remove_road(cells), CommandResult.Code.UNKNOWN_TARGET, "nothing left")
 
 
-func _covers(kind: StringName, point: Vector2) -> bool:
-	for body in _roads().shape_of(kind).bodies:
-		if Geometry2D.is_point_in_polygon(point, body):
-			return true
-	return false
+func test_roads_refuse_bad_ground_and_unmet_requirements() -> void:
+	var simulation := new_simulation()
+	var campfire := building_of(simulation, &"campfire")
+	assert_code(simulation.check_road(campfire.cell, &"dirt"), CommandResult.Code.OVERLAPS_BUILDING, "building")
+	assert_code(simulation.check_road(Vector2i.ZERO, &"dirt"), CommandResult.Code.BLOCKED_TERRAIN, "sea")
+	assert_code(simulation.check_road(catalog.map.tree_cells[0], &"dirt"), CommandResult.Code.BLOCKED_TERRAIN, "tree")
+	assert_code(simulation.check_road(Vector2i(-1, 0), &"dirt"), CommandResult.Code.OUT_OF_BOUNDS, "outside")
+	assert_code(simulation.check_road(_open_cells(simulation, 1)[0], &"stone"), CommandResult.Code.REQUIREMENT_NOT_MET, "needs a workshop")
+	var mixed: Array[Vector2i] = _open_cells(simulation, 2)
+	mixed.append(campfire.cell)
+	assert_code(simulation.place_road(mixed, &"dirt"), CommandResult.Code.OVERLAPS_BUILDING, "all or nothing")
+	assert_equal(simulation.get_roads().size(), 0, "none placed")
 
 
-func test_the_village_declares_every_road_with_its_winter_art() -> void:
-	var styles := _declared_styles()
-	assert_equal(styles.size(), KINDS.size(), "three roads")
-	for index in styles.size():
-		var style := styles[index]
-		assert_equal(style.id, KINDS[index], "order")
-		for texture: Texture2D in [style.surface, style.winter_surface, style.edge, style.winter_edge]:
-			assert_true(texture != null, String(style.id) + " art")
+func test_stone_and_asphalt_are_paid_in_batches() -> void:
+	var simulation := new_simulation()
+	spawn(simulation, &"builder_workshop", 3)
+	stock_up(simulation, [&"stone", &"iron"])
+	var cells := _open_cells(simulation, 10)
+	var stone := simulation.get_amount(&"stone")
+	var iron := simulation.get_amount(&"iron")
+	assert_ok(simulation.place_road(cells.slice(0, 3), &"stone"), "stone")
+	assert_equal(simulation.get_amount(&"stone"), stone - 3, "one per cell")
+	assert_ok(simulation.place_road(cells.slice(3, 4), &"asphalt"), "first cell")
+	assert_equal([simulation.get_amount(&"stone"), simulation.get_amount(&"iron")], [stone - 5, iron - 1], "one batch")
+	assert_ok(simulation.place_road(cells.slice(4, 7), &"asphalt"), "three more")
+	assert_equal([simulation.get_amount(&"stone"), simulation.get_amount(&"iron")], [stone - 5, iron - 1], "already paid")
+	assert_ok(simulation.place_road(cells.slice(3, 7), &"asphalt"), "again")
+	assert_equal(simulation.get_amount(&"iron"), iron - 1, "nothing charged twice")
+	var types := simulation.get_road_types()
+	assert_equal(types.map(func(type: Dictionary) -> StringName: return type["id"]), [&"dirt", &"stone", &"asphalt"], "types")
+	assert_true(types[2]["is_unlocked"], "unlocked")
+	assert_valid(simulation, "paved")
 
 
-func test_each_road_cell_is_paved_with_its_own_kind() -> void:
-	map.set_roads(_street())
-	for cell: Vector2i in _street():
-		var kind: StringName = _street()[cell]
-		assert_equal(map.get_road_kind(cell), kind, "kind of %s" % cell)
-		assert_true(_covers(kind, Vector2(cell) + Vector2(0.5, 0.5)), "paved %s" % cell)
+func test_services_reach_only_so_far_and_roads_extend_it() -> void:
+	var short_sighted := catalog.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameCatalog
+	short_sighted.get_building(&"bandstand").get_level(1).service_reach_cells = 14
+	var state := new_simulation().state
+	var bandstand := _place(state, &"bandstand", Vector2i(16, 28))
+	var house := _place(state, &"house", Vector2i(39, 28))
+	state.trees.clear()
+	var routes := RouteSystem.new(SimulationContext.new(short_sighted, state))
+	routes.sync()
+	assert_false(routes.is_within_reach(bandstand, house), "too far on grass")
+	for x in range(20, 39):
+		var road := RoadState.new()
+		road.cell = Vector2i(x, 28)
+		road.road_id = &"asphalt"
+		state.roads.append(road)
+	routes.sync()
+	assert_true(routes.is_within_reach(bandstand, house), "near by asphalt")
 
 
-func test_neighbouring_kinds_meet_without_a_gap_or_a_kerb_between_them() -> void:
-	map.set_roads(_street())
-	for join: float in [4.0, 7.0]:
-		var near := Vector2(join - 0.1, 4.5)
-		var far := Vector2(join + 0.1, 4.5)
-		for point: Vector2 in [near, far]:
-			assert_true(KINDS.any(func(kind: StringName) -> bool: return _covers(kind, point)), "%s" % point)
-	for kind in KINDS:
-		for shore in _roads().shape_of(kind).shores:
-			for point in shore:
-				var is_across := absf(point.y - 4.5) < 0.2 and point.x > 2.0 and point.x < 9.0
-				assert_false(is_across, "%s kerb through the street at %s" % [kind, point])
+func test_a_home_boxed_in_by_neighbours_is_still_served() -> void:
+	var state := new_simulation().state
+	state.trees.clear()
+	var bandstand := _place(state, &"bandstand", Vector2i(14, 26))
+	var house := _place(state, &"house", Vector2i(24, 27))
+	for offset: Vector2i in [Vector2i(-3, -3), Vector2i(0, -3), Vector2i(3, -3), Vector2i(-3, 0), Vector2i(3, 0), Vector2i(-3, 3), Vector2i(0, 3), Vector2i(3, 3)]:
+		_place(state, &"house", house.cell + offset)
+	var routes := RouteSystem.new(SimulationContext.new(catalog, state))
+	routes.sync()
+	assert_true(routes.is_within_reach(bandstand, house), "through the neighbours")
 
 
-func test_roads_outside_the_map_are_ignored_and_roads_can_be_removed() -> void:
-	var outside: Dictionary[Vector2i, StringName] = {Vector2i(-1, 0): &"stone"}
-	map.set_roads(outside)
-	assert_equal(map.get_road_kind(Vector2i(-1, 0)), &"", "outside")
-	assert_equal(_roads().get_child_count(), 0, "nothing drawn")
-	map.set_roads(_street())
-	assert_equal(_roads().get_child_count(), KINDS.size() * 2, "a surface and an edge per kind")
-	var none: Dictionary[Vector2i, StringName] = {}
-	map.set_roads(none)
-	assert_equal(_roads().get_child_count(), 0, "removed")
+func _place(state: VillageState, definition_id: StringName, cell: Vector2i) -> BuildingState:
+	var building := BuildingState.new()
+	building.id = state.next_building_id
+	state.next_building_id += 1
+	building.definition_id = definition_id
+	building.cell = cell
+	building.level = 1
+	state.buildings.append(building)
+	return building
 
 
-func test_winter_dresses_the_roads_in_snow() -> void:
-	map.set_roads(_street())
-	var winter: SeasonDefinition
-	for season in catalog.seasons:
-		if season.requires_winter_clothes:
-			winter = season
-	if winter == null:
-		winter = SeasonDefinition.new()
-		winter.id = &"winter"
-		winter.requires_winter_clothes = true
-	map.set_season(winter, true)
-	var surfaces: Array[Texture2D] = []
-	for child: RiverLayer in _roads().get_children():
-		surfaces.append(child.get_texture())
-	for style in map.road_styles:
-		assert_true(surfaces.has(style.winter_surface), String(style.id))
-		assert_false(surfaces.has(style.surface), String(style.id) + " bare")
+func test_the_reach_preview_lists_the_homes_it_would_serve() -> void:
+	var simulation := new_simulation()
+	var house := spawn(simulation, &"house")
+	var cell := find_free_cell(simulation, &"bandstand")
+	var preview := simulation.get_reach_preview(&"bandstand", cell)
+	assert_false(preview["cells"].is_empty(), "cells")
+	assert_true(preview["household_ids"].has(house.id), "nearby home")
+	assert_equal(simulation.get_reach_preview(&"farm", cell), {}, "not a service")

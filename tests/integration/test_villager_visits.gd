@@ -77,13 +77,24 @@ func test_every_resident_has_a_bed() -> void:
 		assert_true(bed != null and bed.height > 0.0 and bed.feet != Vector2.ZERO, "bed at level %d" % number)
 
 
-func test_goods_go_to_their_own_storage() -> void:
+func test_roads_are_faster_and_preferred() -> void:
 	var simulation := new_simulation()
-	_open(simulation)
+	simulation.state.trees.clear()
+	simulation.state.spots.clear()
+	for x in range(20, 40):
+		var road := RoadState.new()
+		road.cell = Vector2i(x, 45)
+		road.road_id = &"asphalt"
+		simulation.state.roads.append(road)
 	var world := VillagerWorld.new(catalog)
 	world.refresh(simulation.state, simulation.get_season())
-	assert_equal(world.storage_of(&"wood").definition_id, &"stockyard", "wood")
-	assert_equal(world.storage_of(&"grain").definition_id, &"warehouse", "grain")
+	assert_equal(world.pace_at(Vector2i(25, 45)), 2.0, "asphalt pace")
+	assert_equal(world.pace_at(Vector2i(25, 46)), 1.0, "grass pace")
+	var navigation := VillageNavigation.new(catalog.map, catalog)
+	navigation.sync(simulation.state)
+	var path := navigation.direct_path(Vector2i(20, 46), Vector2i(39, 46))
+	var paved := path.filter(func(cell: Vector2i) -> bool: return cell.y == 45).size()
+	assert_true(paved > 15, "the route follows the road, %d cells" % paved)
 
 
 func test_fields_are_entered_through_the_gate() -> void:

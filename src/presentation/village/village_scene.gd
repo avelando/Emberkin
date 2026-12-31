@@ -7,6 +7,7 @@ var session: VillageSession
 var interface: ManagementInterface
 var director: VillagerDirector
 var _elapsed_since_sync := 0.0
+var _shown_roads: Dictionary[Vector2i, StringName] = {}
 var _season_id: StringName = &""
 
 @onready var map: VillageMap = %VillageMap
@@ -41,6 +42,7 @@ func synchronize() -> void:
 		return
 	map.sync(session.simulation.state)
 	map.show_spots(session.simulation.get_gathering_spots())
+	_show_roads()
 	interaction.refresh_placement()
 	var season := session.simulation.get_season()
 	if season.id != _season_id:
@@ -65,6 +67,8 @@ func _on_village_opened(simulation: VillageSimulation) -> void:
 	var is_first := map.catalog == null
 	_season_id = &""
 	map.configure(simulation.catalog)
+	_shown_roads = {}
+	map.set_roads({})
 	if is_first:
 		interaction.setup(map, camera)
 	synchronize()
@@ -73,6 +77,15 @@ func _on_village_opened(simulation: VillageSimulation) -> void:
 		add_child(director)
 	director.setup(simulation, map)
 	camera.focus_on(simulation.catalog.map.campfire_cell)
+
+
+func _show_roads() -> void:
+	var cells: Dictionary[Vector2i, StringName] = {}
+	for road in session.simulation.state.roads:
+		cells[road.cell] = road.road_id
+	if cells != _shown_roads:
+		_shown_roads = cells
+		map.set_roads(cells)
 
 
 func _on_command_finished(_command: StringName, _result: CommandResult) -> void:

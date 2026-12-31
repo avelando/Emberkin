@@ -33,7 +33,6 @@ extends Resource
 @export var roaming_work_seconds := Vector2(5.0, 9.0)
 @export var chop_seconds := Vector2(14.0, 20.0)
 @export var deposit_seconds := 0.8
-@export var haulers_per_delivery := 2
 @export var retry_seconds := 1.0
 
 @export_group("Leisure")

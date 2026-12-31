@@ -76,6 +76,21 @@ static func create() -> VillageState:
 	spot.amount = 4
 	spot.updated_ms = 90000
 	state.spots = [spot]
+	state.next_cargo_id = 3
+	var cargo := CargoState.new()
+	cargo.id = 2
+	cargo.from_building_id = 0
+	cargo.to_building_id = 2
+	cargo.resource_id = &"grain"
+	cargo.amount = 5
+	cargo.departure_ms = 90000
+	cargo.arrival_ms = 2000000000
+	state.cargo = [cargo]
+	var road := RoadState.new()
+	road.cell = Vector2i(3, 4)
+	road.road_id = &"stone"
+	state.roads = [road]
+	state.road_credit = {&"stone": 2}
 	return state
 
 
@@ -92,6 +107,9 @@ static func create_catalog() -> GameCatalog:
 	var spot := GatheringSpotDefinition.new()
 	spot.id = &"branches"
 	catalog.spots = [spot]
+	var road := RoadDefinition.new()
+	road.id = &"stone"
+	catalog.roads = [road]
 	for recipe_id: StringName in [&"grow_grain", &"grow_flax"]:
 		var recipe := RecipeDefinition.new()
 		recipe.id = recipe_id

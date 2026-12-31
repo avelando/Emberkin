@@ -172,12 +172,22 @@ func test_production_sends_a_worker_to_the_warehouse() -> void:
 	_village = VillagerVillage.new(simulation)
 	assert_ok(simulation.set_profession_count(&"farmer", 4), "assign")
 	_village.run(20.0, false)
-	simulation.event_raised.emit(SimulationEvent.create(SimulationEvent.Kind.RESOURCE_PRODUCED, 0, {"building_id": farm.id, "resources": {&"grain": 5}}))
+	var warehouse := simulation.state.buildings.filter(func(entry: BuildingState) -> bool: return entry.definition_id == &"warehouse")
+	var cargo := CargoState.new()
+	cargo.id = 900
+	cargo.from_building_id = farm.id
+	cargo.to_building_id = warehouse[0].id
+	cargo.resource_id = &"grain"
+	cargo.amount = 5
+	cargo.arrival_ms = 60_000
+	simulation.state.cargo.append(cargo)
+	simulation.event_raised.emit(SimulationEvent.create(SimulationEvent.Kind.RESOURCE_PRODUCED, 0, {"building_id": farm.id, "resources": {&"grain": 5}, "cargo_ids": [900]}))
 	_village.run(1.0, false)
 	var haulers := _village.actors().filter(func(actor: VillagerActor) -> bool: return actor.task != null and actor.task.kind == VillagerTask.Kind.HAUL)
-	assert_equal(haulers.size(), _village.director.settings.haulers_per_delivery, "haulers")
+	assert_equal(haulers.size(), 1, "one carrier for each load")
 	for hauler: VillagerActor in haulers:
-		assert_true(hauler.task.cargo != &"", "carries a load")
+		assert_equal(hauler.task.cargo, &"sack", "carries a load")
+		assert_equal(hauler.task.visit.building_id, warehouse[0].id, "goes to the storage of the cargo")
 	_village.run(30.0, false)
 	assert_equal(_village.actors().filter(func(actor: VillagerActor) -> bool: return actor.visual.get_carried() != null).size(), 0, "delivered")
 

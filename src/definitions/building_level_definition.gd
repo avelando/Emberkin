@@ -13,6 +13,7 @@ extends Resource
 @export var construction_speed_bonus_permille: int = 0
 @export var required_building_levels: Dictionary[StringName, int] = {}
 @export var service_capacity_per_worker: int = 0
+@export var service_reach_cells: int = 0
 @export var evolution_seconds: int = 0
 @export var required_foods: Array[StringName] = []
 @export var required_services: Array[StringName] = []

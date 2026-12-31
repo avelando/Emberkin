@@ -3,9 +3,11 @@ extends RefCounted
 
 var _context: SimulationContext
 var _workforce: WorkforceSystem
+var _routes: RouteSystem
 
 
-func _init(context: SimulationContext, workforce: WorkforceSystem) -> void:
+func _init(context: SimulationContext, workforce: WorkforceSystem, routes: RouteSystem) -> void:
+	_routes = routes
 	_context = context
 	_workforce = workforce
 
@@ -24,6 +26,16 @@ func get_full_staff_capacity(service_id: StringName) -> int:
 		var level := _context.get_level_definition(building)
 		capacity += _workforce.get_production_slots(building) * level.service_capacity_per_worker
 	return capacity
+
+
+func find_reachable(service_id: StringName, households: Array[BuildingState], producers: Dictionary[int, int]) -> Array[BuildingState]:
+	var staffed := _get_providers(service_id).filter(func(provider: BuildingState) -> bool: return producers.get(provider.id, 0) > 0)
+	return households.filter(func(household: BuildingState) -> bool:
+		return staffed.any(func(provider: BuildingState) -> bool: return _routes.is_within_reach(provider, household)))
+
+
+func find_cells_within(definition: BuildingDefinition, cell: Vector2i) -> Array[Vector2i]:
+	return _routes.find_cells_within(Rect2i(cell, definition.footprint), definition.get_level(1))
 
 
 func find_covered(households: Array[BuildingState], residents: Dictionary[int, int], capacity: int) -> Dictionary[int, int]:

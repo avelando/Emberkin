@@ -400,3 +400,6 @@ settings.guide,Show the tips again,Mostrar as dicas de novo
 settings.motion.full,Animations: on,Animações: ligadas
 settings.motion.reduced,Animations: reduced,Animações: reduzidas
 info.profession_counts,"{about} Working: {active}. Idle: {idle}. Posts: {slots}.","{about} Ativos: {active}. Parados: {idle}. Vagas: {slots}."
+road.dirt,Dirt road,Estrada de terra
+road.stone,Stone road,Estrada de pedra
+road.asphalt,Asphalt road,Estrada asfaltada

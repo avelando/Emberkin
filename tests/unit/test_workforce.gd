@@ -158,3 +158,17 @@ func test_surplus_people_wait_in_a_resting_building() -> void:
 	assert_ok(simulation.set_profession_count(&"farmer", 6), "farmers")
 	assert_equal(_counts(simulation, [farm, orchard]), [4, 2], "no other post")
 	assert_valid(simulation, "surplus")
+
+
+func test_builders_on_an_upgrade_are_not_counted_as_its_crew() -> void:
+	var simulation := new_simulation()
+	var first := spawn(simulation, &"lumber_hut")
+	spawn(simulation, &"lumber_hut")
+	spawn(simulation, &"lumber_hut")
+	stock_up(simulation, [&"wood", &"plank", &"stone", &"iron"])
+	assert_ok(simulation.set_profession_count(&"lumberjack", 7), "crew")
+	assert_ok(simulation.set_profession_count(&"builder", 2), "builders")
+	assert_ok(simulation.upgrade_building(first.id), "upgrade")
+	assert_equal(simulation.get_workers(first.id).size(), 5, "crew and builders share the site")
+	assert_valid(simulation, "not overcrowded")
+

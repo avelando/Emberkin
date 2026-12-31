@@ -63,6 +63,11 @@
 [ext_resource type="Resource" path="res://data/spots/ore_vein.tres" id="73_ore_vein"]
 [ext_resource type="Script" path="res://src/definitions/gathering_spot_definition.gd" id="80_spotdef"]
 
+[ext_resource type="Script" path="res://src/definitions/road_definition.gd" id="90_roaddef"]
+[ext_resource type="Resource" path="res://data/roads/dirt.tres" id="91_dirt"]
+[ext_resource type="Resource" path="res://data/roads/stone.tres" id="92_stone"]
+[ext_resource type="Resource" path="res://data/roads/asphalt.tres" id="93_asphalt"]
+
 [resource]
 script = ExtResource("31_j7fk3")
 balance = ExtResource("1_cta3b")
@@ -73,3 +78,4 @@ recipes = Array[ExtResource("16_mh6wi")]([ExtResource("17_t4alv"), ExtResource("
 buildings = Array[ExtResource("2_wwfey")]([ExtResource("3_rhhc8"), ExtResource("4_gx03v"), ExtResource("5_dxvgn"), ExtResource("6_qdmq8"), ExtResource("7_oyiyi"), ExtResource("8_m07uu"), ExtResource("9_3onb0"), ExtResource("41_orch"), ExtResource("42_fish"), ExtResource("43_heal"), ExtResource("44_band"), ExtResource("68_stockyard"), ExtResource("69_sawmill"), ExtResource("70_mine")])
 seasons = Array[ExtResource("32_kkrt3")]([ExtResource("33_fmj7f"), ExtResource("34_hvkc2"), ExtResource("35_0rtos"), ExtResource("36_ca5rl")])
 spots = Array[ExtResource("80_spotdef")]([ExtResource("71_branches"), ExtResource("72_loose_stone"), ExtResource("73_ore_vein")])
+roads = Array[ExtResource("90_roaddef")]([ExtResource("91_dirt"), ExtResource("92_stone"), ExtResource("93_asphalt")])

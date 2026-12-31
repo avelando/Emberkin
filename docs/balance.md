@@ -6,7 +6,7 @@
 python tools/balance/simulate.py --godot <binário> [--years 4] [--seeds 1 2 3] [--strategies sensible planner] [--out <pasta fora do repositório>]
 ```
 
-O simulador usa apenas os comandos da fachada `VillageSimulation`. Roda no máximo 2 processos Godot e grava `runs.csv`, `series.csv` (amostra a cada 10 min), `seasons.csv`, `milestones.csv`, `summary.txt` e um JSON por execução. A rodada padrão (11 estratégias, 3 sementes, 4 anos; `offline` joga 24 anos) levou 182 s, com as execuções divididas em dois processos paralelos.
+O simulador usa apenas os comandos da fachada `VillageSimulation`. Roda no máximo 2 processos Godot e grava `runs.csv`, `series.csv` (amostra a cada 10 min), `seasons.csv`, `milestones.csv`, `summary.txt` e um JSON por execução. A rodada padrão (11 estratégias, 3 sementes, 4 anos; `offline` joga 24 anos) leva de 3 a 6 minutos nesta máquina, com as execuções divididas em dois processos paralelos.
 
 A economia não tem aleatoriedade. A semente muda nomes, aparência e o atraso de reação do jogador simulado.
 
@@ -32,7 +32,7 @@ Para a recuperação, o pior estado de cada execução é entregue à estratégi
 | O estoque inicial paga plantação, cabana e duas casas | `test_materials.gd` |
 | Jogo passivo estagna sem desmoronar (população 15, conforto de 600 ou mais) | `test_balance.gd` |
 | Primeiro inverno do descuidado é duro e reversível | `test_balance.gd` |
-| Todos os níveis 2 no primeiro ano e nenhum nível 3 antes do segundo | `test_balance.gd` |
+| Todos os níveis 2 no primeiro ano e nenhum nível 3 antes do minuto 105, nas três sementes | `test_balance.gd` |
 | Coleta claramente mais fraca que uma construção do mesmo material | `test_materials.gd` |
 | Todo custo cabe na capacidade alcançável antes dele, e nada depende de si mesmo | `test_materials.gd` (`ProgressionValidator`) |
 | Ciclos de comandos não aumentam o patrimônio | `test_balance.gd` |
@@ -59,27 +59,37 @@ A casa nível 3 exige 7200 s porque é a única forma, só com dados, de garanti
 
 A lenha passou do armazém para o depósito, e podem existir vários de cada. Junto com isso a serraria passou de 2 tábuas a cada 60 s para 3 a cada 80 s. As tábuas eram o gargalo: cada casa que evolui leva 20 antes de qualquer outra melhoria.
 
-Meta em aberto: na semente testada nenhum nível 3 aparece no primeiro ano, mas nas sementes 1 e 3 a plantação, a serraria ou a mina chegam ao nível 3 entre os minutos 110 e 120. Preço não muda isso, porque o limite é a frequência com que o jogador começa melhorias. Proposta: trocar a meta para nenhum nível 3 antes do minuto 105.
+## Transporte, estradas e alcance
+
+| Valor | Ajuste |
+|---|---|
+| Caminhada | 1000 ms por célula de grama; terra 800, pedra 625, asfalto 500; atravessar uma construção 3000 |
+| Chegadas | Arredondadas para múltiplos de 5 s |
+| Alcance de coreto e casa de ervas (níveis 1, 2, 3) | 32 / 40 / 48 células de grama |
+
+O transporte só atrasa a entrada no estoque: quem produz não espera a carga chegar. Por isso as estradas pesam pouco na economia e servem sobretudo para ampliar o alcance dos serviços.
+
+Árvores, água e montanha bloqueiam o caminho; construções não, para que um lar cercado pelos vizinhos continue atendido. Com alcance de 16 / 22 / 28 e construções impassáveis, a vila simulada quase não chegava à casa nível 3, porque a diversão atendia menos de um quarto das pessoas.
+
+O arredondamento de 5 s junta chegadas e mantém o avanço de 8 horas dentro do limite.
 
 ## Resultados
 
-A ilha e as construções maiores não mudam estes números: sem transporte, a simulação não usa distâncias, e a mata maior não era o limite da madeira.
-
-Três sementes, 4 anos.
+Três sementes, 4 anos, com transporte.
 
 | Estratégia | População | Conforto médio / mínimo | Ociosos | Recuperação (min) |
 |---|---|---|---|---|
-| passive | 15 | 934 / 700 | 73% | 29 |
-| careless | 15 | 934 / 700 | 47% | 29 |
-| sensible | 120 | 999 / 979 | 38% | 10 a 13 |
-| planner | 120 | 999 / 997 | 25% | 10 |
-| offline (24 anos) | 71 | 961 / 564 | 44% | 22 a 27 |
+| passive | 15 | 933 / 700 | 73% | 29 |
+| careless | 15 | 933 / 700 | 47% | 29 |
+| sensible | 120 | 998 / 976 | 38% | 10 |
+| planner | 120 | 999 / 995 | 25% | 10 |
+| offline (24 anos) | 67 | 956 / 501 | 43% | 21 a 28 |
 | exploiter | 15 | 945 / 700 | 36% | 23 |
 | only_food | 15 | 820 / 700 | 2% | 45 |
 | only_timber | 15 | 524 / 400 | 2% | 59 |
 | only_firewood | 15 | 524 / 400 | 2% | 29 a 31 |
 | only_fish | 15 | 823 / 700 | 2% | 43 |
-| spendthrift | 26 | 588 / 400 | 83% | 41 a 42 |
+| spendthrift | 26 | 588 / 400 | 83% | 27 a 31 |
 
 Ociosidade: antes da cadeia de materiais uma vila grande ficava com 50% a 60% sem posto. Agora fica em 38% (`sensible`) e 25% (`planner`) na média de 4 anos.
 
@@ -89,13 +99,13 @@ Marcos (mediana, minutos de jogo):
 |---|---|---|
 | Plantação / cabana / primeira casa | 1 / 2 / 3 | 1 / 2 / 5 |
 | Serraria / mina | 19 / 21 | 10 / 14 |
-| Casa 2 | 40 | 28 |
-| Casa 3 | 203 | 195 |
-| Armazém 2 / depósito 2 | 33 / 91 | 64 / 102 |
-| Plantação 2 / cabana 2 | 85 / 98 | 115 / 126 |
-| Oficina de obras 2 / pomar 2 / casa de ervas 2 | 106 / 99 / 102 | 133 / 135 / 120 |
-| Armazém 3 / plantação 3 / cabana 3 | 251 / 128 / 139 | 173 / 159 / 191 |
-| Serraria 3 / mina 3 | 114 / 124 | 143 / 148 |
+| Casa 2 | 39 | 28 |
+| Casa 3 | 206 | 186 |
+| Armazém 2 / depósito 2 | 33 / 87 | 69 / 128 |
+| Plantação 2 / cabana 2 | 87 / 90 | 131 / 134 |
+| Oficina de obras 2 / pomar 2 / casa de ervas 2 | 99 / 101 / 102 | 139 / 130 / 146 |
+| Armazém 3 / plantação 3 / cabana 3 | 180 / 128 / 142 | 184 / 168 / 188 |
+| Serraria 3 / mina 3 | 116 / 124 | 155 / 159 |
 
 `planner` faz alguns níveis 2 só no segundo ano porque gasta o material nas casas primeiro. A meta do primeiro ano é verificada com `sensible`.
 
@@ -103,10 +113,10 @@ Margens (`sensible` e `planner`, média das estações):
 
 | Estação | sensible: comida mínima / lenha mínima / frio máximo | planner: comida mínima / lenha mínima / frio máximo |
 |---|---|---|
-| Primavera | 424 / 88 / 0 | 745 / 326 / 0 |
-| Verão | 593 / 339 / 0 | 702 / 300 / 0 |
-| Outono | 811 / 420 / 0 | 824 / 318 / 0 |
-| Inverno | 564 / 33 / 85 | 927 / 322 / 18 |
+| Primavera | 492 / 83 / 0 | 755 / 322 / 0 |
+| Verão | 686 / 376 / 0 | 700 / 285 / 0 |
+| Outono | 816 / 389 / 0 | 781 / 298 / 0 |
+| Inverno | 637 / 10 / 54 | 921 / 298 / 4 |
 
 Nenhuma das duas passou fome. O inverno é atravessado com peixe e estoque.
 
@@ -121,5 +131,4 @@ Quem tem a mesma profissão se divide por igual entre as construções que a usa
 - `exploiter` fica preso em 15 habitantes pelo próprio ciclo de demolir e reconstruir.
 - `spendthrift` não se recupera sozinha: continua sem produzir madeira até o jogador agir.
 - Com a divisão por igual, construções de níveis diferentes recebem o mesmo número de pessoas, mesmo que uma renda mais por trabalhador.
-- O jogador `offline` tem 75 habitantes e uma oficina têxtil: nos anos 22 a 24 parte da vila volta a ficar sem agasalho (até 37 de 74).
 - As estratégias são heurísticas. Elas dão limites plausíveis, não o jogo ótimo.

@@ -16,7 +16,7 @@ var profession_id: StringName = &""
 var workplace_id := VillagerState.UNASSIGNED
 var is_producing := false
 var pending_cargo: StringName = &""
-var load_to_hut := false
+var cargo_target := -1
 var is_arriving := false
 var visit: VillagerVisit
 var is_leaving := false
