@@ -408,6 +408,7 @@ road.bar.move,Move,Mover
 road.bar.close,Close,Fechar
 road.bar.free,Free,Grátis
 road.details.free,"Speed {speed}. Free.","Velocidade {speed}. Grátis."
+road.details.each,"Speed {speed}. {list} per tile.","Velocidade {speed}. {list} por espaço."
 road.details.price,"Speed {speed}. {list} every {cells} tile(s).","Velocidade {speed}. {list} a cada {cells} espaço(s)."
 road.skip.out_of_bounds,Off the map,Fora do mapa
 road.skip.overlaps_building,A building is there,Há uma construção
@@ -416,3 +417,5 @@ road.skip.insufficient_resources,Not enough material,Falta material
 road.skip.other,Not allowed,Não permitido
 road.nothing,No road here,Sem estrada aqui
 number.decimal,.,","
+info.on_the_way.title,On the way,A caminho
+info.on_the_way.hint,"{amount} {name}. Next arrives in {time}.","{amount} {name}. A próxima chega em {time}."

@@ -207,3 +207,31 @@ func test_the_move_button_pans_with_one_finger() -> void:
 	assert_equal(_paved(), [] as Array[Vector2i], "nothing built")
 	_scene.interface.road_bar.road_buttons[&"dirt"].pressed.emit()
 	assert_equal(_scene.interface.road_bar.tool_id, &"dirt", "picking the road draws again")
+
+
+func test_goods_on_the_way_are_shown_where_they_matter() -> void:
+	var simulation := _open()
+	var farm := spawn(simulation, &"farm")
+	var cargo := CargoState.new()
+	cargo.id = simulation.state.next_cargo_id
+	simulation.state.next_cargo_id += 1
+	cargo.from_building_id = farm.id
+	cargo.resource_id = &"grain"
+	cargo.amount = 7
+	cargo.departure_ms = simulation.state.elapsed_ms
+	cargo.arrival_ms = simulation.state.elapsed_ms + 40_000
+	simulation.state.cargo.append(cargo)
+	var interface := _scene.interface
+	var stock := interface.hud.get_stat_text(&"food")
+	interface.open_building(farm.id)
+	var next := interface.building_panel.production_section.cargo
+	assert_true(next.visible, "the producer shows the trip")
+	assert_equal(next.stats.get_text(&"grain"), "40 s", "until it arrives")
+	interface.open_building(spawn(simulation, &"warehouse").id)
+	assert_equal(interface.building_panel.storage_section.cargo.stats.get_text(&"grain"), "+7", "at the storage")
+	interface.open_resource(&"grain")
+	assert_equal(interface.resource_panel.cargo.stats.get_text(&"grain"), "+7", "in the details")
+	interface.open_resource(&"wood")
+	assert_false(interface.resource_panel.cargo.visible, "nothing coming")
+	interface.refresh()
+	assert_equal(interface.hud.get_stat_text(&"food"), stock, "the top bar keeps the delivered stock")

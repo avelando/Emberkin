@@ -40,11 +40,17 @@ func _init() -> void:
 func refresh(simulation: VillageSimulation) -> void:
 	for type in simulation.get_road_types():
 		_refresh_road(simulation, type)
-	eraser_button.set_selected(tool_id == RoadPlan.ERASER)
+	eraser_button.set_selected(tool_id == RoadPlan.ERASER and not is_moving)
 	move_button.set_selected(is_moving)
 	UiBuild.caption(eraser_button, UiText.translate("road.bar.eraser"))
 	UiBuild.caption(move_button, UiText.translate("road.bar.move"))
 	UiBuild.caption(close_button, UiText.translate("road.bar.close"))
+
+
+func _price_key(price: Dictionary, per_cost: int) -> String:
+	if price.is_empty():
+		return "road.details.free"
+	return "road.details.price" if per_cost > 1 else "road.details.each"
 
 
 func _tool_button(icon: StringName) -> RoadButton:
@@ -94,7 +100,7 @@ func _refresh_road(simulation: VillageSimulation, type: Dictionary) -> void:
 		"id": road_id,
 		"icon": swatches.get(road_id, UiIcons.interface(&"roads")),
 		"title": name,
-		"hint": UiText.translate("road.details.price" if not price.is_empty() else "road.details.free", {"speed": speed, "list": ", ".join(cost_words), "cells": per_cost}),
+		"hint": UiText.translate(_price_key(price, per_cost), {"speed": speed, "list": ", ".join(cost_words), "cells": per_cost}),
 	}
 	if button.is_locked:
 		var needed: StringName = required.keys()[0]
@@ -106,4 +112,4 @@ func _refresh_road(simulation: VillageSimulation, type: Dictionary) -> void:
 		entry["route"] = UiContent.building_route(needed)
 	_details[road_id] = entry
 	button.show_road(swatches.get(road_id, UiIcons.interface(&"roads")), speed, cost)
-	button.set_selected(road_id == tool_id)
+	button.set_selected(road_id == tool_id and not is_moving)

@@ -25,6 +25,15 @@ static func resource(catalog: GameCatalog, resource_id: StringName, text: String
 	}
 
 
+static func on_the_way(simulation: VillageSimulation, resource_id: StringName, text: String, cargo: Dictionary) -> Dictionary:
+	var values := {
+		"amount": cargo["amount"],
+		"name": UiText.resource_name(simulation.catalog, resource_id),
+		"time": UiText.duration(cargo["arrival_ms"] - simulation.state.elapsed_ms),
+	}
+	return make(resource_id, UiIcons.resource(resource_id), text, "info.on_the_way", values)
+
+
 static func costs(simulation: VillageSimulation, cost: Dictionary[StringName, int]) -> Array[Dictionary]:
 	var missing := VillageQueries.find_missing(simulation, cost)
 	var entries: Array[Dictionary] = []

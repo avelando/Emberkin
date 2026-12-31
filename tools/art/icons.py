@@ -866,11 +866,20 @@ def island(svg):
 	solid(svg, poly_d([(64, 30), (104, 64), (64, 98), (24, 64)]), LEAF, LEAF_LINE, LEAF_DARK, right_half(64))
 
 
+def cart(svg):
+	solid(svg, poly_d([(20, 42), (112, 42), (98, 86), (36, 86)]), WOOD_LIGHT, BARK, WOOD, lower_half(66))
+	stroke(svg, [(6, 24), (24, 30), (36, 86)], BARK, WOOD, 8)
+	svg.circle(66, 100, 18, STONE, STONE_LINE, W)
+	svg.circle(66, 100, 5, STONE_LINE)
+	solid(svg, rounded_d(40, 16, 30, 28, 6), GOLD, GOLD_LINE)
+	solid(svg, rounded_d(72, 22, 28, 22, 6), EMBER, ROOF_LINE)
+
+
 INTERFACE = [
 	villagers, villager, idle, housing, happiness, health, comfort, hunger, cold, spring, summer, autumn, winter,
 	cat_food, cat_materials, cat_storage, cat_services, cat_beauty, cat_roads, build, campfire, settings, close,
 	back, confirm, cancel, upgrade, demolish, pause, resume, automatic, locate, info, lock, time, worker, reach,
-	speed, music, language, warning, critical, footprint, plus, minus, full, bed, chart, eraser, move, island,
+	speed, music, language, warning, critical, footprint, plus, minus, full, bed, chart, eraser, move, island, cart,
 ]
 
 ALIASES = {
