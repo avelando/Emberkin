@@ -19,3 +19,7 @@ extends Resource
 @export var required_comfort_permille: int = 0
 @export var requires_winter_clothes: bool = false
 @export var texture: Texture2D
+@export var art_path: String
+@export var door_point: Vector2
+@export var work_points: Array[Vector2] = []
+@export var rest_points: Array[Dictionary] = []
