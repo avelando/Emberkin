@@ -198,3 +198,19 @@ func test_a_pasture_shows_the_animals_of_its_level() -> void:
 	assert_equal(view.get_animals().size(), animals.size(), "one sprite each")
 	view.show_animals([])
 	assert_equal(view.get_animals().size(), 0, "gone again")
+
+
+func test_a_distant_view_draws_each_layer_as_one_piece_and_splits_it_again() -> void:
+	var view := _sync(1)
+	var sliced := view.get_front_strips().size()
+	assert_true(sliced > 1, "sliced up close")
+	map.set_view_zoom(map.merge_layers_zoom / 2.0)
+	assert_equal(view.get_front_strips().size(), 1, "front in one piece")
+	assert_equal(view.get_back_strips().size(), 1, "back in one piece")
+	map.set_view_zoom(map.merge_layers_zoom)
+	assert_equal(view.get_front_strips().size(), sliced, "sliced again")
+
+
+func test_a_building_raised_in_a_distant_view_is_already_one_piece() -> void:
+	map.set_view_zoom(map.merge_layers_zoom / 2.0)
+	assert_equal(_sync(1).get_front_strips().size(), 1, "front in one piece")

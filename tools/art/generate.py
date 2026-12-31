@@ -15,6 +15,7 @@ import spots
 import stages
 import svg
 import terrain
+import tree_atlas
 import trades
 import workshops
 import world
@@ -57,4 +58,5 @@ if __name__ == "__main__":
 	icons.build_icons()
 	svg.write_crops()
 	cards.build_cards()
+	tree_atlas.build_tree_atlas()
 	imports.enable_mipmaps()

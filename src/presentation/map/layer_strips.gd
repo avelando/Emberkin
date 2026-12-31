@@ -34,11 +34,12 @@ static func edge_depth(polygon: PackedVector2Array, x: float, is_lower: bool) ->
 
 
 static func build(
-	texture: Texture2D, art_rect: Rect2, polygon: PackedVector2Array, is_front: bool
+	texture: Texture2D, art_rect: Rect2, polygon: PackedVector2Array, is_front: bool,
+	strip_width: float = STRIP_WIDTH
 ) -> Array[Sprite2D]:
 	var strips: Array[Sprite2D] = []
 	var scale := art_rect.size.x / texture.get_width()
-	var count := ceili(art_rect.size.x / STRIP_WIDTH)
+	var count := maxi(ceili(art_rect.size.x / strip_width), 1)
 	var step := texture.get_width() / float(count)
 	for index in count:
 		var region := Rect2(step * index, 0.0, step, texture.get_height())

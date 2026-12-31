@@ -69,6 +69,7 @@ const SCREE_COLUMNS := 3
 @export_range(0.0, 1.0) var young_tree_from_ratio := 0.5
 @export var season_blend_seconds := 3.0
 @export var reveal_zoom := 1.3
+@export var merge_layers_zoom := 0.35
 
 var catalog: GameCatalog
 
@@ -340,6 +341,12 @@ func sync(state: VillageState) -> void:
 func set_view_zoom(zoom: float) -> void:
 	_view_zoom = zoom
 	_apply_reveal()
+	for id in _building_views:
+		_building_views[id].set_distant(_is_distant_view())
+
+
+func _is_distant_view() -> bool:
+	return _view_zoom < merge_layers_zoom
 
 
 func set_selected_building(building_id: int) -> void:
@@ -626,6 +633,7 @@ func _update_building(
 		view.fallback_color = building_color
 		view.art_offset = building_art_offset
 		view.art_scale = art_scale
+		view.is_distant = _is_distant_view()
 		view.stage_count = maxi(catalog.balance.construction_stages, 1) if catalog.balance else 1
 		_building_views[building.id] = view
 	var is_unchanged := (
