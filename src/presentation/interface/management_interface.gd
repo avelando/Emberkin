@@ -7,6 +7,7 @@ signal placement_accepted
 signal placement_confirmed(building_id: int)
 signal building_focus_requested(building_id: int)
 signal selection_cleared
+signal view_changed
 signal road_tool_changed(tool_id: StringName, is_moving: bool)
 
 const THEME_PATH := "res://src/presentation/interface/theme/ember_theme.tres"
@@ -82,6 +83,7 @@ func open_panel(panel: StringName) -> void:
 		build_panel.show_category_list()
 	target.refresh()
 	_refresh_guide()
+	view_changed.emit()
 	if not was_open:
 		Motion.reveal(target, DRAWER_SHIFT)
 
@@ -177,6 +179,7 @@ func close_panels() -> void:
 	_panels[_open_panel].visible = false
 	_open_panel = &""
 	_refresh_guide()
+	view_changed.emit()
 	if was_building:
 		selection_cleared.emit()
 
@@ -190,6 +193,7 @@ func open_building(building_id: int) -> void:
 		return
 	open_panel(BUILDING)
 	building_panel.show_building(building_id)
+	view_changed.emit()
 
 
 func explain(anchor: Control, entry: Dictionary) -> void:
@@ -229,6 +233,7 @@ func begin_placement(definition_id: StringName) -> void:
 	placement_bar.visible = true
 	hud.toolbar.visible = false
 	_refresh_guide()
+	show_reach(-1)
 	placement_requested.emit(definition_id)
 
 
@@ -262,6 +267,13 @@ func cancel_placement() -> void:
 		return
 	_end_placement()
 	placement_cancelled.emit()
+
+
+func show_reach(people: int) -> void:
+	placement_bar.show_reach(people)
+	building_panel.reach_people = people
+	if _open_panel == BUILDING:
+		building_panel.refresh()
 
 
 func show_collection(result: CommandResult) -> void:
@@ -436,6 +448,7 @@ func _end_placement() -> void:
 	placement_bar.visible = false
 	hud.toolbar.visible = true
 	_refresh_guide()
+	view_changed.emit()
 
 
 func _quit() -> void:

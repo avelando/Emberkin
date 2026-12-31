@@ -235,3 +235,66 @@ func test_goods_on_the_way_are_shown_where_they_matter() -> void:
 	assert_false(interface.resource_panel.cargo.visible, "nothing coming")
 	interface.refresh()
 	assert_equal(interface.hud.get_stat_text(&"food"), stock, "the top bar keeps the delivered stock")
+
+
+func test_reach_follows_the_ghost_and_the_selected_service() -> void:
+	var simulation := _open()
+	var interface := _scene.interface
+	interface.begin_placement(&"healer_hut")
+	var cell := _scene.interaction.get_placement_cell()
+	var expected := simulation.get_reach_preview(&"healer_hut", cell)
+	assert_equal(_scene.reach_overlay.cells, expected["cells"], "ground is tinted")
+	assert_equal(interface.placement_bar.reach_stat.get_value_text(), str(expected["people"]), "people are counted")
+	_scene.interaction._move_ghost(cell + Vector2i(2, 0))
+	assert_equal(_scene.reach_overlay.cells, simulation.get_reach_preview(&"healer_hut", cell + Vector2i(2, 0))["cells"], "it follows the ghost")
+	interface.cancel_placement()
+	assert_true(_scene.reach_overlay.cells.is_empty(), "gone with the ghost")
+	assert_false(interface.placement_bar.reach_stat.visible, "count hidden")
+	var house := spawn(simulation, &"house")
+	var healer := spawn(simulation, &"healer_hut")
+	healer.cell = house.cell + Vector2i(catalog.get_building(&"house").footprint.x + 1, 0)
+	normalize(simulation)
+	_scene.synchronize()
+	interface.open_building(healer.id)
+	assert_false(_scene.reach_overlay.cells.is_empty(), "shown for the selected service")
+	assert_true(_scene.reach_overlay.houses.has(Rect2i(house.cell, catalog.get_building(&"house").footprint)), "served house is outlined")
+	assert_false(interface.building_panel.service_section.stats.get_text(&"reach").is_empty(), "with its people")
+	interface.close_panels()
+	assert_true(_scene.reach_overlay.cells.is_empty(), "gone with the panel")
+	interface.open_building(house.id)
+	assert_true(_scene.reach_overlay.cells.is_empty(), "houses have no reach")
+
+
+func test_reach_preview_stays_cheap_while_dragging() -> void:
+	var simulation := _open()
+	var street: Array[Vector2i] = []
+	for cell in cells_near_campfire(catalog.map):
+		if street.size() < 80 and simulation.check_road(cell, &"dirt").is_ok():
+			street.append(cell)
+	assert_ok(simulation.place_road(street, &"dirt"), "roads")
+	for index in 8:
+		spawn(simulation, &"house")
+	_scene.synchronize()
+	_scene.interface.begin_placement(&"bandstand")
+	var start := _scene.interaction.get_placement_cell()
+	var worst := 0
+	var total := 0
+	var reached := 0
+	for step in 40:
+		var cell := start + Vector2i(step % 8, step / 8)
+		var before := Time.get_ticks_usec()
+		_scene.interaction._move_ghost(cell)
+		var spent := Time.get_ticks_usec() - before
+		worst = maxi(worst, spent)
+		total += spent
+		reached = maxi(reached, _scene.reach_overlay.cells.size())
+	var unchanged := Time.get_ticks_usec()
+	for step in 100:
+		_scene.update_reach()
+	var idle := (Time.get_ticks_usec() - unchanged) / 100
+	var asked := Time.get_ticks_usec()
+	for step in 40:
+		simulation.get_reach_preview(&"bandstand", start + Vector2i(step % 8, step / 8))
+	print("PERF of which the reach query: average %.2f ms" % ((Time.get_ticks_usec() - asked) / 40000.0))
+	print("PERF ghost move with reach over %d cells: average %.2f ms, worst %.2f ms; unchanged check %d us" % [reached, total / 40000.0, worst / 1000.0, idle])
+	assert_true(total / 40 < 50_000, "a move stays under 50 ms")

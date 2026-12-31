@@ -9,7 +9,9 @@ var director: VillagerDirector
 var _elapsed_since_sync := 0.0
 var _shown_roads: Dictionary[Vector2i, StringName] = {}
 var _season_id: StringName = &""
+var reach_overlay := ReachOverlay.new()
 var _road_tool: StringName = &""
+var _reach_key: Array = []
 
 @onready var map: VillageMap = %VillageMap
 @onready var camera: VillageCamera = %VillageCamera
@@ -19,6 +21,7 @@ var _road_tool: StringName = &""
 func _ready() -> void:
 	if session == null:
 		session = get_node("/root/GameSession") as VillageSession
+	map.add_ground_overlay(reach_overlay)
 	session.village_opened.connect(_on_village_opened)
 	session.command_finished.connect(_on_command_finished)
 	session.absence_applied.connect(_on_absence_applied)
@@ -47,13 +50,54 @@ func synchronize() -> void:
 	map.show_spots(session.simulation.get_gathering_spots())
 	_show_roads()
 	interaction.refresh_placement()
+	update_reach()
 	var season := session.simulation.get_season()
 	if season.id != _season_id:
 		map.set_season(season, _season_id == &"")
 		_season_id = season.id
 
 
+func update_reach() -> void:
+	if session.simulation == null or map.catalog == null or interface == null or not interface.is_node_ready():
+		return
+	var subject := _reach_subject()
+	var key: Array = subject.duplicate()
+	if not key.is_empty():
+		var state := session.simulation.state
+		key.append_array([_shown_roads.hash(), state.buildings.size(), state.villagers.size()])
+	if key == _reach_key:
+		return
+	_reach_key = key
+	var report := {} if subject.is_empty() else session.simulation.get_reach_preview(subject[0], subject[1])
+	var houses: Array[Rect2i] = []
+	for household_id: int in report.get("household_ids", []):
+		var house := session.simulation.state.find_building(household_id)
+		houses.append(Rect2i(house.cell, session.catalog.get_building(house.definition_id).footprint))
+	var cells: Array[Vector2i] = []
+	cells.assign(report.get("cells", []))
+	reach_overlay.show_reach(cells, houses)
+	interface.show_reach(report.get("people", -1))
+
+
+func _reach_subject() -> Array:
+	var definition_id: StringName = &""
+	var cell := Vector2i.ZERO
+	if interaction.is_placing():
+		definition_id = interface.get_placement_definition()
+		cell = interaction.get_placement_cell()
+	elif interface.get_open_panel() == ManagementInterface.BUILDING:
+		var building := session.simulation.state.find_building(interface.building_panel.building_id)
+		if building != null:
+			definition_id = building.definition_id
+			cell = building.cell
+	var definition := session.catalog.get_building(definition_id) if definition_id != &"" else null
+	if definition == null or definition.service_id == &"":
+		return []
+	return [definition_id, cell]
+
+
 func _connect_interface() -> void:
+	interface.view_changed.connect(update_reach)
 	interface.placement_requested.connect(_on_placement_requested)
 	interface.placement_accepted.connect(_on_placement_accepted)
 	interface.placement_cancelled.connect(interaction.cancel_placement)
@@ -113,6 +157,7 @@ func _on_placement_accepted() -> void:
 
 func _on_placement_changed(_cell: Vector2i, result: CommandResult) -> void:
 	interface.show_placement_result(result)
+	update_reach()
 
 
 func _on_placement_confirmed(_definition_id: StringName, cell: Vector2i) -> void:

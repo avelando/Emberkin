@@ -352,6 +352,11 @@ func _is_distant_view() -> bool:
 	return _view_zoom < merge_layers_zoom
 
 
+func add_ground_overlay(overlay: Node2D) -> void:
+	add_child(overlay)
+	move_child(overlay, _entities.get_index())
+
+
 func set_selected_building(building_id: int) -> void:
 	_selected_building = building_id
 	_apply_reveal()

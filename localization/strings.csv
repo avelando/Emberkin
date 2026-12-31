@@ -419,3 +419,5 @@ road.nothing,No road here,Sem estrada aqui
 number.decimal,.,","
 info.on_the_way.title,On the way,A caminho
 info.on_the_way.hint,"{amount} {name}. Next arrives in {time}.","{amount} {name}. A próxima chega em {time}."
+info.reach.title,Within reach,Ao alcance
+info.reach.hint,{value} people live close enough. Better roads reach farther.,{value} pessoas moram perto o bastante. Estradas melhores vão mais longe.
