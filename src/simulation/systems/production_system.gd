@@ -3,6 +3,8 @@ extends RefCounted
 
 var _context: SimulationContext
 var _ledger: ResourceLedger
+var _growing: Array[TreeState] = []
+var _pending: Dictionary[StringName, int] = {}
 
 
 func _init(context: SimulationContext, ledger: ResourceLedger) -> void:
@@ -32,28 +34,44 @@ func get_required_work(building: BuildingState) -> int:
 
 
 func get_room(resource_id: StringName, capacity: int) -> int:
-	var expected := _ledger.get_amount(resource_id)
+	_total_pending()
+	return _get_room_left(resource_id, capacity)
+
+
+func _get_room_left(resource_id: StringName, capacity: int) -> int:
+	return maxi(0, capacity - _ledger.get_amount(resource_id) - int(_pending.get(resource_id, 0)))
+
+
+func _total_pending() -> void:
+	_pending.clear()
 	for building in _context.state.buildings:
 		if building.active_recipe_id != &"":
-			expected += int(_context.get_recipe(building.active_recipe_id).outputs.get(resource_id, 0))
-	return maxi(0, capacity - expected)
+			_add_pending(_context.get_recipe(building.active_recipe_id))
+
+
+func _add_pending(recipe: RecipeDefinition) -> void:
+	for resource_id in recipe.outputs:
+		_pending[resource_id] = _pending.get(resource_id, 0) + recipe.outputs[resource_id]
 
 
 func start_cycles(producers: Dictionary[int, int], capacities: Dictionary[StringName, int]) -> void:
-	var started := true
-	while started:
-		started = false
+	var freed_room := true
+	_total_pending()
+	while freed_room:
+		freed_room = false
 		for building in _context.state.buildings:
 			if building.active_recipe_id != &"" or producers.get(building.id, 0) == 0:
 				continue
 			for recipe in _rank_recipes(building, capacities):
 				if _find_obstacle(building, recipe, capacities) == BuildingState.BlockReason.NONE:
 					_start_cycle(building, recipe)
-					started = true
+					_add_pending(recipe)
+					freed_room = freed_room or not recipe.inputs.is_empty()
 					break
 
 
 func update_block_reasons(producers: Dictionary[int, int], capacities: Dictionary[StringName, int]) -> void:
+	_total_pending()
 	for building in _context.state.buildings:
 		var reason := _find_block_reason(building, producers.get(building.id, 0), capacities)
 		if reason == BuildingState.BlockReason.STORAGE_FULL and building.block_reason != reason:
@@ -88,13 +106,23 @@ func get_output_milli(recipe: RecipeDefinition, resource_id: StringName, rate: i
 	return recipe.outputs.get(resource_id, 0) * rate * duration_ms * SimulationContext.PERMILLE / required
 
 
+func track_growing_trees() -> void:
+	_growing.clear()
+	for tree in _context.state.trees:
+		if not tree.is_mature():
+			_growing.append(tree)
+
+
 func collect_tree_jobs() -> Array[WorkJob]:
 	var jobs: Array[WorkJob] = []
 	var rate := _context.get_season().tree_growth_permille
 	if rate <= 0:
 		return jobs
-	for tree in _context.state.trees:
-		if not tree.is_mature():
+	for index in range(_growing.size() - 1, -1, -1):
+		var tree := _growing[index]
+		if tree.is_mature():
+			_growing.remove_at(index)
+		else:
 			jobs.append(WorkJob.create(tree, &"growth_done", rate, tree.growth_required))
 	return jobs
 
@@ -120,6 +148,7 @@ func _fell_tree(building: BuildingState) -> void:
 		if tree.id == building.target_tree_id:
 			tree.growth_done = 0
 			tree.reserved_by = -1
+			_growing.append(tree)
 	building.target_tree_id = -1
 
 
@@ -160,9 +189,12 @@ func _get_candidates(building: BuildingState) -> Array[RecipeDefinition]:
 
 
 func _rank_recipes(building: BuildingState, capacities: Dictionary[StringName, int]) -> Array[RecipeDefinition]:
+	var candidates := _get_candidates(building)
+	if candidates.size() < 2:
+		return candidates
 	var ranked: Array[RecipeDefinition] = []
 	var scores: Array[int] = []
-	for recipe in _get_candidates(building):
+	for recipe in candidates:
 		var score := _get_stock_score(recipe, capacities)
 		var index := 0
 		while index < ranked.size() and scores[index] <= score:
@@ -189,7 +221,7 @@ func _find_obstacle(building: BuildingState, recipe: RecipeDefinition, capacitie
 	for resource_id in recipe.outputs:
 		var capacity: int = capacities.get(resource_id, 0)
 		if recipe.outputs.size() == 1 and _context.get_resource(resource_id).category == SimulationContext.MATERIAL:
-			has_room = has_room or get_room(resource_id, capacity) >= recipe.outputs[resource_id]
+			has_room = has_room or _get_room_left(resource_id, capacity) >= recipe.outputs[resource_id]
 		elif _ledger.get_amount(resource_id) < capacity:
 			has_room = true
 	if not has_room:
