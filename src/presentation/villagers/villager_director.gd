@@ -344,7 +344,7 @@ func _perform(actor: VillagerActor) -> void:
 	if task.has_focus:
 		actor.face(task.focus - actor.motor.position)
 	if task.animation == &"sleep" and actor.visit != null:
-		actor.lie_down(settings.blanket_colors)
+		actor.lie_down(settings)
 		return
 	var animation: StringName = &"idle" if task.kind == VillagerTask.Kind.CHAT else task.animation
 	actor.show_standing(animation, task.tool_id)
