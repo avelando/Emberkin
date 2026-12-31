@@ -88,6 +88,38 @@ Edificações em `VillageMap.mountain_joined_buildings` (a mina) ao lado do maci
 
 Fora do mapa o chão continua por `VillageMap.surround_cells` células, com árvores ao fundo e arbustos à frente, mais densos quanto mais longe.
 
+## Camadas e interiores
+
+Cada nível tem `level_<n>_back.svg` (piso, paredes de trás, móveis) e `level_<n>_front.svg` (fachada e telhado), na mesma tela e âncora, a 1,5x. A frente fica quase transparente quando o prédio é selecionado ou a câmera passa de `reveal_zoom`. Portas têm 98 px de altura e paredes 116 px, pensadas para moradores em escala 0,7.
+
+`assets/buildings/interiors.json` é gerado junto com a arte: `front_rect`, `door_point`, `work_points` e `rest_points` em coordenadas da área ocupada (x e y a partir da célula do prédio). Cada ponto de descanso indica o travesseiro, a altura (`height`) e o lado dos pés (`feet`).
+
+Campos opcionais lidos quando existem: `art_path` no nível (caminho sem sufixo, por exemplo `res://assets/buildings/house/level_1`). Sem ele, vale o caminho da textura atual. Um prédio sem camadas, ou com área diferente da arte, continua desenhado pela textura única.
+
+A fazenda troca a camada de trás conforme a estação (`_spring`, `_summer`, outono sem sufixo, `_winter`).
+
+## Etapas da obra
+
+Lote, fundação e estrutura são compartilhados por tamanho (`assets/world/stage_<3|4|6>_*`). A etapa de paredes é própria de cada prédio (`level_<n>_walls.svg`). Melhorias mostram o prédio atual com o andaime (`scaffold_<n>`).
+
+## Tipos de árvore
+
+Seis estilos em `src/presentation/map/trees`: carvalho, pinheiro, bétula, bordo, salgueiro e palmeira, cada um com tronco, copa, neve, muda e cores por estação. O campo opcional é `tree_kind` no estado da árvore. Sem ele, valem as copas antigas.
+
+## Litoral
+
+Mar e praia vêm dos campos opcionais `sea_cells` e `beach_cells` do mapa, ou de `set_coast_cells`. O mar bloqueia construção; a praia não. O rio entra uma célula no mar para formar a foz.
+
 ## Memória de textura
 
-Orçamento para `assets/buildings` e `assets/world` carregados ao mesmo tempo: 96 MB (RGBA8 com mipmaps). Os níveis são referenciados pelos dados e ficam carregados juntos; as versões de inverno, só quando em uso. Para reduzir: recortar as telas pelo conteúdo, carregar o nível pelo caminho em vez de referência direta nos dados, ou compressão de textura com perda.
+Orçamento para `assets/buildings` e `assets/world` carregados ao mesmo tempo: 96 MB (RGBA8 com mipmaps).
+
+| Item | MB |
+| --- | --- |
+| Nível em uso 3x3 (casa) | 3,9 |
+| Nível em uso 4x4 (tecelagem) | 5,7 |
+| Nível em uso 6x6 (fazenda) | 10,4 |
+| Etapas compartilhadas 3x3, 4x4, 6x6 | 7,7 / 11,4 / 20,8 |
+| Mundo sem etapas | 26,1 |
+
+Projeção de uma vila com um nível de cada um dos 18 prédios: cerca de 130 MB, acima do orçamento. Recortar as telas pelo conteúdo (38% a 52% de margem vazia nos três medidos) levaria a cerca de 85 MB. O recorte ainda não foi feito.
