@@ -1,12 +1,13 @@
 extends TestCase
 
 const BUDGET_MB := 96.0
-const LEVEL_BUDGET_MB := {3: 3.0, 4: 3.0, 6: 4.2}
+const LEVEL_BUDGET_MB := {1: 0.6, 2: 1.2, 3: 3.0, 4: 3.0, 6: 4.2}
 const VILLAGE := {
 	"campfire": 3, "house": 3, "fishing_house": 3, "healer_hut": 3, "optician": 3,
 	"beauty_salon": 3, "boutique": 3, "warehouse": 4, "stockyard": 4, "lumber_hut": 4,
 	"sawmill": 4, "mine": 4, "builder_workshop": 4, "textile_workshop": 4, "bandstand": 4,
 	"farm": 6, "orchard": 6, "pasture": 6,
+	"flower_bed": 1, "bench": 1, "lamp": 1, "fountain": 2,
 }
 const EXTRA_HOUSE_LEVELS := 3
 const BYTES_PER_MB := 1048576.0

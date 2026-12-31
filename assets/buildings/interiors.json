@@ -2321,5 +2321,89 @@
 				]
 			]
 		}
+	},
+	"flower_bed": {
+		"1": {
+			"footprint": [
+				1,
+				1
+			],
+			"front_rect": [
+				0.12,
+				0.12,
+				0.76,
+				0.76
+			],
+			"door_point": [
+				0.5,
+				1.0
+			],
+			"work_points": [],
+			"rest_points": [],
+			"fences": []
+		}
+	},
+	"bench": {
+		"1": {
+			"footprint": [
+				1,
+				1
+			],
+			"front_rect": [
+				0.12,
+				0.28,
+				0.76,
+				0.32
+			],
+			"door_point": [
+				0.5,
+				1.0
+			],
+			"work_points": [],
+			"rest_points": [],
+			"fences": []
+		}
+	},
+	"lamp": {
+		"1": {
+			"footprint": [
+				1,
+				1
+			],
+			"front_rect": [
+				0.36,
+				0.36,
+				0.28,
+				0.28
+			],
+			"door_point": [
+				0.5,
+				1.0
+			],
+			"work_points": [],
+			"rest_points": [],
+			"fences": []
+		}
+	},
+	"fountain": {
+		"1": {
+			"footprint": [
+				2,
+				2
+			],
+			"front_rect": [
+				0.46,
+				0.46,
+				1.08,
+				1.08
+			],
+			"door_point": [
+				1.0,
+				2.0
+			],
+			"work_points": [],
+			"rest_points": [],
+			"fences": []
+		}
 	}
 }

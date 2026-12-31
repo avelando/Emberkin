@@ -1,6 +1,7 @@
 import buildings
 import cards
 import characters
+import decorations
 import holdings
 import homestead
 import icons
@@ -49,6 +50,7 @@ if __name__ == "__main__":
 	holdings.build_holdings()
 	services.build_services()
 	trades.build_trades()
+	decorations.build_decorations()
 	interiors.write_data()
 	stages.build_stages()
 	trees.build_trees()

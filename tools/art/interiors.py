@@ -14,7 +14,7 @@ from kit import block, walls, stone_base, crate, lantern, post, plank_stack, sto
 
 LAYER_SCALE = 1.25
 DOOR_HEIGHT = 98
-HEIGHTS = {3: 640, 4: 720, 6: 720}
+HEIGHTS = {1: 320, 2: 400, 3: 640, 4: 720, 6: 720}
 WALL = 116
 FLOOR_WOOD = "#C6935F"
 BLANKETS = ("#C8505A", "#4F93A0", "#8E6BA8", "#D99A3E")

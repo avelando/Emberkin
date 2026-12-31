@@ -215,6 +215,42 @@
 		500,
 		800
 	],
+	"res://assets/buildings/bench/level_1_back.svg": [
+		35,
+		315,
+		180,
+		400
+	],
+	"res://assets/buildings/bench/level_1_back_winter.svg": [
+		35,
+		315,
+		180,
+		400
+	],
+	"res://assets/buildings/bench/level_1_front.svg": [
+		45,
+		255,
+		180,
+		400
+	],
+	"res://assets/buildings/bench/level_1_front_winter.svg": [
+		45,
+		255,
+		180,
+		400
+	],
+	"res://assets/buildings/bench/level_1_walls.svg": [
+		45,
+		255,
+		180,
+		400
+	],
+	"res://assets/buildings/bench/level_1_walls_winter.svg": [
+		45,
+		255,
+		180,
+		400
+	],
 	"res://assets/buildings/boutique/level_1_back.svg": [
 		35,
 		405,
@@ -791,6 +827,78 @@
 		500,
 		800
 	],
+	"res://assets/buildings/flower_bed/level_1_back.svg": [
+		10,
+		310,
+		180,
+		400
+	],
+	"res://assets/buildings/flower_bed/level_1_back_winter.svg": [
+		10,
+		310,
+		180,
+		400
+	],
+	"res://assets/buildings/flower_bed/level_1_front.svg": [
+		20,
+		270,
+		180,
+		400
+	],
+	"res://assets/buildings/flower_bed/level_1_front_winter.svg": [
+		20,
+		275,
+		180,
+		400
+	],
+	"res://assets/buildings/flower_bed/level_1_walls.svg": [
+		20,
+		270,
+		180,
+		400
+	],
+	"res://assets/buildings/flower_bed/level_1_walls_winter.svg": [
+		20,
+		275,
+		180,
+		400
+	],
+	"res://assets/buildings/fountain/level_1_back.svg": [
+		0,
+		340,
+		340,
+		500
+	],
+	"res://assets/buildings/fountain/level_1_back_winter.svg": [
+		0,
+		340,
+		340,
+		500
+	],
+	"res://assets/buildings/fountain/level_1_front.svg": [
+		25,
+		250,
+		340,
+		500
+	],
+	"res://assets/buildings/fountain/level_1_front_winter.svg": [
+		25,
+		255,
+		340,
+		500
+	],
+	"res://assets/buildings/fountain/level_1_walls.svg": [
+		25,
+		250,
+		340,
+		500
+	],
+	"res://assets/buildings/fountain/level_1_walls_winter.svg": [
+		25,
+		255,
+		340,
+		500
+	],
 	"res://assets/buildings/healer_hut/level_1_back.svg": [
 		40,
 		450,
@@ -1042,6 +1150,42 @@
 		420,
 		500,
 		800
+	],
+	"res://assets/buildings/lamp/level_1_back.svg": [
+		0,
+		310,
+		180,
+		400
+	],
+	"res://assets/buildings/lamp/level_1_back_winter.svg": [
+		0,
+		310,
+		180,
+		400
+	],
+	"res://assets/buildings/lamp/level_1_front.svg": [
+		0,
+		165,
+		180,
+		400
+	],
+	"res://assets/buildings/lamp/level_1_front_winter.svg": [
+		0,
+		160,
+		180,
+		400
+	],
+	"res://assets/buildings/lamp/level_1_walls.svg": [
+		0,
+		165,
+		180,
+		400
+	],
+	"res://assets/buildings/lamp/level_1_walls_winter.svg": [
+		0,
+		160,
+		180,
+		400
 	],
 	"res://assets/buildings/lumber_hut/level_1_back.svg": [
 		35,

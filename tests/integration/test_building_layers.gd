@@ -165,6 +165,7 @@ func test_every_drawn_level_has_layers_a_door_and_its_places() -> void:
 		"orchard": [6, [4, 5, 6]], "healer_hut": [3, [1, 2, 3]], "bandstand": [4, [1, 2, 3]],
 		"textile_workshop": [4, [2, 3, 4]], "farm": [6, [6, 6, 8]], "optician": [3, [1, 2, 3]],
 		"beauty_salon": [3, [1, 2, 3]], "boutique": [3, [1, 2, 3]], "pasture": [6, [2, 3, 4]],
+		"flower_bed": [1, [0]], "bench": [1, [0]], "lamp": [1, [0]], "fountain": [2, [0]],
 	}
 	var interiors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BuildingArt.DATA_PATH))
 	for id: String in places:
