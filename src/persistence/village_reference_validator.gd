@@ -12,6 +12,7 @@ static func validate(state: VillageState) -> PackedStringArray:
 	_check_villagers(state, building_ids, errors)
 	_check_buildings(state, tree_ids, errors)
 	_check_trees(state, building_ids, errors)
+	_check_hauling(state, errors)
 	return errors
 
 
@@ -62,6 +63,21 @@ static func _check_buildings(
 		if sequence >= state.next_construction_sequence:
 			errors.append("construction sequence %d is not below the next one" % sequence)
 		sequences[sequence] = true
+
+
+static func _check_hauling(state: VillageState, errors: PackedStringArray) -> void:
+	var cargo_ids := {}
+	for cargo in state.cargo:
+		if cargo_ids.has(cargo.id) or cargo.id >= state.next_cargo_id:
+			errors.append("cargo id %d is duplicated or not below the next one" % cargo.id)
+		cargo_ids[cargo.id] = true
+		if cargo.arrival_ms < cargo.departure_ms:
+			errors.append("cargo %d arrives before it leaves" % cargo.id)
+	var cells := {}
+	for road in state.roads:
+		if cells.has(road.cell):
+			errors.append("two roads share cell %s" % road.cell)
+		cells[road.cell] = true
 
 
 static func _check_trees(

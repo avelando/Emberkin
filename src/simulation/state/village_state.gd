@@ -14,6 +14,8 @@ var cold_permille: int
 var next_villager_id: int = 1
 var next_building_id: int = 1
 var next_construction_sequence: int = 1
+var next_cargo_id: int = 1
+var road_credit: Dictionary[StringName, int] = {}
 var amounts: Dictionary[StringName, int] = {}
 var reserved: Dictionary[StringName, int] = {}
 var protected_stock: Dictionary[StringName, int] = {}
@@ -23,6 +25,8 @@ var villagers: Array[VillagerState] = []
 var buildings: Array[BuildingState] = []
 var trees: Array[TreeState] = []
 var spots: Array[SpotState] = []
+var cargo: Array[CargoState] = []
+var roads: Array[RoadState] = []
 
 
 func find_villager(id: int) -> VillagerState:

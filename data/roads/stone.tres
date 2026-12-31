@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RoadDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/road_definition.gd" id="1_road"]
+
+[resource]
+script = ExtResource("1_road")
+id = &"stone"
+name_key = "road.stone"
+speed_permille = 1600
+cost = Dictionary[StringName, int]({
+&"stone": 1
+})
+required_building_levels = Dictionary[StringName, int]({
+&"builder_workshop": 1
+})

@@ -194,6 +194,16 @@ func equip_style(villager_id: int, slot: StringName, value: int) -> CommandResul
 		return simulation.equip_style(villager_id, slot, value))
 
 
+func place_road(cells: Array[Vector2i], road_id: StringName) -> CommandResult:
+	return _run_command(&"place_road", false, func() -> CommandResult:
+		return simulation.place_road(cells, road_id))
+
+
+func remove_road(cells: Array[Vector2i]) -> CommandResult:
+	return _run_command(&"remove_road", false, func() -> CommandResult:
+		return simulation.remove_road(cells))
+
+
 func select_recipe(building_id: int, recipe_id: StringName) -> CommandResult:
 	return _run_command(&"select_recipe", false, func() -> CommandResult:
 		return simulation.select_recipe(building_id, recipe_id))

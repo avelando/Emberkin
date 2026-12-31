@@ -11,6 +11,7 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 120
 worker_slots = 1
 service_capacity_per_worker = 16
+service_reach_cells = 32
 
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
@@ -21,6 +22,7 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 240
 worker_slots = 2
 service_capacity_per_worker = 20
+service_reach_cells = 40
 
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
@@ -32,6 +34,7 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 420
 worker_slots = 3
 service_capacity_per_worker = 24
+service_reach_cells = 48
 required_building_levels = Dictionary[StringName, int]({
 &"warehouse": 2
 })

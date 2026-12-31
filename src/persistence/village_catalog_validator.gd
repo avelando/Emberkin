@@ -23,6 +23,16 @@ static func validate(state: VillageState, catalog: GameCatalog) -> PackedStringA
 		_check_cell(spot.cell, catalog, errors)
 		if catalog.get_spot(spot.kind) == null:
 			errors.append("unknown gathering spot %s" % spot.kind)
+	for cargo in state.cargo:
+		if catalog.get_resource(cargo.resource_id) == null:
+			errors.append("unknown resource %s" % cargo.resource_id)
+	for road in state.roads:
+		_check_cell(road.cell, catalog, errors)
+		if catalog.get_road(road.road_id) == null:
+			errors.append("unknown road %s" % road.road_id)
+	for road_id: StringName in state.road_credit:
+		if catalog.get_road(road_id) == null:
+			errors.append("unknown road %s" % road_id)
 	return errors
 
 

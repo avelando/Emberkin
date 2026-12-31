@@ -54,6 +54,14 @@ func cells_near_campfire(map: MapDefinition) -> Array[Vector2i]:
 	return cells
 
 
+func stock_of(simulation: VillageSimulation, resource_id: StringName) -> int:
+	var total := simulation.get_amount(resource_id)
+	for cargo in simulation.state.cargo:
+		if cargo.resource_id == resource_id:
+			total += cargo.amount
+	return total
+
+
 func building_of(simulation: VillageSimulation, definition_id: StringName) -> BuildingState:
 	for building in simulation.state.buildings:
 		if building.definition_id == definition_id:

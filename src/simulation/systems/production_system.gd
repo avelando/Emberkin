@@ -3,11 +3,15 @@ extends RefCounted
 
 var _context: SimulationContext
 var _ledger: ResourceLedger
+var _hauls: HaulSystem
 var _growing: Array[TreeState] = []
 var _pending: Dictionary[StringName, int] = {}
+var _carried: Dictionary[StringName, int] = {}
+var _awaited: Dictionary[StringName, bool] = {}
 
 
-func _init(context: SimulationContext, ledger: ResourceLedger) -> void:
+func _init(context: SimulationContext, ledger: ResourceLedger, hauls: HaulSystem) -> void:
+	_hauls = hauls
 	_context = context
 	_ledger = ledger
 
@@ -44,6 +48,9 @@ func _get_room_left(resource_id: StringName, capacity: int) -> int:
 
 func _total_pending() -> void:
 	_pending.clear()
+	for cargo in _context.state.cargo:
+		_pending[cargo.resource_id] = _pending.get(cargo.resource_id, 0) + cargo.amount
+	_carried = _pending.duplicate()
 	for building in _context.state.buildings:
 		if building.active_recipe_id != &"":
 			_add_pending(_context.get_recipe(building.active_recipe_id))
@@ -70,7 +77,25 @@ func start_cycles(producers: Dictionary[int, int], capacities: Dictionary[String
 					break
 
 
+func is_awaited(delivered: Array[StringName]) -> bool:
+	for resource_id in delivered:
+		if _awaited.has(resource_id):
+			return true
+	return false
+
+
+func _note_awaited(producers: Dictionary[int, int]) -> void:
+	_awaited.clear()
+	for building in _context.state.buildings:
+		if building.active_recipe_id != &"" or producers.get(building.id, 0) == 0:
+			continue
+		for recipe in _get_candidates(building):
+			for resource_id in recipe.inputs:
+				_awaited[resource_id] = true
+
+
 func update_block_reasons(producers: Dictionary[int, int], capacities: Dictionary[StringName, int]) -> void:
+	_note_awaited(producers)
 	_total_pending()
 	for building in _context.state.buildings:
 		var reason := _find_block_reason(building, producers.get(building.id, 0), capacities)
@@ -133,12 +158,13 @@ func complete_finished() -> void:
 			continue
 		var recipe := _context.get_recipe(building.active_recipe_id)
 		var produced: Dictionary[StringName, int] = {}
+		var first_cargo_id := _context.state.next_cargo_id
 		for resource_id in recipe.outputs:
-			produced[resource_id] = _ledger.add(resource_id, recipe.outputs[resource_id])
+			produced[resource_id] = _hauls.dispatch(building, resource_id, recipe.outputs[resource_id])
 		_fell_tree(building)
 		building.active_recipe_id = &""
 		building.work_done = 0
-		_context.raise_event(SimulationEvent.Kind.RESOURCE_PRODUCED, {"building_id": building.id, "resources": produced})
+		_context.raise_event(SimulationEvent.Kind.RESOURCE_PRODUCED, {"building_id": building.id, "resources": produced, "cargo_ids": Array(range(first_cargo_id, _context.state.next_cargo_id), TYPE_INT, &"", null)})
 
 
 func _fell_tree(building: BuildingState) -> void:
@@ -210,7 +236,8 @@ func _get_stock_score(recipe: RecipeDefinition, capacities: Dictionary[StringNam
 		var capacity: int = capacities.get(resource_id, 0)
 		if capacity > 0:
 			var priority := maxi(1, _context.get_resource(resource_id).automatic_priority)
-			score = mini(score, _ledger.get_amount(resource_id) * SimulationContext.WORK_SCALE / (capacity * priority))
+			var stock: int = _ledger.get_amount(resource_id) + _carried.get(resource_id, 0)
+			score = mini(score, stock * SimulationContext.WORK_SCALE / (capacity * priority))
 	return score
 
 
@@ -222,7 +249,7 @@ func _find_obstacle(building: BuildingState, recipe: RecipeDefinition, capacitie
 		var capacity: int = capacities.get(resource_id, 0)
 		if recipe.outputs.size() == 1 and _context.get_resource(resource_id).category == SimulationContext.MATERIAL:
 			has_room = has_room or _get_room_left(resource_id, capacity) >= recipe.outputs[resource_id]
-		elif _ledger.get_amount(resource_id) < capacity:
+		elif _ledger.get_amount(resource_id) + _carried.get(resource_id, 0) < capacity:
 			has_room = true
 	if not has_room:
 		return BuildingState.BlockReason.STORAGE_FULL

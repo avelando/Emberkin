@@ -42,6 +42,23 @@ func check_upgrade(building_id: int) -> CommandResult:
 	return _check_level(definition.get_level(building.level + 1))
 
 
+func check_road_cell(cell: Vector2i) -> CommandResult:
+	var area := Rect2i(cell, Vector2i.ONE)
+	if not Rect2i(Vector2i.ZERO, _context.catalog.map.size).encloses(area):
+		return CommandResult.failure(CommandResult.Code.OUT_OF_BOUNDS, {"cell": cell})
+	for building in _context.state.buildings:
+		if get_area(building).intersects(area):
+			return CommandResult.failure(CommandResult.Code.OVERLAPS_BUILDING, {"cell": cell, "building_id": building.id})
+	for terrain in MapDefinition.IMPASSABLE:
+		if _get_cells(terrain).has(cell):
+			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"cell": cell})
+	if _context.state.spots.any(func(spot: SpotState) -> bool: return spot.cell == cell):
+		return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"cell": cell, "reason": "gathering_spot"})
+	if _context.state.trees.any(func(tree: TreeState) -> bool: return tree.cell == cell):
+		return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"cell": cell})
+	return CommandResult.success()
+
+
 func get_area(building: BuildingState) -> Rect2i:
 	return Rect2i(building.cell, _context.get_building_definition(building.definition_id).footprint)
 
@@ -58,6 +75,9 @@ func _check_area(area: Rect2i) -> CommandResult:
 			for y in range(area.position.y, area.end.y):
 				if blocked.has(Vector2i(x, y)):
 					return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)
+	for road in _context.state.roads:
+		if area.has_point(road.cell):
+			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "road"})
 	for spot in _context.state.spots:
 		if area.has_point(spot.cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "gathering_spot"})

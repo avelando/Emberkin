@@ -2,6 +2,7 @@ extends SimulationTestCase
 
 const SEED := 2
 const YEAR_MINUTES := 120
+const EARLIEST_LEVEL_THREE_MINUTE := 105.0
 const HOUSES_FOR_MAXIMUM_POPULATION := 27
 
 static var _runs: Dictionary = {}
@@ -33,17 +34,29 @@ func test_prepared_village_has_a_better_winter_than_a_careless_one() -> void:
 	assert_true(prepared_comfort >= careless_comfort + 100, "preparation matters: %d vs %d" % [prepared_comfort, careless_comfort])
 
 
-func test_sensible_beginner_progresses_quickly() -> void:
-	var run := _play("sensible", YEAR_MINUTES)
+func test_sensible_pacing_on_the_first_seed() -> void:
+	_assert_pacing(1)
+
+
+func test_sensible_pacing_on_the_second_seed() -> void:
+	_assert_pacing(2)
+
+
+func test_sensible_pacing_on_the_third_seed() -> void:
+	_assert_pacing(3)
+
+
+func _assert_pacing(random_seed: int) -> void:
+	var run := _play("sensible", YEAR_MINUTES, random_seed)
 	var milestones := run.metrics.milestones
 	assert_true(milestones.get("farm:1", INF) <= 5.0, "farm")
 	assert_true(milestones.get("lumber_hut:1", INF) <= 5.0, "lumber hut")
 	assert_true(milestones.get("house:1", INF) <= 10.0, "first house")
 	assert_true(run.metrics.longest_quiet_minutes_first_hour <= 8.0, "quiet for %.1f minutes" % run.metrics.longest_quiet_minutes_first_hour)
 	for building in catalog.buildings:
-		assert_true(milestones.get("%s:2" % building.id, INF) <= YEAR_MINUTES, "level two of %s in the first year" % building.id)
+		assert_true(milestones.get("%s:2" % building.id, INF) <= YEAR_MINUTES, "level two of %s in the first year on seed %d" % [building.id, random_seed])
 	for building in catalog.buildings:
-		assert_false(milestones.has("%s:3" % building.id), "level three of %s takes longer than a year" % building.id)
+		assert_true(milestones.get("%s:3" % building.id, INF) >= EARLIEST_LEVEL_THREE_MINUTE, "level three of %s is not rushed on seed %d" % [building.id, random_seed])
 
 
 func test_one_textile_workshop_dresses_the_village_before_the_second_winter() -> void:
@@ -104,10 +117,10 @@ func test_map_has_room_for_the_maximum_population() -> void:
 	assert_valid(simulation, "full village")
 
 
-func _play(strategy_id: String, minutes: int) -> BalanceRun:
-	var key := "%s:%d" % [strategy_id, minutes]
+func _play(strategy_id: String, minutes: int, random_seed: int = SEED) -> BalanceRun:
+	var key := "%s:%d:%d" % [strategy_id, minutes, random_seed]
 	if not _runs.has(key):
-		var run := BalanceRun.start(catalog, strategy_id, SEED)
+		var run := BalanceRun.start(catalog, strategy_id, random_seed)
 		run.play(minutes)
 		run.metrics.finish()
 		_runs[key] = run

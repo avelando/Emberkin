@@ -240,3 +240,6 @@ time.hours,{hours} h {minutes} min,{hours} h {minutes} min
 list.item,{name} {amount},{name} {amount}
 time.minutes_only,{minutes} min,{minutes} min
 time.hours_only,{hours} h,{hours} h
+road.dirt,Dirt road,Estrada de terra
+road.stone,Stone road,Estrada de pedra
+road.asphalt,Asphalt road,Estrada asfaltada
