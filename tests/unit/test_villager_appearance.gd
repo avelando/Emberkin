@@ -247,6 +247,64 @@ func test_every_everyday_outfit_has_its_own_winter_coat() -> void:
 		seen.append(DATA.winter_coat_of(outfit))
 
 
+func test_every_part_keeps_mipmaps_for_the_island_view() -> void:
+	var missing: PackedStringArray = []
+	for path in _art_paths(ART):
+		if not VillagerPartLibrary.fetch(path).texture.get_image().has_mipmaps():
+			missing.append(path)
+	assert_equal(missing, PackedStringArray(), "parts without mipmaps")
+
+
+func test_each_tool_has_its_own_work_loop() -> void:
+	var styles := {}
+	for tool_id in PROFESSION_TOOLS:
+		var style := DATA.work_style_of(DATA.tool_art_of(tool_id))
+		assert_true(VillagerAnimator.WORK_PERIODS.has(style), "loop for %s" % tool_id)
+		styles[style] = true
+	assert_equal(styles.size(), PROFESSION_TOOLS.size(), "distinct loops")
+
+
+func test_work_loops_move_seen_from_front_and_back() -> void:
+	var first := VillagerPose.new()
+	var other := VillagerPose.new()
+	for style: StringName in VillagerAnimator.WORK_PERIODS:
+		for direction: float in [1.0, -1.0]:
+			var moved := 0.0
+			first.reset(0.0)
+			VillagerAnimator.work(first, style, 0.0, direction)
+			for step in range(1, 12):
+				other.reset(0.0)
+				VillagerAnimator.work(other, style, VillagerAnimator.period_of(style) * step / 12.0, direction)
+				moved = maxf(moved, absf(other.arm_near - first.arm_near) + absf(other.arm_far - first.arm_far))
+			assert_true(moved > 8.0, "%s moves" % style)
+
+
+func test_every_load_is_held_with_both_hands_in_front_of_the_body() -> void:
+	_visual = VISUAL_SCENE.instantiate() as VillagerVisual
+	for load_id: StringName in [&"crate", &"sack", &"basket", &"log", &"fish", &"planks", &"stone"]:
+		_visual.set_load(load_id)
+		_visual.pose(&"carry", 0.1)
+		assert_true(_visual.get_carried() != null, "%s art" % load_id)
+		var carry: int = _visual._carry_joint.get_index()
+		assert_true(carry > _visual._torso_joint.get_index(), "%s over the body" % load_id)
+		assert_true(carry < _visual._arm_near_joint.get_index() and carry < _visual._arm_far_joint.get_index(), "%s under both hands" % load_id)
+	_visual.set_load(&"")
+	assert_true(_visual.get_carried() == null, "put down")
+
+
+func test_lying_down_shows_a_covered_sleeper_and_getting_up_restores_the_body() -> void:
+	_visual = VISUAL_SCENE.instantiate() as VillagerVisual
+	_visual.set_outfit(&"farmer")
+	_visual.lie_down(Vector2(1, 0))
+	assert_true(_visual.get_part_texture(&"blanket") != null, "blanket")
+	assert_true(not _visual.is_hat_shown(), "hat off in bed")
+	assert_true(not _visual._torso_joint.visible, "body under the blanket")
+	_visual.pose(&"walk", 0.1)
+	assert_true(_visual._torso_joint.visible and _visual.is_hat_shown(), "up again")
+	assert_equal(_visual._rig.scale.abs(), Vector2.ONE, "full size again")
+	assert_true(not _visual._joints[&"bed"].visible, "no blanket")
+
+
 func _art_paths(folder: String) -> PackedStringArray:
 	var paths: PackedStringArray = []
 	for file in DirAccess.get_files_at(folder):

@@ -195,6 +195,14 @@ func test_tapping_a_villager_finds_it_and_greeting_makes_it_wave() -> void:
 	assert_true(_village.map.find_villager_at(idle.position + Vector2(0.0, -30.0)) != VillageMap.NOTHING, "can be tapped")
 
 
+func test_villagers_pose_less_often_when_the_camera_is_far() -> void:
+	var director := VillagerDirector.new()
+	director.settings = VillagerSettings.new()
+	assert_equal(director.pose_interval_for(0.156), director.settings.far_pose_interval, "island view")
+	assert_equal(director.pose_interval_for(0.5), VillagerVisual.POSE_INTERVAL, "close view")
+	director.free()
+
+
 func test_appearance_tolerates_more_variants_than_art() -> void:
 	var appearance := load(VillagerDirector.DEFAULT_APPEARANCE) as VillagerAppearance
 	var look: Dictionary[StringName, int] = {&"skin": 97, &"hair": 41, &"hair_color": 23, &"body": 12}

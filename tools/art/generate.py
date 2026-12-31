@@ -8,6 +8,7 @@ import homestead
 import icons
 import interiors
 import trees
+import loads
 import outfits
 import spots
 import stages
@@ -25,6 +26,7 @@ def build_characters():
 		outfits.build_outfits(view)
 	faces.faces()
 	outfits.tools()
+	loads.build_loads()
 
 
 if __name__ == "__main__":

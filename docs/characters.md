@@ -87,6 +87,30 @@ Um acessório pode não aparecer com o penteado atual (`excluded_hair`). Quem so
 
 No inverno o casaco tem o mesmo corte para todos, com cores por profissão em `winter_coats`, `winter_scarves` e `winter_hats`. A arte é cinza e `villager_winter.gdshader` colore apenas as áreas neutras, preservando contorno, barras e botões. Carpinteiro e minerador têm chapéus de inverno próprios (`winter_hat`); os demais usam o gorro.
 
+## Animações
+
+`VillagerVisual.play(nome)` aceita `idle` (com cinco variações), `walk`, `carry`, `work`, `sit`, `warm`, `chat`, `wave` e `sleep`. O cálculo fica em `villager_animator.gd`.
+
+`work` escolhe o ciclo pela ferramenta (`set_tool`), com a tabela `work_styles`: `till`, `chop`, `hammer`, `mine`, `saw`, `stitch`, `fish`, `grind`, `play`, `herd`, `inspect`, `groom` e `present`. Todos existem de frente e de costas (`set_facing`).
+
+`set_load(id)` coloca nas duas mãos `crate`, `sack`, `basket`, `log`, `fish`, `planks` ou `stone`; `set_load(&"")` solta.
+
+## Pontos internos das construções
+
+As coordenadas são em células a partir da célula da construção: `GridProjection.grid_to_screen(Vector2(building.cell) + ponto)`.
+
+| Uso | Chamada | Posição do nó |
+|---|---|---|
+| Trabalho | `set_tool(ferramenta)`, `set_facing(...)`, `play(&"work")` | ponto de trabalho |
+| Sentar | `play(&"sit")` | ponto; subtrair `height` se o assento for elevado |
+| Deitar | `lie_down(feet, cor_da_coberta)` | ponto de descanso menos `Vector2(0, height)` |
+
+Na cama a origem do nó é o travesseiro. `feet` (1, 0) aponta os pés para baixo e à direita; (0, 1), para baixo e à esquerda. Deitado, o desenho usa 0,7 da escala normal. Qualquer outra animação levanta o habitante.
+
+## Zoom distante
+
+Todas as peças têm mipmaps. Abaixo de `far_zoom` (0,3), o diretor passa a atualizar as poses a cada `far_pose_interval` (0,25 s).
+
 ## Leitura em todos os tons de pele
 
 Bocas e pálpebras têm uma camada de realce (`_accent`), colorida por `lip_accent_of` e `lid_accent_of`. Ela é invisível nas peles claras e aparece aos poucos nas escuras, entre `accent_fade_from` e `accent_full_at`.
@@ -101,4 +125,4 @@ Bocas e pálpebras têm uma camada de realce (`_accent`), colorida por `lip_acce
 godot --path . res://tests/visual/villager_review.tscn -- --output=<pasta> [--only=faces,hair]
 ```
 
-Folhas: `starters`, `turnaround`, `faces`, `hair`, `accessories`, `professions`, `expressions`, `crowd`, `eyes_checkpoint`, `hair_detail`, `readability`, `clothes`, `styles` e `max_zoom`.
+Folhas: `starters`, `turnaround`, `faces`, `hair`, `accessories`, `professions`, `expressions`, `crowd`, `eyes_checkpoint`, `hair_detail`, `readability`, `clothes`, `styles`, `max_zoom`, `walk`, `idle`, `loads`, `work_front`, `work_back`, `rest`, `scale` e `far`.
