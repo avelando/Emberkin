@@ -58,3 +58,11 @@ func test_surf_is_not_drawn_along_the_outer_rim_of_the_sea() -> void:
 		for run in RiverLayer.runs_within(shore, surf.bounds):
 			for point in run:
 				assert_true(point.x > rim + 0.5, "inside the rim: %s" % point)
+
+
+func test_the_ground_has_a_backing_in_the_season_colour_under_the_tiles() -> void:
+	var underlay: Polygon2D = map.get_node("Underlay")
+	var ground: Node2D = map.get_node("Ground")
+	assert_true(underlay.get_index() < ground.get_index(), "drawn under the tiles")
+	assert_equal(underlay.polygon.size(), 4, "covers the ground")
+	assert_equal(underlay.self_modulate, ground.self_modulate, "tinted with the season")

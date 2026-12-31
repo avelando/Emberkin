@@ -100,7 +100,28 @@ A fazenda troca a camada de trás conforme a estação (`_spring`, `_summer`, ou
 
 ## Níveis
 
-Cada nível muda a silhueta, não só o material. Casa (4, 6, 8 e 10 lugares para dormir): varanda no 2, dois andares no 3, torre no 4. Oficinas e depósitos 4x4: o telhado sobe a cada nível e ganham água-furtada, guindaste, chaminé ou torre. A mina ganha um cavalete mais alto, a casa de pesca uma torre, a fogueira um toldo e depois um pavilhão, e o pomar enfeita a casa de colheita. Desenhos em `tools/art/holdings.py`.
+Cada nível muda a silhueta, não só o material, e nada usa a mesma torre. Desenhos em `tools/art/holdings.py`.
+
+- Casa (4, 6, 8 e 10 lugares): varanda no 2, dois andares no 3, frontão cruzado com sacada no 4. Nos níveis 3 e 4 os beliches ficam encostados nas duas paredes de trás.
+- Armazém: galpão fechado de portas duplas; sótão com guincho no 2; telhado anexo no 3.
+- Depósito: telheiro de uma água e um pórtico com bloco suspenso, mais alto a cada nível.
+- Lenhador: cabana estreita de frontão voltado para a frente; grua de toras no 2; telheiro com toras no 3.
+- Serraria: telhado dente de serra com chaminés e serra lateral protegida.
+- Construtor: galpão aberto; água-furtada e grua no 2; frontão com relógio e andaime no 3.
+- Casa de pesca: mirante com lanterna, varais maiores e barco no 3.
+- Fogueira: tripé, toldo de lona no 2, pavilhão no 3.
+
+Postos de trabalho ficam à frente dos telhados, e a fachada não cobre a porta.
+
+## Cartões
+
+`cards.py` junta fundo e frente de cada nível em `level_<n>_card.svg`, com 192 px de largura, sem variação de estação, para a interface. Entram no orçamento de memória com todos carregados.
+
+## Visão distante
+
+Toda arte de `assets/buildings` e `assets/world` é importada com mipmaps. O contador do motor não muda com isso, pois já somava o terço. Depois de criar um SVG novo, importe, rode o gerador outra vez (`imports.py` liga os mipmaps) e importe de novo; o teste de orçamento acusa o que faltar.
+
+Sob os ladrilhos há um polígono da cor do chão da estação (`Underlay`), e cada ladrilho de grama preenche os cantos com 2% da cor base. Sem isso, os mipmaps escurecem a borda e aparece uma grade ao afastar.
 
 ## Cercas e chão
 
