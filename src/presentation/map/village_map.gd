@@ -50,6 +50,7 @@ const SCREE_COLUMNS := 3
 @export var tree_art_offset := Vector2(0.0, -16.0)
 @export var villager_hit_size := Vector2(56.0, 96.0)
 @export var tree_layer_scale := 1.0
+@export var tree_styles: Array[TreeStyle] = []
 @export var surround_cells := 10
 
 @export_group("Behaviour")
@@ -560,6 +561,9 @@ func _update_tree(tree: TreeState) -> void:
 		young_tree_texture,
 		mature_tree_texture,
 	]
+	var style := _style_of(tree)
+	if style != null and growth == TreeView.Growth.SAPLING:
+		textures[growth] = style.sapling
 	var texture := textures[growth]
 	var view: TreeView = _tree_views.get(tree.id)
 	var is_new := view == null
@@ -578,6 +582,11 @@ func _update_tree(tree: TreeState) -> void:
 			tree_snow_texture if variant == 0 or variant > tree_snow_variants.size()
 			else tree_snow_variants[variant - 1]
 		)
+		if style != null:
+			view.style = style
+			view.trunk_texture = style.trunk
+			view.canopy_texture = style.canopy
+			view.snow_texture = style.snow
 		view.layer_scale = tree_layer_scale
 		view.is_snowy = _is_snowy
 		_tint_tree(view)
@@ -596,6 +605,16 @@ func _update_tree(tree: TreeState) -> void:
 		_entities.add_child(view)
 
 
+func _style_of(tree: TreeState) -> TreeStyle:
+	var kind: Variant = tree.get(&"tree_kind")
+	if kind == null:
+		return null
+	for style in tree_styles:
+		if style.id == StringName(kind):
+			return style
+	return null
+
+
 func _apply_tint() -> void:
 	modulate = _tint.ambient
 	_ground.self_modulate = _tint.ground
@@ -612,8 +631,10 @@ func _apply_tint() -> void:
 func _tint_tree(view: TreeView) -> void:
 	if tree_canopy_texture == null:
 		view.self_modulate = _tint.foliage
-	elif view.foliage != _tint.foliage:
-		view.foliage = _tint.foliage
+		return
+	var colour := _tint.foliage if view.style == null else _tint.mix(view.style.season_tints)
+	if view.foliage != colour:
+		view.foliage = colour
 		view.queue_redraw()
 
 

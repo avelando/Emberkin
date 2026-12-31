@@ -18,6 +18,7 @@ var trunk_texture: Texture2D
 var canopy_texture: Texture2D
 var snow_texture: Texture2D
 var foliage := Color.WHITE
+var style: TreeStyle
 var is_snowy := false
 var layer_scale := 1.0
 

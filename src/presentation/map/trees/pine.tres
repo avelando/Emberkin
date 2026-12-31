@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TreeStyle" format=3]
+
+[ext_resource type="Script" path="res://src/presentation/map/tree_style.gd" id="script"]
+[ext_resource type="Texture2D" path="res://assets/world/tree_trunk.svg" id="trunk"]
+[ext_resource type="Texture2D" path="res://assets/world/tree_canopy_c.svg" id="canopy"]
+[ext_resource type="Texture2D" path="res://assets/world/snow_tree_c.svg" id="snow"]
+[ext_resource type="Texture2D" path="res://assets/world/sapling_pine.svg" id="sapling"]
+
+[resource]
+script = ExtResource("script")
+id = &"pine"
+trunk = ExtResource("trunk")
+canopy = ExtResource("canopy")
+snow = ExtResource("snow")
+sapling = ExtResource("sapling")
+season_tints = Dictionary[String, Color]({
+"spring": Color(0.3608, 0.6039, 0.3843, 1),
+"summer": Color(0.2627, 0.5020, 0.3098, 1),
+"autumn": Color(0.2980, 0.4980, 0.2980, 1),
+"winter": Color(0.4314, 0.6039, 0.5647, 1)
+})

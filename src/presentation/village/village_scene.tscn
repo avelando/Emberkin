@@ -33,6 +33,12 @@
 [ext_resource type="Texture2D" path="res://assets/world/jetty_front_winter.svg" id="jetty_front_winter"]
 [ext_resource type="Texture2D" path="res://assets/world/jetty_back.svg" id="jetty_back"]
 [ext_resource type="Texture2D" path="res://assets/world/jetty_back_winter.svg" id="jetty_back_winter"]
+[ext_resource type="Resource" path="res://src/presentation/map/trees/oak.tres" id="style_oak"]
+[ext_resource type="Resource" path="res://src/presentation/map/trees/pine.tres" id="style_pine"]
+[ext_resource type="Resource" path="res://src/presentation/map/trees/birch.tres" id="style_birch"]
+[ext_resource type="Resource" path="res://src/presentation/map/trees/maple.tres" id="style_maple"]
+[ext_resource type="Resource" path="res://src/presentation/map/trees/willow.tres" id="style_willow"]
+[ext_resource type="Resource" path="res://src/presentation/map/trees/palm.tres" id="style_palm"]
 
 [node name="VillageScene" type="Node2D"]
 script = ExtResource("scene")
@@ -70,6 +76,7 @@ building_snow_textures = Dictionary[String, Texture2D]({
 })
 art_scale = 0.5
 tree_layer_scale = 1.3333334
+tree_styles = Array[TreeStyle]([ExtResource("style_oak"), ExtResource("style_pine"), ExtResource("style_birch"), ExtResource("style_maple"), ExtResource("style_willow"), ExtResource("style_palm")])
 tile_overlap = 2.0
 building_art_offset = Vector2(0, 8)
 tree_art_offset = Vector2(0, -8)
