@@ -6,8 +6,6 @@ enum Facing { FRONT, BACK }
 const PARTS_ROOT: String = "res://assets/characters/"
 const DATA: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
 const CANVAS_WIDTH_UNITS: float = 384.0
-const WINTER_SHADER: Shader = preload("res://src/presentation/villagers/villager_winter.gdshader")
-const HAIR_SHADER: Shader = preload("res://src/presentation/villagers/villager_hair.gdshader")
 const TOOL_SCALE: float = 1.0 / 2.64
 const UNIT: float = 0.25
 const CANVAS_ORIGIN: Vector2 = Vector2(-48.0, -120.0)
@@ -39,9 +37,6 @@ const BLANKET_ORIGIN: Vector2 = Vector2(-96.0, -24.0)
 const BLANKET_WIDTH: float = 112.0
 const BLANKET_COLOR: Color = Color("#8fb8d8")
 
-static var _winter_material: ShaderMaterial
-static var _hair_materials: Dictionary[bool, ShaderMaterial] = {}
-
 var animation: StringName = &"idle"
 var playing: bool = true
 var pose_interval: float = POSE_INTERVAL
@@ -61,6 +56,7 @@ var _mirrored: bool = false
 var _rig: Node2D
 var _joints: Dictionary[StringName, Node2D] = {}
 var _sprites: Dictionary[StringName, Sprite2D] = {}
+var _shown: Dictionary[StringName, VillagerPartLibrary.Part] = {}
 var _tool_joint: Node2D
 var _carry_sprite: Sprite2D
 var _carried: Texture2D
@@ -172,6 +168,8 @@ func set_carried(texture: Texture2D) -> void:
 		return
 	_carried = texture
 	_carry_sprite.texture = texture
+	_carry_sprite.region_enabled = false
+	_carry_sprite.material = null
 	if texture != null:
 		_carry_sprite.centered = true
 		_carry_sprite.offset = Vector2.ZERO
@@ -185,8 +183,8 @@ func set_load(id: StringName) -> void:
 		set_carried(null)
 		return
 	var part := VillagerPartLibrary.fetch(PARTS_ROOT + "loads/%s.svg" % id)
-	_carried = part.texture
-	_carry_sprite.texture = part.texture
+	_carried = part.view
+	_show_part(_carry_sprite, part, VillagerPartLibrary.Mode.COLOR)
 	_carry_sprite.centered = false
 	_carry_sprite.offset = part.offset
 	_carry_sprite.position = LOAD_CANVAS * UNIT * LOAD_SCALE * -0.5
@@ -198,7 +196,7 @@ func lie_down(feet: Vector2, blanket_color: Color = BLANKET_COLOR) -> void:
 	_blanket_color = blanket_color
 	set_facing(Facing.FRONT, feet.x > feet.y)
 	play(&"sleep")
-	_sprites[&"blanket"].self_modulate = blanket_color
+	_tint_blanket()
 
 
 func set_phase(time: float) -> void:
@@ -228,7 +226,11 @@ func is_hat_shown() -> bool:
 
 
 func get_part_texture(sprite_name: StringName) -> Texture2D:
-	return _sprites[sprite_name].texture
+	var part: VillagerPartLibrary.Part = _shown.get(sprite_name)
+	if part == null:
+		return null
+	VillagerPartLibrary.flush()
+	return part.view
 
 
 func get_carried() -> Texture2D:
@@ -333,25 +335,27 @@ func _pivot(joint_name: StringName) -> Vector2:
 			return NECK
 
 
-func _set_part(sprite_name: StringName, path: String, tint: Color = Color.WHITE) -> void:
+func _set_part(sprite_name: StringName, path: String, tint: Color = Color.WHITE, mode: VillagerPartLibrary.Mode = VillagerPartLibrary.Mode.COLOR) -> void:
 	var sprite := _sprites[sprite_name]
-	if path.is_empty():
+	var part := VillagerPartLibrary.fetch(PARTS_ROOT + path + ".svg") if not path.is_empty() else null
+	if part == null or part.view == null:
 		sprite.texture = null
+		_shown.erase(sprite_name)
 		return
-	var part := VillagerPartLibrary.fetch(PARTS_ROOT + path + ".svg")
-	sprite.texture = part.texture
-	sprite.offset = part.offset
-	sprite.self_modulate = tint
+	_shown[sprite_name] = part
+	if part.is_luminance and mode == VillagerPartLibrary.Mode.COLOR:
+		mode = VillagerPartLibrary.Mode.LUMA
+	_show_part(sprite, part, mode, tint)
 	if sprite_name != &"tool" and sprite_name != &"blanket" and part.full_size.x > 0:
 		sprite.scale = Vector2.ONE * (UNIT * CANVAS_WIDTH_UNITS / part.full_size.x)
 
 
-func _set_winter_part(sprite_name: StringName, path: String, tint: Color) -> void:
-	if _winter_material == null:
-		_winter_material = ShaderMaterial.new()
-		_winter_material.shader = WINTER_SHADER
-	_sprites[sprite_name].material = _winter_material
-	_set_part(sprite_name, path, tint)
+func _show_part(sprite: Sprite2D, part: VillagerPartLibrary.Part, mode: VillagerPartLibrary.Mode, tint: Color = Color.WHITE) -> void:
+	sprite.texture = VillagerPartLibrary.sheet()
+	sprite.material = VillagerPartLibrary.material()
+	sprite.region_enabled = true
+	sprite.region_rect = VillagerPartLibrary.region_of(part, mode, tint)
+	sprite.offset = part.offset
 
 
 func _refresh() -> void:
@@ -362,17 +366,16 @@ func _refresh() -> void:
 		_set_part(StringName(limb + "_skin"), "%s/%s" % [view, limb], _look.skin)
 		_set_part(StringName(limb + "_outfit"), outfit_path + limb)
 	for limb: String in ["arm_near", "arm_far"]:
-		_set_winter_part(StringName(limb + "_winter"), winter_path + limb if _winter else "", DATA.winter_coat_of(_outfit))
+		_set_part(StringName(limb + "_winter"), winter_path + limb if _winter else "", DATA.winter_coat_of(_outfit), VillagerPartLibrary.Mode.FROST)
 	_set_part(&"torso_skin", "%s/torso" % view, _look.skin)
 	_set_part(&"torso_outfit", outfit_path + "torso")
-	_set_winter_part(&"torso_winter", winter_path + "torso" if _winter else "", DATA.winter_coat_of(_outfit))
-	_set_winter_part(&"scarf", winter_path + "scarf" if _winter else "", DATA.winter_scarf_of(_outfit))
+	_set_part(&"torso_winter", winter_path + "torso" if _winter else "", DATA.winter_coat_of(_outfit), VillagerPartLibrary.Mode.FROST)
+	_set_part(&"scarf", winter_path + "scarf" if _winter else "", DATA.winter_scarf_of(_outfit), VillagerPartLibrary.Mode.FROST)
 	_set_part(&"head_skin", "%s/head" % view, _look.skin)
 	var hat_path := "" if _is_lying else _hat_path(outfit_path, winter_path)
 	if hat_path == winter_path + "hat":
-		_set_winter_part(&"hat", hat_path, DATA.winter_hat_of(_outfit if _profession_headwear else DATA.default_outfit))
+		_set_part(&"hat", hat_path, DATA.winter_hat_of(_outfit if _profession_headwear else DATA.default_outfit), VillagerPartLibrary.Mode.FROST)
 	else:
-		_sprites[&"hat"].material = null
 		_set_part(&"hat", hat_path)
 	_is_hatted = _sprites[&"hat"].texture != null
 	_set_hair(view)
@@ -431,20 +434,9 @@ func _hat_path(outfit_path: String, winter_path: String) -> String:
 
 func _set_hair(view: String) -> void:
 	for layer: String in ["behind", "front", "top"]:
-		var sprite_name := StringName("hair_" + layer)
-		var is_capped := _is_hatted and layer != "top"
-		_sprites[sprite_name].material = _hair_material(is_capped)
+		var mode := VillagerPartLibrary.Mode.CAPPED_HAIR if _is_hatted and layer != "top" else VillagerPartLibrary.Mode.HAIR
 		var path := "%s/hair/%s_%s" % [view, _look.hair_style, layer]
-		_set_part(sprite_name, "" if _is_hatted and layer == "top" else path, _look.hair_color)
-
-
-func _hair_material(capped: bool) -> ShaderMaterial:
-	if not _hair_materials.has(capped):
-		var material_of_hair := ShaderMaterial.new()
-		material_of_hair.shader = HAIR_SHADER
-		material_of_hair.set_shader_parameter(&"capped", capped)
-		_hair_materials[capped] = material_of_hair
-	return _hair_materials[capped]
+		_set_part(StringName("hair_" + layer), "" if _is_hatted and layer == "top" else path, _look.hair_color, mode)
 
 
 func _set_accessory(view: String) -> void:
@@ -579,13 +571,16 @@ func _set_lying(lying: bool) -> void:
 		_joints[joint_name].visible = not lying
 	_joints[&"carry"].visible = false
 	_joints[&"bed"].visible = lying
-	if lying and _sprites[&"blanket"].texture == null:
-		var blanket := _sprites[&"blanket"]
-		_set_part(&"blanket", "bed/blanket")
-		blanket.position = BLANKET_ORIGIN
-		blanket.scale = Vector2.ONE * (BLANKET_WIDTH / maxf(VillagerPartLibrary.fetch(PARTS_ROOT + "bed/blanket.svg").full_size.x, 1.0))
-		blanket.self_modulate = _blanket_color
+	if lying:
+		_tint_blanket()
 	_refresh()
+
+
+func _tint_blanket() -> void:
+	_set_part(&"blanket", "bed/blanket", _blanket_color)
+	var blanket := _sprites[&"blanket"]
+	blanket.position = BLANKET_ORIGIN
+	blanket.scale = Vector2.ONE * (BLANKET_WIDTH / maxf(_shown[&"blanket"].full_size.x, 1.0))
 
 
 func _apply_lying_pose() -> void:

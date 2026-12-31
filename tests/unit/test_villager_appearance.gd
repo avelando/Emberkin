@@ -247,12 +247,27 @@ func test_every_everyday_outfit_has_its_own_winter_coat() -> void:
 		seen.append(DATA.winter_coat_of(outfit))
 
 
-func test_every_part_keeps_mipmaps_for_the_island_view() -> void:
-	var missing: PackedStringArray = []
-	for path in _art_paths(ART):
-		if not VillagerPartLibrary.fetch(path).texture.get_image().has_mipmaps():
-			missing.append(path)
-	assert_equal(missing, PackedStringArray(), "parts without mipmaps")
+func test_both_atlas_pages_keep_mipmaps_for_the_island_view() -> void:
+	var hair := VillagerPartLibrary.fetch(ART + "front/hair/bob_front.svg")
+	var torso := VillagerPartLibrary.fetch(ART + "front/torso.svg")
+	VillagerPartLibrary.flush()
+	for part: VillagerPartLibrary.Part in [hair, torso]:
+		assert_true(part.view.atlas.get_image().has_mipmaps(), "atlas mipmaps")
+
+
+func test_every_sprite_shares_one_texture_and_material_so_crowds_batch() -> void:
+	_visual = VISUAL_SCENE.instantiate() as VillagerVisual
+	_visual.set_look(DATA.look_of({&"hair": 3, &"accessory": 1, &"skin": 9}))
+	_visual.set_outfit(&"miner")
+	_visual.set_winter_layer(true)
+	_visual.set_tool(&"pickaxe")
+	_visual.set_load(&"crate")
+	for sprite: Sprite2D in _visual.find_children("*", "Sprite2D", true, false):
+		if sprite.texture == null:
+			continue
+		assert_equal(sprite.texture, VillagerPartLibrary.sheet(), "one atlas")
+		assert_equal(sprite.material, VillagerPartLibrary.material(), "one material")
+		assert_equal(sprite.self_modulate, Color.WHITE, "tint travels in the region")
 
 
 func test_each_tool_has_its_own_work_loop() -> void:
