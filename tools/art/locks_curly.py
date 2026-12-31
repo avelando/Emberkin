@@ -116,14 +116,12 @@ def coils_front(behind, front, top):
 	d = bumps(outer, 1.2) + "".join(f" A16 16 0 0 1 {x} {y}" for x, y in COIL_EDGE) + f" A24 24 0 0 1 {outer[0][0]:.1f} {outer[0][1]:.1f} Z"
 	brow_shadow(front, d)
 	coil_cap(front, d, COIL_MARKS)
-	lit_coils(front)
 
 
 def coils_back(behind, front, top):
 	d = bumps(ring(0, -302, 146, 124, -90, 270, 34), 1.2) + " Z"
 	low = [(x, y) for x, y in ((-110, -262), (-76, -234), (-40, -214), (0, -206), (40, -214), (76, -234), (110, -262), (-70, -288), (-24, -262), (24, -262), (70, -288), (0, -310), (-44, -318), (44, -318))]
 	coil_cap(front, d, COIL_MARKS + low)
-	lit_coils(front)
 
 
 STYLES = {
