@@ -5,7 +5,7 @@ const FRAME := 1.0 / 60.0
 const WARMUP_FRAMES := 600
 const MEASURED_FRAMES := 1800
 const AVERAGE_LIMIT_MS := 8.0
-const VILLAGE_MEMORY_LIMIT := 24 * 1048576
+const VILLAGE_MEMORY_LIMIT := 18350080
 const VISUAL_SCENE := preload("res://src/presentation/villagers/villager_visual.tscn")
 const APPEARANCE: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
 const PROFESSION_OUTFITS: Array[StringName] = [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner", &"herder", &"optometrist", &"hairdresser", &"stylist"]
@@ -100,7 +100,8 @@ func test_cropped_parts_keep_their_place_on_the_canvas() -> void:
 	var path := "res://assets/characters/front/torso.svg"
 	var original := (load(path) as Texture2D).get_image()
 	var part := VillagerPartLibrary.fetch(path)
-	var cropped := part.texture.get_image()
+	VillagerPartLibrary.flush()
+	var cropped := part.view.get_image()
 	var used := original.get_used_rect()
 	assert_equal(Rect2i(cropped.get_used_rect().position + Vector2i(part.offset), cropped.get_used_rect().size), used, "opaque area")
 

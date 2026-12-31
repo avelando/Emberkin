@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/presentation/map/village_map.gd" id="1"]
 [ext_resource type="Script" path="res://src/presentation/map/tile_layer.gd" id="2"]
@@ -10,6 +10,22 @@
 [ext_resource type="Script" path="res://src/presentation/map/surround_layer.gd" id="7"]
 [ext_resource type="Script" path="res://src/presentation/map/road_layer.gd" id="8"]
 
+[ext_resource type="Shader" path="res://src/presentation/map/water/living_water.gdshader" id="9"]
+[ext_resource type="Shader" path="res://src/presentation/map/water/surf.gdshader" id="10"]
+
+[sub_resource type="ShaderMaterial" id="sea_material"]
+shader = ExtResource("9")
+
+[sub_resource type="ShaderMaterial" id="river_material"]
+shader = ExtResource("9")
+shader_parameter/drift = Vector2(-9, 7)
+shader_parameter/sway = 3.5
+shader_parameter/swell = 0.12
+shader_parameter/swell_scale = Vector2(0.021, 0.041)
+
+[sub_resource type="ShaderMaterial" id="surf_material"]
+shader = ExtResource("10")
+
 [node name="VillageMap" type="Node2D"]
 script = ExtResource("1")
 
@@ -17,6 +33,7 @@ script = ExtResource("1")
 unique_name_in_owner = true
 texture_repeat = 2
 visible = false
+material = SubResource("sea_material")
 
 [node name="Underlay" type="Polygon2D" parent="."]
 unique_name_in_owner = true
@@ -50,7 +67,14 @@ script = ExtResource("8")
 
 [node name="River" type="Node2D" parent="."]
 unique_name_in_owner = true
+material = SubResource("river_material")
 script = ExtResource("3")
+has_banks = false
+
+[node name="RiverBanks" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+has_body = false
 
 [node name="Ripples" type="Node2D" parent="."]
 unique_name_in_owner = true
@@ -69,13 +93,17 @@ is_fringe = true
 
 [node name="Sea" type="Node2D" parent="."]
 unique_name_in_owner = true
+material = SubResource("sea_material")
 script = ExtResource("3")
 has_banks = false
 
 [node name="Surf" type="Node2D" parent="."]
 unique_name_in_owner = true
+material = SubResource("surf_material")
 script = ExtResource("3")
 is_fringe = true
+fringe_on_land = 12.0
+fringe_on_water = 24.0
 
 [node name="SeaRipples" type="Node2D" parent="."]
 unique_name_in_owner = true
