@@ -40,7 +40,7 @@ func test_same_seed_creates_the_same_village() -> void:
 
 func test_map_has_trees_pond_and_free_camp_cells() -> void:
 	var map := catalog.map
-	assert_true(map.tree_cells.size() >= 55 and map.tree_cells.size() <= 65, "about sixty trees")
+	assert_true(map.tree_cells.size() >= 200 and map.tree_cells.size() <= 320, "woods to fell")
 	assert_false(map.water_cells.is_empty(), "pond exists")
 	assert_false(map.mountain_cells.is_empty(), "mountain exists")
 	assert_equal(MapValidator.new(catalog).find_violations(), PackedStringArray(), "cells are inside the map and do not collide")
@@ -58,8 +58,8 @@ func test_catalog_defines_every_identifier() -> void:
 	assert_equal(catalog.seasons.size(), 4, "seasons")
 
 
-func test_initial_buildings_cannot_be_duplicated_or_demolished() -> void:
+func test_the_campfire_is_unique_and_the_last_storage_stays() -> void:
 	var simulation := new_simulation()
+	assert_code(simulation.place_building(&"campfire", Vector2i(7, 7)), CommandResult.Code.MAX_COUNT_REACHED, "one campfire")
 	for id: StringName in GameCatalog.STARTING_BUILDINGS:
-		assert_code(simulation.place_building(id, Vector2i(7, 7)), CommandResult.Code.MAX_COUNT_REACHED, "duplicate %s" % id)
 		assert_code(simulation.demolish_building(building_of(simulation, id).id), CommandResult.Code.NOT_ALLOWED, "demolish %s" % id)

@@ -64,6 +64,7 @@ static func create() -> VillageState:
 	var tree := TreeState.new()
 	tree.id = 0
 	tree.cell = Vector2i(1, 2)
+	tree.tree_kind = &"pine"
 	tree.growth_done = 10
 	tree.growth_required = 480000
 	tree.reserved_by = 2

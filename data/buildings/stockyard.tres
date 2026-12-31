@@ -10,6 +10,7 @@ cost = Dictionary[StringName, int]({
 })
 construction_work_seconds = 90
 storage_bonus = Dictionary[StringName, int]({
+&"firewood": 100,
 &"iron": 40,
 &"plank": 60,
 &"stone": 60,
@@ -24,6 +25,7 @@ cost = Dictionary[StringName, int]({
 })
 construction_work_seconds = 240
 storage_bonus = Dictionary[StringName, int]({
+&"firewood": 250,
 &"iron": 110,
 &"plank": 180,
 &"stone": 180,
@@ -39,6 +41,7 @@ cost = Dictionary[StringName, int]({
 })
 construction_work_seconds = 420
 storage_bonus = Dictionary[StringName, int]({
+&"firewood": 500,
 &"iron": 240,
 &"plank": 380,
 &"stone": 380,
@@ -50,7 +53,6 @@ script = ExtResource("2_bld")
 id = &"stockyard"
 name_key = "building.stockyard"
 category = &"support"
-footprint = Vector2i(3, 3)
-max_count = 1
-is_demolishable = false
+footprint = Vector2i(4, 4)
+keeps_one = true
 levels = Array[ExtResource("1_lvl")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])

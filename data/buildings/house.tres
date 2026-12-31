@@ -48,5 +48,6 @@ script = ExtResource("2_p1jm6")
 id = &"house"
 name_key = "building.house"
 category = &"housing"
+footprint = Vector2i(3, 3)
 evolves_automatically = true
 levels = Array[ExtResource("1_22yc1")]([SubResource("Resource_j1ids"), SubResource("Resource_wvt6a"), SubResource("Resource_ti82r")])

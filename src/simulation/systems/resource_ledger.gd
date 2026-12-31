@@ -41,7 +41,7 @@ func get_spendable(resource_id: StringName, purpose: Purpose) -> int:
 
 
 func get_capacity(resource_id: StringName) -> int:
-	var definition := _context.catalog.get_resource(resource_id)
+	var definition := _context.get_resource(resource_id)
 	if definition == null:
 		return 0
 	var capacity := definition.base_capacity

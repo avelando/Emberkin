@@ -68,7 +68,7 @@ func test_villagers_cope_with_buildings_placed_all_over_the_village() -> void:
 	var placed := 0
 	for second in 300:
 		simulation.state.amounts[&"wood"] = 10_000
-		var cell := Vector2i(random.randi_range(7, 20), random.randi_range(7, 20))
+		var cell := catalog.map.campfire_cell + Vector2i(random.randi_range(-10, 10), random.randi_range(-10, 10))
 		if simulation.check_placement(&"house", cell).is_ok():
 			placed += int(simulation.place_building(&"house", cell).is_ok())
 		_live_one_second()

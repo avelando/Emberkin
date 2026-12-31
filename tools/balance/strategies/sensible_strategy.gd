@@ -136,7 +136,6 @@ func _upgrade_something() -> bool:
 func _staff() -> void:
 	var pickers := _pickers if actions.count(&"orchard") > 0 and not actions.simulation.get_season().requires_winter_clothes else 0
 	var targets := {actions.BUILDER: mini(actions.get_builder_demand(), 6)}
-	actions.pause_surplus(&"farm", _farmers)
 	targets[actions.FARMER] = mini(_farmers + pickers, actions.get_slots(actions.FARMER, false))
 	targets[actions.FISHER] = mini(_fishers, actions.get_slots(actions.FISHER, false))
 	targets[actions.LUMBERJACK] = mini(_lumberjacks, actions.get_slots(actions.LUMBERJACK, false))

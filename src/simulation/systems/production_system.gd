@@ -39,8 +39,7 @@ func get_room(resource_id: StringName, capacity: int) -> int:
 	return maxi(0, capacity - expected)
 
 
-func start_cycles(producers: Dictionary[int, int]) -> void:
-	var capacities := _ledger.get_capacities()
+func start_cycles(producers: Dictionary[int, int], capacities: Dictionary[StringName, int]) -> void:
 	var started := true
 	while started:
 		started = false
@@ -54,8 +53,7 @@ func start_cycles(producers: Dictionary[int, int]) -> void:
 					break
 
 
-func update_block_reasons(producers: Dictionary[int, int]) -> void:
-	var capacities := _ledger.get_capacities()
+func update_block_reasons(producers: Dictionary[int, int], capacities: Dictionary[StringName, int]) -> void:
 	for building in _context.state.buildings:
 		var reason := _find_block_reason(building, producers.get(building.id, 0), capacities)
 		if reason == BuildingState.BlockReason.STORAGE_FULL and building.block_reason != reason:
@@ -179,7 +177,7 @@ func _get_stock_score(recipe: RecipeDefinition, capacities: Dictionary[StringNam
 	for resource_id in recipe.outputs:
 		var capacity: int = capacities.get(resource_id, 0)
 		if capacity > 0:
-			var priority := maxi(1, _context.catalog.get_resource(resource_id).automatic_priority)
+			var priority := maxi(1, _context.get_resource(resource_id).automatic_priority)
 			score = mini(score, _ledger.get_amount(resource_id) * SimulationContext.WORK_SCALE / (capacity * priority))
 	return score
 
@@ -190,7 +188,7 @@ func _find_obstacle(building: BuildingState, recipe: RecipeDefinition, capacitie
 	var has_room := recipe.outputs.is_empty()
 	for resource_id in recipe.outputs:
 		var capacity: int = capacities.get(resource_id, 0)
-		if recipe.outputs.size() == 1 and _context.catalog.get_resource(resource_id).category == SimulationContext.MATERIAL:
+		if recipe.outputs.size() == 1 and _context.get_resource(resource_id).category == SimulationContext.MATERIAL:
 			has_room = has_room or get_room(resource_id, capacity) >= recipe.outputs[resource_id]
 		elif _ledger.get_amount(resource_id) < capacity:
 			has_room = true
@@ -199,7 +197,7 @@ func _find_obstacle(building: BuildingState, recipe: RecipeDefinition, capacitie
 	for resource_id in recipe.inputs:
 		if _ledger.get_spendable(resource_id, ResourceLedger.Purpose.PRODUCTION) < recipe.inputs[resource_id]:
 			return BuildingState.BlockReason.MISSING_INPUTS
-	if recipe.requires_mature_tree and _find_tree(building.cell) == null:
+	if recipe.requires_mature_tree and not _has_free_tree():
 		return BuildingState.BlockReason.NO_MATURE_TREES
 	return BuildingState.BlockReason.NONE
 
@@ -223,6 +221,13 @@ func _find_block_reason(building: BuildingState, workers: int, capacities: Dicti
 		if reason == BuildingState.BlockReason.NONE or reason == BuildingState.BlockReason.STORAGE_FULL:
 			reason = obstacle
 	return reason
+
+
+func _has_free_tree() -> bool:
+	for tree in _context.state.trees:
+		if tree.reserved_by == -1 and tree.is_mature():
+			return true
+	return false
 
 
 func _find_tree(origin: Vector2i) -> TreeState:

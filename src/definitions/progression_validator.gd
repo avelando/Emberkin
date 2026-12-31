@@ -24,11 +24,24 @@ func find_violations() -> PackedStringArray:
 			if next <= building.get_max_level() and _is_affordable(building.get_level(next)):
 				_reach(building.id, next)
 				advanced = true
-	var violations: PackedStringArray = []
+	var violations := _find_misplaced_storage()
 	for building in _catalog.buildings:
 		var next: int = _reached.get(building.id, 0) + 1
 		if next <= building.get_max_level():
 			violations.append("%s level %d can never be paid for" % [building.id, next])
+	return violations
+
+
+func _find_misplaced_storage() -> PackedStringArray:
+	var violations: PackedStringArray = []
+	for resource in _catalog.resources:
+		if _catalog.get_building(resource.storage_id) == null:
+			violations.append("%s has no storage" % resource.id)
+	for building in _catalog.buildings:
+		for level in range(1, building.get_max_level() + 1):
+			for resource_id in building.get_level(level).storage_bonus:
+				if _catalog.get_resource(resource_id).storage_id != building.id:
+					violations.append("%s level %d holds %s, which belongs elsewhere" % [building.id, level, resource_id])
 	return violations
 
 

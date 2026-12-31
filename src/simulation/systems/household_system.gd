@@ -26,7 +26,8 @@ func collect_jobs(producers: Dictionary[int, int], comfort_permille: int) -> Arr
 	var jobs: Array[WorkJob] = []
 	var residents := _population.count_residents()
 	var households := _population.get_households()
-	var clothed := _count_clothed()
+	var clothed: Dictionary[int, int] = {}
+	var is_counted := false
 	var coverage: Dictionary = {}
 	for building in households:
 		var next := _get_next_level(building)
@@ -36,6 +37,9 @@ func collect_jobs(producers: Dictionary[int, int], comfort_permille: int) -> Arr
 		if building.evolution_ms >= goal:
 			continue
 		_cover(coverage, next, households, residents, producers)
+		if not is_counted:
+			clothed = _count_clothed()
+			is_counted = true
 		if _are_all_met(_evaluate(building, next, residents, clothed, coverage, comfort_permille)):
 			jobs.append(WorkJob.create(building, &"evolution_ms", 1, goal))
 	return jobs

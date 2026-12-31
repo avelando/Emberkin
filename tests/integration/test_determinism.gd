@@ -57,6 +57,45 @@ func test_competing_households_and_reservations_slice_the_same() -> void:
 	assert_valid(whole, "scarce village")
 
 
+func test_workers_follow_the_seasons_inside_one_long_advance() -> void:
+	var whole := _seasonal_village()
+	var sliced := _seasonal_village()
+	var whole_events := record_events(whole)
+	var sliced_events := record_events(sliced)
+	var duration := 0
+	for season in catalog.seasons:
+		duration += season.duration_seconds * 1000
+	whole.advance(duration)
+	var random := RandomNumberGenerator.new()
+	random.seed = 23
+	var remaining := duration
+	while remaining > 0:
+		var slice := mini(remaining, random.randi_range(1, 200_000))
+		sliced.advance(slice)
+		remaining -= slice
+		if random.randi_range(0, 7) == 0:
+			sliced = VillageSimulation.restore(catalog, clone_state(sliced.state))
+			sliced_events = _keep_recording(sliced, sliced_events)
+	assert_equal(dump_state(sliced.state), dump_state(whole.state), "a whole year")
+	assert_equal(_describe(sliced_events), _describe(whole_events), "same events")
+	assert_valid(whole, "after a year")
+
+
+func _keep_recording(simulation: VillageSimulation, events: Array[SimulationEvent]) -> Array[SimulationEvent]:
+	simulation.event_raised.connect(func(event: SimulationEvent) -> void: events.append(event))
+	return events
+
+
+func _seasonal_village() -> VillageSimulation:
+	var simulation := new_simulation(9)
+	for definition_id: StringName in [&"farm", &"orchard", &"orchard", &"lumber_hut", &"sawmill"]:
+		spawn(simulation, definition_id)
+	simulation.set_profession_count(&"farmer", 7)
+	simulation.set_profession_count(&"lumberjack", 3)
+	simulation.set_profession_count(&"carpenter", 2)
+	return simulation
+
+
 func _scarce_village() -> VillageSimulation:
 	var simulation := new_simulation(5)
 	for definition_id: StringName in [&"house", &"house", &"house", &"farm", &"bandstand"]:

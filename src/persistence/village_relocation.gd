@@ -33,7 +33,6 @@ func apply(village: Dictionary) -> bool:
 	_add_stockyard(village)
 	_move_trees(village["trees"])
 	_add_spots(village)
-	_keep_surplus(village)
 	return true
 
 
@@ -142,20 +141,6 @@ func _add_spots(village: Dictionary) -> void:
 			"updated_ms": int(village["elapsed_ms"]),
 		})
 	village["spots"] = spots
-
-
-func _keep_surplus(village: Dictionary) -> void:
-	for definition in _catalog.resources:
-		var capacity := definition.base_capacity
-		for building: Dictionary in village["buildings"]:
-			var type := _catalog.get_building(StringName(building["definition_id"]))
-			var level := int(building["level"])
-			if type != null and level > 0 and level <= type.get_max_level():
-				capacity += int(type.get_level(level).storage_bonus.get(definition.id, 0))
-		var key := String(definition.id)
-		var amount: Variant = village["amounts"].get(key, 0)
-		if _is_number(amount) and int(amount) > capacity:
-			village["overflow_allowance"][key] = int(amount)
 
 
 func _occupy(area: Rect2i) -> void:

@@ -7,6 +7,7 @@
 script = ExtResource("1_dovhx")
 id = &"fiber"
 name_key = "resource.fiber"
+storage_id = &"warehouse"
 initial_amount = 10
 base_capacity = 100
 icon = ExtResource("icon")

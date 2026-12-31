@@ -42,6 +42,6 @@ script = ExtResource("2_rg1el")
 id = &"builder_workshop"
 name_key = "building.builder_workshop"
 category = &"support"
-footprint = Vector2i(3, 3)
+footprint = Vector2i(4, 4)
 max_count = 1
 levels = Array[ExtResource("1_ibwtu")]([SubResource("Resource_f54g4"), SubResource("Resource_hedsp"), SubResource("Resource_jqadi")])

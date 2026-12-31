@@ -7,5 +7,6 @@
 script = ExtResource("1_by1qc")
 id = &"winter_clothes"
 name_key = "resource.winter_clothes"
+storage_id = &"warehouse"
 base_capacity = 50
 icon = ExtResource("icon")

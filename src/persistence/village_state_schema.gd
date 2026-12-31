@@ -96,6 +96,7 @@ const FIELDS := {
 	TREE: {
 		&"id": NATURAL,
 		&"cell": [Kind.CELL],
+		&"tree_kind": [Kind.NAME],
 		&"growth_done": NATURAL,
 		&"growth_required": NATURAL,
 		&"reserved_by": OPTIONAL_REFERENCE,

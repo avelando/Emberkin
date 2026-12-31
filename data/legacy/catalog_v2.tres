@@ -1,0 +1,113 @@
+[gd_resource type="Resource" script_class="GameCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/game_catalog.gd" id="1_cat"]
+[ext_resource type="Script" path="res://src/definitions/balance_definition.gd" id="2_bal"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="3_bld"]
+[ext_resource type="Script" path="res://src/definitions/gathering_spot_definition.gd" id="4_spot"]
+[ext_resource type="Resource" path="res://data/legacy/map_v2.tres" id="5_map"]
+
+[sub_resource type="Resource" id="balance"]
+script = ExtResource("2_bal")
+appearance_variants = Dictionary[StringName, int]({
+&"accessory": 15,
+&"body": 3,
+&"clothes": 7,
+&"eye_color": 8,
+&"eyes": 9,
+&"hair": 16,
+&"hair_color": 12,
+&"mouth": 10,
+&"skin": 10
+})
+
+[sub_resource type="Resource" id="campfire"]
+script = ExtResource("3_bld")
+id = &"campfire"
+footprint = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="warehouse"]
+script = ExtResource("3_bld")
+id = &"warehouse"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="house"]
+script = ExtResource("3_bld")
+id = &"house"
+footprint = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="farm"]
+script = ExtResource("3_bld")
+id = &"farm"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="lumber_hut"]
+script = ExtResource("3_bld")
+id = &"lumber_hut"
+footprint = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="builder_workshop"]
+script = ExtResource("3_bld")
+id = &"builder_workshop"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="textile_workshop"]
+script = ExtResource("3_bld")
+id = &"textile_workshop"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="orchard"]
+script = ExtResource("3_bld")
+id = &"orchard"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="fishing_house"]
+script = ExtResource("3_bld")
+id = &"fishing_house"
+footprint = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="healer_hut"]
+script = ExtResource("3_bld")
+id = &"healer_hut"
+footprint = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="bandstand"]
+script = ExtResource("3_bld")
+id = &"bandstand"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="stockyard"]
+script = ExtResource("3_bld")
+id = &"stockyard"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="sawmill"]
+script = ExtResource("3_bld")
+id = &"sawmill"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="mine"]
+script = ExtResource("3_bld")
+id = &"mine"
+footprint = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="branches"]
+script = ExtResource("4_spot")
+id = &"branches"
+maximum = 12
+
+[sub_resource type="Resource" id="loose_stone"]
+script = ExtResource("4_spot")
+id = &"loose_stone"
+maximum = 8
+
+[sub_resource type="Resource" id="ore_vein"]
+script = ExtResource("4_spot")
+id = &"ore_vein"
+maximum = 4
+
+[resource]
+script = ExtResource("1_cat")
+balance = SubResource("balance")
+map = ExtResource("5_map")
+buildings = Array[ExtResource("3_bld")]([SubResource("campfire"), SubResource("warehouse"), SubResource("house"), SubResource("farm"), SubResource("lumber_hut"), SubResource("builder_workshop"), SubResource("textile_workshop"), SubResource("orchard"), SubResource("fishing_house"), SubResource("healer_hut"), SubResource("bandstand"), SubResource("stockyard"), SubResource("sawmill"), SubResource("mine")])
+spots = Array[ExtResource("4_spot")]([SubResource("branches"), SubResource("loose_stone"), SubResource("ore_vein")])

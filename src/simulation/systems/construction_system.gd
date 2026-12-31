@@ -60,7 +60,7 @@ func demolish(building_id: int) -> CommandResult:
 	if building.is_under_construction():
 		return CommandResult.failure(CommandResult.Code.ALREADY_UNDER_CONSTRUCTION)
 	var definition := _context.get_building_definition(building.definition_id)
-	if not definition.is_demolishable:
+	if not definition.is_demolishable or definition.keeps_one and _is_last_standing(building):
 		return CommandResult.failure(CommandResult.Code.NOT_ALLOWED, {"reason": "protected_building"})
 	if not _residents_fit_without(building):
 		return CommandResult.failure(CommandResult.Code.NOT_ALLOWED, {"reason": "residents_without_shelter"})
@@ -168,6 +168,13 @@ func _consume_stage(building: BuildingState) -> void:
 	construction.stages_consumed += 1
 	if stage == 0:
 		_context.raise_event(SimulationEvent.Kind.CONSTRUCTION_STARTED, {"building_id": building.id})
+
+
+func _is_last_standing(removed: BuildingState) -> bool:
+	for building in _context.state.buildings:
+		if building != removed and building.definition_id == removed.definition_id and building.level > 0:
+			return false
+	return true
 
 
 func _residents_fit_without(removed: BuildingState) -> bool:

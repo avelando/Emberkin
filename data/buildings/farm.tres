@@ -47,6 +47,6 @@ script = ExtResource("2_tigsq")
 id = &"farm"
 name_key = "building.farm"
 category = &"production"
-footprint = Vector2i(3, 3)
+footprint = Vector2i(6, 6)
 profession_id = &"farmer"
 levels = Array[ExtResource("1_15jll")]([SubResource("Resource_iyd7s"), SubResource("Resource_njn5k"), SubResource("Resource_mak7e")])

@@ -234,10 +234,17 @@ func test_houses_cannot_be_upgraded_by_hand() -> void:
 
 func test_fishing_houses_need_adjacent_water() -> void:
 	var simulation := new_simulation()
-	assert_code(simulation.check_placement(&"fishing_house", Vector2i(7, 7)), CommandResult.Code.NEEDS_WATER, "dry land")
-	assert_ok(simulation.check_placement(&"fishing_house", Vector2i(25, 12)), "beside the river")
-	assert_code(simulation.check_placement(&"fishing_house", Vector2i(26, 12)), CommandResult.Code.BLOCKED_TERRAIN, "not on the river")
-	assert_code(simulation.check_placement(&"fishing_house", Vector2i(24, 26)), CommandResult.Code.NEEDS_WATER, "diagonal or far is not adjacent")
+	var map := catalog.map
+	assert_code(simulation.check_placement(&"fishing_house", Vector2i(21, 28)), CommandResult.Code.NEEDS_WATER, "dry land")
+	assert_code(simulation.check_placement(&"fishing_house", map.water_cells[0]), CommandResult.Code.BLOCKED_TERRAIN, "not on the river")
+	var footprint := catalog.get_building(&"fishing_house").footprint
+	for waters: Array[Vector2i] in [map.water_cells, map.sea_cells]:
+		var beside := cells_near_campfire(map).filter(func(cell: Vector2i) -> bool:
+			var across := Rect2i(cell, footprint).grow_individual(1, 0, 1, 0)
+			var along := Rect2i(cell, footprint).grow_individual(0, 1, 0, 1)
+			var touches := waters.any(func(water: Vector2i) -> bool: return across.has_point(water) or along.has_point(water))
+			return touches and simulation.check_placement(&"fishing_house", cell).is_ok())
+		assert_false(beside.is_empty(), "room beside fresh water and beside the sea")
 	assert_equal(simulation.get_water_cells(), catalog.map.water_cells, "water is exposed")
 
 
@@ -256,6 +263,19 @@ func test_the_river_never_cuts_the_village_off() -> void:
 				reached[next] = true
 				frontier.append(next)
 	assert_equal(reached.size(), map.size.x * map.size.y - water.size(), "every dry cell is reachable")
+
+
+func test_a_farm_growing_flax_and_a_planned_building_still_describe_their_food() -> void:
+	var simulation := new_simulation()
+	simulation.set_building_enabled(building_of(simulation, &"campfire").id, false)
+	var farm := spawn(simulation, &"farm")
+	assert_ok(simulation.select_recipe(farm.id, &"grow_flax"), "flax")
+	assert_ok(simulation.set_profession_count(&"farmer", 4), "farmers")
+	var report := simulation.get_feeding_report(farm.id)
+	assert_equal([report["food_id"], report["people_fed_now"]], [&"grain", 0], "no food now")
+	assert_true(report["people_fed_full_staff"] > 0, "what it could feed")
+	assert_equal(simulation.get_build_preview(&"farm")["people_fed_full_staff"], report["people_fed_full_staff"], "preview matches")
+	assert_equal(simulation.get_build_preview(&"house"), {}, "not a producer")
 
 
 func test_orchard_rests_in_winter_and_fishing_continues() -> void:

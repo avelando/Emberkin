@@ -69,10 +69,10 @@ func test_old_buildings_on_new_terrain_move_to_the_nearest_free_ground() -> void
 
 func test_a_stockyard_that_fits_nowhere_is_left_to_be_built_later() -> void:
 	var village := _original()
-	var crowded := catalog.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameCatalog
+	var crowded := (load(SaveMigrations.VERSION_TWO_PATH) as GameCatalog).duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameCatalog
 	var used := {}
 	for building: Dictionary in village["buildings"]:
-		var footprint := catalog.get_building(StringName(building["definition_id"])).footprint
+		var footprint := crowded.get_building(StringName(building["definition_id"])).footprint
 		for x in footprint.x:
 			for y in footprint.y:
 				used[Vector2i(int(building["cell"][0]) + x, int(building["cell"][1]) + y)] = true
@@ -81,10 +81,10 @@ func test_a_stockyard_that_fits_nowhere_is_left_to_be_built_later() -> void:
 		for x in crowded.map.size.x:
 			if not used.has(Vector2i(x, y)):
 				crowded.map.water_cells.append(Vector2i(x, y))
-	var result := _migrate(village, crowded)
-	assert_true(result.is_ok(), "still loads: %s" % [result.rejections])
-	_assert_all_buildings_kept(village, result.state)
-	assert_false(result.state.buildings.any(func(building: BuildingState) -> bool: return building.definition_id == &"stockyard"), "no stockyard")
+	var count: int = village["buildings"].size()
+	var migrated: Variant = HouseholdMigration.new(crowded).apply(village)
+	assert_true(migrated is Dictionary, "still migrates")
+	assert_equal(migrated["buildings"].size(), count, "no stockyard, nothing lost")
 	assert_true(catalog.get_building(&"stockyard").is_buildable, "buildable once room is made")
 
 

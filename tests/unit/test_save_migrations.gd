@@ -10,7 +10,7 @@ func _append_step(label: String) -> Callable:
 func test_current_version_needs_no_step() -> void:
 	var migrations := SaveMigrations.new()
 	var result := migrations.migrate({"a": 1}, SaveMigrations.CURRENT_SCHEMA_VERSION)
-	assert_equal(migrations.target_version, 2, "current schema version")
+	assert_equal(migrations.target_version, 3, "current schema version")
 	assert_true(result.is_ok(), "identity migration")
 	assert_equal(result.village, {"a": 1}, "data is unchanged")
 
