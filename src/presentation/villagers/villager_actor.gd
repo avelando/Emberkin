@@ -16,7 +16,7 @@ var profession_id: StringName = &""
 var workplace_id := VillagerState.UNASSIGNED
 var is_producing := false
 var pending_cargo: StringName = &""
-var load_to_hut := false
+var cargo_target := -1
 var is_arriving := false
 var visit: VillagerVisit
 var is_leaving := false
@@ -87,10 +87,10 @@ func place_for(next: VillagerTask) -> void:
 		motor.position = visit.point
 
 
-func lie_down(blanket_colors: Array[Color]) -> void:
+func lie_down(settings: VillagerSettings) -> void:
 	show_standing()
 	visual.position = Vector2(0.0, -visit.height)
-	visual.lie_down(visit.feet, blanket_colors[visit.spot % blanket_colors.size()])
+	visual.lie_down(visit.feet, settings.blanket_colors[visit.spot % settings.blanket_colors.size()], settings.sleeping_scale)
 
 
 func sync_screen_position() -> void:

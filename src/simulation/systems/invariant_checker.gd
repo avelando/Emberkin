@@ -25,6 +25,8 @@ func find_violations() -> PackedStringArray:
 	_check_meals()
 	_check_evolution()
 	_check_spots()
+	_check_cargo()
+	_check_roads()
 	return _violations
 
 
@@ -92,9 +94,11 @@ func _check_distribution() -> void:
 	var workers: Dictionary[int, int] = {}
 	var waiting: Dictionary[StringName, bool] = {}
 	for villager in _context.state.villagers:
+		if villager.profession_id == SimulationContext.BUILDER_PROFESSION:
+			continue
 		if villager.is_working():
 			workers[villager.workplace_id] = workers.get(villager.workplace_id, 0) + 1
-		elif villager.profession_id != SimulationContext.BUILDER_PROFESSION:
+		else:
 			waiting[villager.profession_id] = true
 	var posts: Array[BuildingState] = []
 	for building in _context.state.buildings:
@@ -176,6 +180,28 @@ func _check_spots() -> void:
 		var definition := _context.catalog.get_spot(spot.kind)
 		_expect(definition != null and spot.amount >= 0 and spot.amount <= definition.maximum, "spot %d holds an invalid amount" % spot.id)
 		_expect(spot.updated_ms >= 0 and spot.updated_ms <= _context.state.elapsed_ms, "spot %d is from the future" % spot.id)
+
+
+func _check_cargo() -> void:
+	_check_ids(_context.state.cargo, _context.state.next_cargo_id, "cargo")
+	for cargo in _context.state.cargo:
+		_expect(cargo.amount > 0, "cargo %d is empty" % cargo.id)
+		_expect(cargo.arrival_ms > _context.state.elapsed_ms, "cargo %d should have arrived" % cargo.id)
+		_expect(cargo.departure_ms <= _context.state.elapsed_ms, "cargo %d left in the future" % cargo.id)
+
+
+func _check_roads() -> void:
+	var covered: Dictionary[Vector2i, bool] = {}
+	for building in _context.state.buildings:
+		var area := Rect2i(building.cell, _context.get_building_definition(building.definition_id).footprint)
+		for x in range(area.position.x, area.end.x):
+			for y in range(area.position.y, area.end.y):
+				covered[Vector2i(x, y)] = true
+	var seen: Dictionary[Vector2i, bool] = {}
+	for road in _context.state.roads:
+		_expect(_context.catalog.get_road(road.road_id) != null, "unknown road at %s" % road.cell)
+		_expect(not seen.has(road.cell) and not covered.has(road.cell), "road at %s overlaps" % road.cell)
+		seen[road.cell] = true
 
 
 func _check_trees() -> void:

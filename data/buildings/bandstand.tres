@@ -11,6 +11,7 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 120
 worker_slots = 1
 service_capacity_per_worker = 16
+service_reach_cells = 32
 art_path = "res://assets/buildings/bandstand/level_1"
 door_point = Vector2(2, 3.5)
 work_points = Array[Vector2]([Vector2(2.3, 1.4)])
@@ -25,6 +26,7 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 240
 worker_slots = 2
 service_capacity_per_worker = 20
+service_reach_cells = 40
 art_path = "res://assets/buildings/bandstand/level_2"
 door_point = Vector2(2, 3.5)
 work_points = Array[Vector2]([Vector2(2.3, 1.4), Vector2(1.4, 2.3)])
@@ -40,6 +42,7 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 420
 worker_slots = 3
 service_capacity_per_worker = 24
+service_reach_cells = 48
 required_building_levels = Dictionary[StringName, int]({
 &"warehouse": 2
 })

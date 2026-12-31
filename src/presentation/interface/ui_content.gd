@@ -95,6 +95,26 @@ static func producer_of(catalog: GameCatalog, resource_id: StringName) -> String
 	return &""
 
 
+static func incoming(simulation: VillageSimulation, resource_id: StringName) -> Dictionary:
+	var found := {}
+	for cargo in simulation.get_cargo_in_transit():
+		if cargo["resource_id"] != resource_id:
+			continue
+		if found.is_empty():
+			found = {"amount": 0, "arrival_ms": cargo["arrival_ms"]}
+		found["amount"] += cargo["amount"]
+		found["arrival_ms"] = mini(found["arrival_ms"], cargo["arrival_ms"])
+	return found
+
+
+static func next_delivery(simulation: VillageSimulation, building_id: int) -> Dictionary:
+	var found := {}
+	for cargo in simulation.get_cargo_in_transit():
+		if cargo["from_building_id"] == building_id and (found.is_empty() or cargo["arrival_ms"] < found["arrival_ms"]):
+			found = cargo
+	return found
+
+
 static func building_route(definition_id: StringName) -> Dictionary:
 	return {"kind": ROUTE_BUILDING, "target": definition_id}
 

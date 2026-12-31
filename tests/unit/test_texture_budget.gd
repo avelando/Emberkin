@@ -1,12 +1,13 @@
 extends TestCase
 
 const BUDGET_MB := 96.0
-const LEVEL_BUDGET_MB := {3: 3.0, 4: 3.0, 6: 4.2}
+const LEVEL_BUDGET_MB := {1: 0.6, 2: 1.2, 3: 3.0, 4: 3.0, 6: 4.2}
 const VILLAGE := {
 	"campfire": 3, "house": 3, "fishing_house": 3, "healer_hut": 3, "optician": 3,
 	"beauty_salon": 3, "boutique": 3, "warehouse": 4, "stockyard": 4, "lumber_hut": 4,
 	"sawmill": 4, "mine": 4, "builder_workshop": 4, "textile_workshop": 4, "bandstand": 4,
 	"farm": 6, "orchard": 6, "pasture": 6,
+	"flower_bed": 1, "bench": 1, "lamp": 1, "fountain": 2,
 }
 const EXTRA_HOUSE_LEVELS := 3
 const BYTES_PER_MB := 1048576.0
@@ -14,7 +15,14 @@ const ENGINE_COUNTER_FACTOR := 4.0 / 3.0
 const CARD_WIDTH := 192
 const RETIRED_WORLD_ART: Array[String] = [
 	"snow_house.svg", "snow_house_level_3.svg", "tree_canopy_b.svg", "snow_tree_b.svg",
+	"tree_trunk.svg", "tree_trunk_birch.svg", "tree_trunk_palm.svg", "tree_canopy.svg",
+	"tree_canopy_birch.svg", "tree_canopy_c.svg", "tree_canopy_maple.svg", "tree_canopy_palm.svg",
+	"tree_canopy_willow.svg", "snow_tree.svg", "snow_tree_birch.svg", "snow_tree_c.svg",
+	"snow_tree_maple.svg", "snow_tree_palm.svg", "snow_tree_willow.svg", "sapling.svg",
+	"sapling_birch.svg", "sapling_maple.svg", "sapling_oak.svg", "sapling_palm.svg",
+	"sapling_pine.svg", "sapling_willow.svg", "stump.svg", "bush.svg",
 ]
+const STYLE_FOLDER := "res://src/presentation/map/trees"
 const SCENE_PATH := "res://src/presentation/village/village_scene.tscn"
 
 
@@ -113,5 +121,14 @@ func _assert_mipmaps(path: String) -> void:
 
 func test_retired_world_art_is_not_loaded_by_the_village() -> void:
 	var scene := FileAccess.get_file_as_string(SCENE_PATH)
+	for style in DirAccess.get_files_at(STYLE_FOLDER):
+		scene += FileAccess.get_file_as_string(STYLE_FOLDER.path_join(style))
 	for file in RETIRED_WORLD_ART:
-		assert_false(scene.contains("/" + file), file + " stays unloaded")
+		assert_false(scene.contains("world/" + file), file + " stays unloaded")
+
+
+func test_trees_share_one_atlas() -> void:
+	for file in DirAccess.get_files_at(STYLE_FOLDER):
+		var style: TreeStyle = load(STYLE_FOLDER.path_join(file))
+		for texture: Texture2D in [style.trunk, style.canopy, style.snow, style.sapling]:
+			assert_true(texture is AtlasTexture, file + " uses the atlas")

@@ -8,6 +8,7 @@ signal pinched(previous_centre: Vector2, centre: Vector2, factor: float)
 signal claim_started(position: Vector2)
 signal claim_moved(position: Vector2)
 signal claim_finished(position: Vector2)
+signal claim_cancelled
 
 enum Phase {
 	IDLE,
@@ -48,6 +49,7 @@ func press(index: int, position: Vector2, allows_tap: bool = true) -> void:
 		_is_claimable = claim_check.is_valid() and claim_check.call(position)
 	elif _touches.size() == 2:
 		if phase == Phase.CLAIMED:
+			claim_cancelled.emit()
 			claim_finished.emit(_touches.values()[0])
 		phase = Phase.PINCHING
 
@@ -102,6 +104,7 @@ func reset() -> void:
 	_samples.clear()
 	phase = Phase.IDLE
 	if was_claimed:
+		claim_cancelled.emit()
 		claim_finished.emit(last)
 
 

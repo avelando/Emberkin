@@ -400,3 +400,26 @@ settings.guide,Show the tips again,Mostrar as dicas de novo
 settings.motion.full,Animations: on,Animações: ligadas
 settings.motion.reduced,Animations: reduced,Animações: reduzidas
 info.profession_counts,"{about} Working: {active}. Idle: {idle}. Posts: {slots}.","{about} Ativos: {active}. Parados: {idle}. Vagas: {slots}."
+road.dirt,Dirt road,Estrada de terra
+road.stone,Stone road,Estrada de pedra
+road.asphalt,Asphalt road,Estrada asfaltada
+road.bar.eraser,Erase,Apagar
+road.bar.move,Move,Mover
+road.bar.close,Close,Fechar
+road.bar.free,Free,Grátis
+road.details.free,"Speed {speed}. Free.","Velocidade {speed}. Grátis."
+road.details.each,"Speed {speed}. {list} per tile.","Velocidade {speed}. {list} por espaço."
+road.details.price,"Speed {speed}. {list} every {cells} tile(s).","Velocidade {speed}. {list} a cada {cells} espaço(s)."
+road.skip.out_of_bounds,Off the map,Fora do mapa
+road.skip.overlaps_building,A building is there,Há uma construção
+road.skip.blocked_terrain,Ground blocked,Terreno bloqueado
+road.skip.insufficient_resources,Not enough material,Falta material
+road.skip.other,Not allowed,Não permitido
+road.nothing,No road here,Sem estrada aqui
+number.decimal,.,","
+info.on_the_way.title,On the way,A caminho
+info.on_the_way.hint,"{amount} {name}. Next arrives in {time}.","{amount} {name}. A próxima chega em {time}."
+info.reach.title,Within reach,Ao alcance
+info.reach.hint,{value} people live close enough. Better roads reach farther.,{value} pessoas moram perto o bastante. Estradas melhores vão mais longe.
+hud.view.home,Village centre,Centro da vila
+hud.view.island,Whole island,Ilha inteira

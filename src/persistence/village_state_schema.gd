@@ -22,6 +22,8 @@ const BUILDING := &"BuildingState"
 const CONSTRUCTION := &"ConstructionState"
 const TREE := &"TreeState"
 const SPOT := &"SpotState"
+const CARGO := &"CargoState"
+const ROAD := &"RoadState"
 
 const NATURAL := [Kind.INTEGER, 0, MAXIMUM_EXACT_INTEGER]
 const POSITIVE := [Kind.INTEGER, 1, MAXIMUM_EXACT_INTEGER]
@@ -51,6 +53,23 @@ const FIELDS := {
 		&"buildings": [Kind.ENTITY_LIST, BUILDING],
 		&"trees": [Kind.ENTITY_LIST, TREE],
 		&"spots": [Kind.ENTITY_LIST, SPOT],
+		&"next_cargo_id": POSITIVE,
+		&"road_credit": [Kind.COUNTS],
+		&"cargo": [Kind.ENTITY_LIST, CARGO],
+		&"roads": [Kind.ENTITY_LIST, ROAD],
+	},
+	CARGO: {
+		&"id": POSITIVE,
+		&"from_building_id": OPTIONAL_REFERENCE,
+		&"to_building_id": OPTIONAL_REFERENCE,
+		&"resource_id": [Kind.NAME],
+		&"amount": POSITIVE,
+		&"departure_ms": NATURAL,
+		&"arrival_ms": NATURAL,
+	},
+	ROAD: {
+		&"cell": [Kind.CELL],
+		&"road_id": [Kind.NAME],
 	},
 	VILLAGER: {
 		&"id": POSITIVE,
@@ -118,4 +137,8 @@ static func create_entity(entity: StringName) -> RefCounted:
 			return TreeState.new()
 		SPOT:
 			return SpotState.new()
+		CARGO:
+			return CargoState.new()
+		ROAD:
+			return RoadState.new()
 	return null

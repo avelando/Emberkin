@@ -2,17 +2,21 @@ class_name StorageSection
 extends PanelSection
 
 var stats: StatStrip
+var cargo: CargoLine
 
 
 func _init() -> void:
 	super()
 	stats = StatStrip.new()
+	cargo = CargoLine.new()
+	layout.add_child(cargo)
 	layout.add_child(stats)
 
 
 func refresh(simulation: VillageSimulation, storage_id: StringName) -> void:
 	set_heading(&"cat_storage", UiText.translate("storage." + String(storage_id)))
 	var entries: Array[Dictionary] = []
+	var stored: Array[StringName] = []
 	for definition in UiContent.stored_in(simulation.catalog, storage_id):
 		var amount := simulation.get_amount(definition.id)
 		var limit := simulation.get_capacity(definition.id)
@@ -21,4 +25,6 @@ func refresh(simulation: VillageSimulation, storage_id: StringName) -> void:
 		entry["route"] = {"kind": UiContent.ROUTE_RESOURCE, "target": definition.id}
 		entry["action_text"] = UiText.translate("action.manage")
 		entries.append(entry)
+		stored.append(definition.id)
 	stats.show_entries(entries)
+	cargo.show_amounts(simulation, stored)

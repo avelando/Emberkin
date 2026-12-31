@@ -11,6 +11,7 @@ const STARTING_BUILDINGS: Array[StringName] = [&"campfire", &"warehouse", &"stoc
 @export var buildings: Array[BuildingDefinition] = []
 @export var seasons: Array[SeasonDefinition] = []
 @export var spots: Array[GatheringSpotDefinition] = []
+@export var roads: Array[RoadDefinition] = []
 
 
 func get_resource(id: StringName) -> ResourceDefinition:
@@ -39,6 +40,10 @@ func get_building(id: StringName) -> BuildingDefinition:
 
 func get_spot(id: StringName) -> GatheringSpotDefinition:
 	return _find(spots, id)
+
+
+func get_road(id: StringName) -> RoadDefinition:
+	return _find(roads, id)
 
 
 func _find(definitions: Array, id: StringName) -> Resource:

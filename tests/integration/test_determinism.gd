@@ -153,6 +153,14 @@ func _interfere(simulation: VillageSimulation, segment: int) -> void:
 	for spot in simulation.get_gathering_spots():
 		if int(spot["id"]) % 6 == segment:
 			simulation.collect_spot(spot["id"])
+	var street: Array[Vector2i] = []
+	for x in range(24, 36):
+		if simulation.check_road(Vector2i(x, 35), &"dirt").is_ok():
+			street.append(Vector2i(x, 35))
+	if segment % 2 == 1:
+		simulation.place_road(street, &"dirt" if segment < 3 else &"stone")
+	elif segment > 0:
+		simulation.remove_road(street)
 	match segment:
 		0:
 			simulation.place_building(&"house", find_free_cell(simulation, &"house"))

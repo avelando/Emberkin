@@ -214,7 +214,6 @@ func _read_villager(actor: VillagerActor, villager: VillagerState) -> void:
 		return
 	if changed_post:
 		actor.pending_cargo = &""
-		actor.load_to_hut = false
 		_drop_task(actor)
 	elif changed and actor.task.kind != VillagerTask.Kind.HAUL:
 		_drop_task(actor)
@@ -282,7 +281,7 @@ func _advance_actor(actor: VillagerActor, delta: float) -> void:
 
 func _advance_travel(actor: VillagerActor, delta: float) -> void:
 	var before := actor.motor.position
-	var step := actor.motor.advance(settings.walk_speed * delta, navigation)
+	var step := actor.motor.advance(settings.walk_speed * _world.pace_at(actor.motor.cell()) * delta, navigation)
 	if step == VillagerMotor.Step.BLOCKED:
 		_replan(actor)
 		return
@@ -345,7 +344,7 @@ func _perform(actor: VillagerActor) -> void:
 	if task.has_focus:
 		actor.face(task.focus - actor.motor.position)
 	if task.animation == &"sleep" and actor.visit != null:
-		actor.lie_down(settings.blanket_colors)
+		actor.lie_down(settings)
 		return
 	var animation: StringName = &"idle" if task.kind == VillagerTask.Kind.CHAT else task.animation
 	actor.show_standing(animation, task.tool_id)
@@ -360,7 +359,7 @@ func _advance_performance(actor: VillagerActor, delta: float) -> void:
 		return
 	if task.kind == VillagerTask.Kind.WORK and task.tree_id != VillagerWorld.NONE:
 		actor.pending_cargo = &"wood"
-		actor.load_to_hut = true
+		actor.cargo_target = actor.workplace_id
 	_drop_task(actor)
 
 
@@ -407,7 +406,7 @@ func _mood_of(actor: VillagerActor) -> StringName:
 	if animation == &"sleep":
 		return &"sleeping"
 	if animation == &"sit":
-		return &"happy" if reacting else &"sleeping"
+		return &"happy" if reacting else &"neutral"
 	if reacting and animation == &"work":
 		return &"effort"
 	if reacting and animation == &"carry":
@@ -514,25 +513,22 @@ func _pause_hidden_animation() -> void:
 func _on_simulation_event(event: SimulationEvent) -> void:
 	if event.kind != SimulationEvent.Kind.RESOURCE_PRODUCED or event.at_ms - _elapsed_ms > settings.time_jump_ms:
 		return
-	var cargo: StringName = &""
-	var resources: Dictionary = event.details.get("resources", {})
-	for resource_id: StringName in resources:
-		if resources[resource_id] > 0:
-			cargo = resource_id
-			break
-	if cargo == &"":
+	var produced: Array = event.details.get("cargo_ids", [])
+	if produced.is_empty():
 		return
-	var building_id: int = event.details.get("building_id", VillagerWorld.NONE)
-	var haulers := settings.haulers_per_delivery
+	for cargo in _simulation.get_cargo_in_transit():
+		if produced.has(cargo["id"]):
+			_send_with(cargo)
+
+
+func _send_with(cargo: Dictionary) -> void:
 	for id in _actors:
 		var actor := _actors[id]
-		if haulers == 0:
-			return
-		if actor.workplace_id != building_id or actor.pending_cargo != &"":
+		if actor.workplace_id != cargo["from_building_id"] or actor.pending_cargo != &"":
 			continue
 		if actor.task == null or actor.task.kind != VillagerTask.Kind.WORK:
 			continue
-		actor.pending_cargo = cargo
-		actor.load_to_hut = false
-		haulers -= 1
+		actor.pending_cargo = cargo["resource_id"]
+		actor.cargo_target = cargo["to_building_id"]
 		_drop_task(actor)
+		return

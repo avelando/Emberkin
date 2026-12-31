@@ -4,8 +4,6 @@ extends Node2D
 const WALL_HEIGHT := 15.0
 const WALL_LENGTH := 128.0
 const FRINGE_LENGTH := 170.0
-const FRINGE_ON_LAND := 6.0
-const FRINGE_ON_WATER := 9.0
 const SHALLOW := Color(0.66, 0.88, 0.9, 0.42)
 const SHALLOW_WIDTH := 15.0
 const FOAM := Color(0.93, 0.98, 1.0, 0.75)
@@ -15,6 +13,9 @@ const RIM_WIDTH := 3.0
 const FAR_BANK := -0.12
 
 @export var is_fringe := false
+@export var fringe_on_land := 6.0
+@export var fringe_on_water := 9.0
+@export var has_body := true
 @export var has_banks := true
 
 var shape: RiverShape
@@ -41,6 +42,10 @@ func show_river(
 	_wall_texture = wall_texture
 	_fallback_color = fallback_color
 	queue_redraw()
+
+
+func get_texture() -> Texture2D:
+	return _texture
 
 
 static func to_screen(points: PackedVector2Array) -> PackedVector2Array:
@@ -86,7 +91,8 @@ func _draw() -> void:
 	if is_fringe:
 		_draw_fringes()
 		return
-	_draw_bodies()
+	if has_body:
+		_draw_bodies()
 	if not has_banks:
 		return
 	var walls := TriangleBatch.new()
@@ -165,10 +171,10 @@ func _add_fringe(points: PackedVector2Array, batch: TriangleBatch) -> void:
 		var next_length := length + points[index].distance_to(points[index + 1])
 		batch.add_quad(
 			PackedVector2Array([
-				points[index] - sides[index] * FRINGE_ON_LAND,
-				points[index + 1] - sides[index + 1] * FRINGE_ON_LAND,
-				points[index + 1] + sides[index + 1] * FRINGE_ON_WATER,
-				points[index] + sides[index] * FRINGE_ON_WATER,
+				points[index] - sides[index] * fringe_on_land,
+				points[index + 1] - sides[index + 1] * fringe_on_land,
+				points[index + 1] + sides[index + 1] * fringe_on_water,
+				points[index] + sides[index] * fringe_on_water,
 			]),
 			_strip_uvs(length / FRINGE_LENGTH, next_length / FRINGE_LENGTH)
 		)

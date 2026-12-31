@@ -1,7 +1,7 @@
 class_name SaveMigrations
 extends RefCounted
 
-const CURRENT_SCHEMA_VERSION := 3
+const CURRENT_SCHEMA_VERSION := 4
 const OLDEST_SCHEMA_VERSION := 1
 const CATALOG_PATH := "res://data/catalog.tres"
 const VERSION_TWO_PATH := "res://data/legacy/catalog_v2.tres"
@@ -21,6 +21,8 @@ static func current(catalog: GameCatalog = null) -> SaveMigrations:
 	var island := IslandMigration.new(usable)
 	migrations.register(1, func(village: Dictionary) -> Variant: return households.apply(village))
 	migrations.register(2, func(village: Dictionary) -> Variant: return island.migrate(village))
+	var hauling := HaulingMigration.new()
+	migrations.register(3, func(village: Dictionary) -> Variant: return hauling.migrate(village))
 	return migrations
 
 

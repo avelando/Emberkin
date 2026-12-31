@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/world/tree_atlas.svg" id="atlas"]
+
+[resource]
+atlas = ExtResource("atlas")
+region = Rect2(1088, 344, 264, 336)
+filter_clip = true

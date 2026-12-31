@@ -116,6 +116,11 @@ Cada nível muda a silhueta, não só o material, e nada usa a mesma torre. Dese
 - Oficina têxtil: telhado mansardo de duas águas quebradas e varais altos de tecido tingido.
 - Plantação: celeiro de palha, celeiro maior no 2 e moinho no 3.
 
+- Ótica: fachada escalonada com óculos gigantes; observatório no 3.
+- Salão: telhado em abóbada listrado com tesoura gigante.
+- Ateliê: mansarda com um chapéu enorme no topo.
+- Pasto: galinheiro, depois estábulos de quatro águas. Os animais são sprites separados (`assets/world/animals`), listados em `animals` no `interiors.json` e desenhados por `pasture_animal.gd`, com uma respiração leve.
+
 Postos de trabalho ficam à frente dos telhados, e a fachada não cobre a porta.
 
 ## Cartões
@@ -127,6 +132,20 @@ Postos de trabalho ficam à frente dos telhados, e a fachada não cobre a porta.
 Toda arte de `assets/buildings` e `assets/world` é importada com mipmaps. O contador do motor não muda com isso, pois já somava o terço. Depois de criar um SVG novo, importe, rode o gerador outra vez (`imports.py` liga os mipmaps) e importe de novo; o teste de orçamento acusa o que faltar.
 
 Sob os ladrilhos há um polígono da cor do chão da estação (`Underlay`), e cada ladrilho de grama preenche os cantos com 2% da cor base. Sem isso, os mipmaps escurecem a borda e aparece uma grade ao afastar.
+
+Abaixo do zoom `merge_layers_zoom` (0,35) cada camada de edificação é desenhada como uma peça só, sem as faixas de ordenação. Nessa distância o morador tem poucos pixels e a diferença não aparece.
+
+As árvores, mudas, o toco e o arbusto vivem num atlas único (`assets/world/tree_atlas.svg`), gerado por `tree_atlas.py` a partir dos SVGs de origem. A cena e os tipos de árvore apontam para os recortes em `assets/world/atlas/`, o que permite ao motor agrupar os desenhos. Os SVGs de origem continuam sendo a fonte e não são carregados pela vila.
+
+## Estradas
+
+Três pisos: terra (`path.svg`), pedra (`road_stone.svg`) e asfalto (`road_asphalt.svg`), cada um com versão nevada. O formato sai da vizinhança das células, como no rio: retas, curvas, cruzamentos e blocos se ligam sozinhos, e tipos diferentes dividem o mesmo contorno, trocando de piso na divisa. A borda da terra é a franja de grama, tingida pela estação; pedra e asfalto têm meio-fio próprio. O asfalto é cinza arroxeado claro com meio-fio creme, sem faixas pintadas, para continuar acolhedor.
+
+`VillageMap.set_roads` recebe um dicionário de célula para `&"dirt"`, `&"stone"` ou `&"asphalt"`. Os estilos ficam em `road_styles` na cena da vila. A simulação decide onde há estrada e se a célula aceita construção.
+
+## Decorações
+
+`flower_bed`, `bench` e `lamp` ocupam uma célula; `fountain` ocupa 2x2. Têm as mesmas camadas, inverno e cartão das edificações, com um só nível.
 
 ## Cercas e chão
 

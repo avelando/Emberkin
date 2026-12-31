@@ -19,6 +19,7 @@ var production_section: ProductionSection
 var food_section: FoodSection
 var household_section: HouseholdSection
 var service_section: ServiceSection
+var reach_people := -1
 var storage_section: StorageSection
 var workers_section: PanelSection
 var effects_section: PanelSection
@@ -87,6 +88,7 @@ func _init() -> void:
 
 func show_building(id: int) -> void:
 	if id != building_id:
+		reach_people = -1
 		scroll_to_top()
 	building_id = id
 	refresh()
@@ -112,7 +114,7 @@ func refresh() -> void:
 	_refresh_food(building)
 	service_section.visible = level != null and definition.service_id != &""
 	if service_section.visible:
-		service_section.refresh(simulation, definition.service_id)
+		service_section.refresh(simulation, definition.service_id, reach_people)
 	storage_section.visible = level != null and not level.storage_bonus.is_empty()
 	if storage_section.visible:
 		storage_section.refresh(simulation, definition.id)

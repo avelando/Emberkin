@@ -33,6 +33,9 @@ func get_storage_report(building_id: int) -> Dictionary:
 
 func _get_incoming(resource_id: StringName) -> int:
 	var incoming := 0
+	for cargo in _context.state.cargo:
+		if cargo.resource_id == resource_id:
+			incoming += cargo.amount
 	for building in _context.state.buildings:
 		if building.active_recipe_id != &"":
 			incoming += int(_context.get_recipe(building.active_recipe_id).outputs.get(resource_id, 0))

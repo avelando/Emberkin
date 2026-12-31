@@ -46,8 +46,7 @@ func _stand(actor: VillagerActor, seconds: float) -> VillagerTask:
 func _haul(actor: VillagerActor) -> VillagerTask:
 	var cargo := actor.pending_cargo
 	actor.pending_cargo = &""
-	var target := world.building(actor.workplace_id) if actor.load_to_hut else world.storage_of(cargo)
-	actor.load_to_hut = false
+	var target := world.building(actor.cargo_target)
 	if target == null:
 		return null
 	var visit := visits.pick_delivery(target, actor.villager_id)

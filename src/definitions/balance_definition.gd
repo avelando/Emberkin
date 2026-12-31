@@ -1,6 +1,9 @@
 class_name BalanceDefinition
 extends Resource
 
+@export var haul_milliseconds_per_cell: int = 1000
+@export var haul_rounding_milliseconds: int = 1000
+@export var haul_through_building_permille: int = 3000
 @export var initial_population: int = 15
 @export var camp_capacity: int = 15
 @export var max_population: int = 120

@@ -75,7 +75,8 @@ def main():
     for building_id, levels in sorted(interiors.items()):
         path = arguments.buildings / ("%s.tres" % building_id)
         if not path.is_file():
-            sys.exit("unknown building %s" % building_id)
+            print("%s: not in the data yet" % building_id)
+            continue
         update(path, building_id, levels)
         print("%s: %d level(s)" % (building_id, len(levels)))
 

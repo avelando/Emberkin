@@ -13,6 +13,7 @@ var resource_id: StringName = &""
 var minus_button: RepeatButton
 var plus_button: RepeatButton
 var stats: StatStrip
+var cargo: CargoLine
 var _portrait: TextureRect
 var _protected: PanelSection
 var _protected_value: Label
@@ -26,6 +27,8 @@ func _init() -> void:
 	stats = StatStrip.new()
 	stats.alignment = FlowContainer.ALIGNMENT_CENTER
 	body.add_child(stats)
+	cargo = CargoLine.new()
+	body.add_child(cargo)
 	_protected = PanelSection.new()
 	body.add_child(_protected)
 	var stepper := UiBuild.row(UiMetrics.LARGE_GAP)
@@ -67,6 +70,7 @@ func refresh() -> void:
 	for stat: StringName in STAT_ICONS:
 		entries.append(UiEntries.make(stat, UiIcons.interface(STAT_ICONS[stat]), str(values[stat]), "resource.detail." + String(stat), {"value": values[stat]}))
 	stats.show_entries(entries)
+	cargo.show_amounts(simulation, [resource_id] as Array[StringName])
 	var protected := _get_protected()
 	_protected.set_heading(&"lock", UiText.translate("resource.detail.protected.title"))
 	_protected_value.text = str(protected)

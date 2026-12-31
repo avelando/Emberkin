@@ -21,3 +21,4 @@ appearance_variants = Dictionary[StringName, int]({
 &"mouth": 10,
 &"skin": 10
 })
+haul_rounding_milliseconds = 5000

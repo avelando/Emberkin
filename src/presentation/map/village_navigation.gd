@@ -3,6 +3,7 @@ extends RefCounted
 
 signal changed
 
+const PERMILLE := 1000.0
 const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 
 var _catalog: GameCatalog
@@ -11,8 +12,10 @@ var _grid := AStarGrid2D.new()
 var _blockers: Dictionary[Vector2i, int] = {}
 var _buildings: Dictionary[int, Rect2i] = {}
 var _trees: Dictionary[Vector2i, bool] = {}
+var _roads: Dictionary[Vector2i, float] = {}
 var _areas: Dictionary[Vector2i, int] = {}
 var _largest_area := 0
+var _fastest := PERMILLE
 var _are_areas_stale := true
 
 
@@ -24,6 +27,9 @@ func _init(map: MapDefinition, catalog: GameCatalog) -> void:
 	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.update()
+	for road in catalog.roads:
+		_fastest = maxf(_fastest, road.speed_permille)
+	_grid.fill_weight_scale_region(_region, _fastest / PERMILLE)
 	for cell in map.get_impassable_cells():
 		_change_blockers(cell, 1)
 	for cell in map.tree_cells:
@@ -34,7 +40,8 @@ func _init(map: MapDefinition, catalog: GameCatalog) -> void:
 func sync(state: VillageState) -> bool:
 	var buildings_changed := _apply_buildings(state.buildings)
 	var trees_changed := _apply_trees(state.trees)
-	return _announce(buildings_changed or trees_changed)
+	var roads_changed := _apply_roads(state.roads)
+	return _announce(buildings_changed or trees_changed or roads_changed)
 
 
 func sync_buildings(buildings: Array[BuildingState]) -> bool:
@@ -150,6 +157,20 @@ func _apply_trees(trees: Array[TreeState]) -> bool:
 			_change_blockers(cell, 1)
 			has_changed = true
 	return has_changed
+
+
+func _apply_roads(roads: Array[RoadState]) -> bool:
+	var next: Dictionary[Vector2i, float] = {}
+	for road in roads:
+		next[road.cell] = _fastest / _catalog.get_road(road.road_id).speed_permille
+	if next == _roads:
+		return false
+	for cell in _roads:
+		_grid.set_point_weight_scale(cell, _fastest / PERMILLE)
+	for cell in next:
+		_grid.set_point_weight_scale(cell, next[cell])
+	_roads = next
+	return true
 
 
 func _announce(has_changed: bool) -> bool:

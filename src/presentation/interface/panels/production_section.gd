@@ -7,6 +7,7 @@ const AUTOMATIC := &""
 
 var recipe_buttons: Array[Button] = []
 var flow_stats: StatStrip
+var cargo: CargoLine
 var _current: Label
 var _progress: ProgressBar
 var _choice_title: Label
@@ -22,6 +23,8 @@ func _init() -> void:
 	layout.add_child(flow_stats)
 	_progress = UiBuild.progress()
 	layout.add_child(_progress)
+	cargo = CargoLine.new()
+	layout.add_child(cargo)
 	_choice_title = UiBuild.label(EmberTheme.SMALL)
 	layout.add_child(_choice_title)
 	_choices = UiBuild.flow()
@@ -43,6 +46,7 @@ func refresh(simulation: VillageSimulation, building: BuildingState, level: Buil
 			entries.append(UiEntries.resource(catalog, resource_id, "+%d" % active.outputs[resource_id]))
 	flow_stats.show_entries(entries)
 	_progress.value = simulation.get_production_progress(building.id)
+	cargo.show_next_arrival(simulation, building.id)
 	var is_choosable := level.recipe_ids.size() > 1
 	_choice_title.visible = is_choosable
 	_choices.visible = is_choosable

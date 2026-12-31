@@ -7,6 +7,9 @@ signal placement_accepted
 signal placement_confirmed(building_id: int)
 signal building_focus_requested(building_id: int)
 signal selection_cleared
+signal view_changed
+signal view_requested(view: StringName)
+signal road_tool_changed(tool_id: StringName, is_moving: bool)
 
 const THEME_PATH := "res://src/presentation/interface/theme/ember_theme.tres"
 const DRAWER_SHIFT := Vector2(Motion.PANEL_SHIFT, 0)
@@ -25,6 +28,9 @@ var building_panel: BuildingPanel
 var resource_panel: ResourcePanel
 var settings_panel: SettingsPanel
 var placement_bar: PlacementBar
+var road_bar: RoadBar
+var road_tag: RoadTag
+var road_swatches: Dictionary[StringName, Texture2D] = {}
 var toasts: ToastArea
 var guide: GuideCard
 var bubble: InfoBubble
@@ -63,6 +69,7 @@ func open_panel(panel: StringName) -> void:
 	if not _panels.has(panel) or session.simulation == null:
 		return
 	cancel_placement()
+	close_road_tool()
 	bubble.close()
 	var target := _panels[panel]
 	var was_open := target.visible
@@ -77,12 +84,89 @@ func open_panel(panel: StringName) -> void:
 		build_panel.show_category_list()
 	target.refresh()
 	_refresh_guide()
+	view_changed.emit()
 	if not was_open:
 		Motion.reveal(target, DRAWER_SHIFT)
 
 
+func open_road_tool() -> void:
+	if session.simulation == null:
+		return
+	cancel_placement()
+	close_panels()
+	road_bar.tool_id = &""
+	road_bar.is_moving = false
+	for type in session.simulation.get_road_types():
+		if type["is_unlocked"]:
+			road_bar.tool_id = type["id"]
+			break
+	road_bar.visible = true
+	hud.toolbar.visible = false
+	road_bar.refresh(session.simulation)
+	road_tag.visible = false
+	_refresh_guide()
+	road_tool_changed.emit(road_bar.tool_id, false)
+
+
+func close_road_tool() -> void:
+	if not is_road_tool_open():
+		return
+	road_bar.visible = false
+	road_bar.tool_id = &""
+	road_tag.visible = false
+	hud.toolbar.visible = true
+	_refresh_guide()
+	road_tool_changed.emit(&"", false)
+
+
+func is_road_tool_open() -> bool:
+	return road_bar != null and road_bar.visible
+
+
+func select_road_tool(tool_id: StringName) -> void:
+	if not is_road_tool_open():
+		return
+	road_bar.tool_id = tool_id
+	road_bar.is_moving = false
+	road_bar.refresh(session.simulation)
+	road_tag.visible = false
+	road_tool_changed.emit(tool_id, false)
+
+
+func set_road_moving(is_moving: bool) -> void:
+	if not is_road_tool_open():
+		return
+	road_bar.is_moving = is_moving
+	road_bar.refresh(session.simulation)
+	road_tool_changed.emit(road_bar.tool_id, is_moving)
+
+
+func show_road_plan(plan: RoadPlan, screen_position: Vector2) -> void:
+	if plan == null:
+		road_tag.visible = false
+		return
+	road_tag.show_plan(plan, screen_position)
+
+
+func apply_road(plan: RoadPlan, screen_position: Vector2) -> void:
+	if not plan.cells.is_empty():
+		var result := session.remove_road(plan.cells) if plan.is_erasing() else session.place_road(plan.cells, plan.tool_id)
+		if not result.is_ok():
+			road_tag.visible = false
+			return
+	if plan.skipped.is_empty() and not (plan.is_erasing() and plan.cells.is_empty()):
+		road_tag.visible = false
+		return
+	var rest := RoadPlan.new()
+	rest.tool_id = plan.tool_id
+	rest.skipped = plan.skipped
+	road_tag.show_plan(rest, screen_position)
+
+
 func toggle_panel(panel: StringName) -> void:
-	if _open_panel == panel:
+	if panel == Hud.ROADS:
+		open_road_tool()
+	elif _open_panel == panel:
 		close_panels()
 	else:
 		open_panel(panel)
@@ -96,6 +180,7 @@ func close_panels() -> void:
 	_panels[_open_panel].visible = false
 	_open_panel = &""
 	_refresh_guide()
+	view_changed.emit()
 	if was_building:
 		selection_cleared.emit()
 
@@ -109,6 +194,7 @@ func open_building(building_id: int) -> void:
 		return
 	open_panel(BUILDING)
 	building_panel.show_building(building_id)
+	view_changed.emit()
 
 
 func explain(anchor: Control, entry: Dictionary) -> void:
@@ -142,11 +228,13 @@ func open_resource(resource_id: StringName) -> void:
 
 func begin_placement(definition_id: StringName) -> void:
 	close_panels()
+	close_road_tool()
 	placement_bar.definition_id = definition_id
 	placement_bar.refresh(session.catalog)
 	placement_bar.visible = true
 	hud.toolbar.visible = false
 	_refresh_guide()
+	show_reach(-1)
 	placement_requested.emit(definition_id)
 
 
@@ -182,6 +270,17 @@ func cancel_placement() -> void:
 	placement_cancelled.emit()
 
 
+func get_free_width() -> float:
+	return safe_area.get_global_rect().end.x - safe_area.right_margin() - UiMetrics.DRAWER_WIDTH
+
+
+func show_reach(people: int) -> void:
+	placement_bar.show_reach(people)
+	building_panel.reach_people = people
+	if _open_panel == BUILDING:
+		building_panel.refresh()
+
+
 func show_collection(result: CommandResult) -> void:
 	if result.is_ok():
 		toasts.push(UiText.translate("toast.collected", {
@@ -205,6 +304,8 @@ func go_back() -> void:
 		summary_dialog.close()
 	elif is_placing():
 		cancel_placement()
+	elif is_road_tool_open():
+		close_road_tool()
 	elif _open_panel != &"":
 		close_panels()
 	else:
@@ -215,6 +316,8 @@ func refresh() -> void:
 	if session.simulation == null:
 		return
 	hud.refresh()
+	if is_road_tool_open():
+		road_bar.refresh(session.simulation)
 	_refresh_guide()
 	if _open_panel != &"":
 		_panels[_open_panel].refresh()
@@ -249,6 +352,7 @@ func _build_tree() -> void:
 	hud = Hud.new()
 	hud.bind(session)
 	hud.panel_requested.connect(toggle_panel)
+	hud.view_requested.connect(func(view: StringName) -> void: view_requested.emit(view))
 	stage.add_child(hud)
 	_build_panels(stage)
 	_build_overlays(stage)
@@ -285,6 +389,7 @@ func _build_panels(stage: Control) -> void:
 		panel.close_requested.connect(close_panels)
 		stage.add_child(panel)
 	build_panel.placement_requested.connect(begin_placement)
+	build_panel.roads_requested.connect(open_road_tool)
 	overview_panel.building_selected.connect(_on_building_selected)
 	settings_panel.preferences_changed.connect(_refresh_guide)
 
@@ -297,6 +402,18 @@ func _build_overlays(stage: Control) -> void:
 	placement_bar.cancel_pressed.connect(cancel_placement)
 	placement_bar.confirm_pressed.connect(func() -> void: placement_accepted.emit())
 	stage.add_child(placement_bar)
+	road_bar = RoadBar.new()
+	road_bar.swatches = road_swatches
+	road_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	road_bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	road_bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	road_bar.tool_chosen.connect(select_road_tool)
+	road_bar.moving_toggled.connect(set_road_moving)
+	road_bar.details_requested.connect(explain)
+	road_bar.close_pressed.connect(close_road_tool)
+	stage.add_child(road_bar)
+	road_tag = RoadTag.new()
+	stage.add_child(road_tag)
 	var notices := UiBuild.column()
 	notices.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	notices.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -337,6 +454,7 @@ func _end_placement() -> void:
 	placement_bar.visible = false
 	hud.toolbar.visible = true
 	_refresh_guide()
+	view_changed.emit()
 
 
 func _quit() -> void:
@@ -374,7 +492,7 @@ func _follow_building(definition_id: StringName) -> void:
 func _refresh_guide() -> void:
 	if guide == null or session.simulation == null:
 		return
-	var is_quiet := _open_panel != &"" or is_placing() or session.get_flag(SettingsPanel.GUIDE_DISMISSED)
+	var is_quiet := _open_panel != &"" or is_placing() or is_road_tool_open() or session.get_flag(SettingsPanel.GUIDE_DISMISSED)
 	guide.show_step({} if is_quiet else UiContent.guide_step(session.simulation))
 
 
@@ -472,6 +590,7 @@ func _is_notice_due(key: String, at_ms: int) -> bool:
 func _on_locale_changed() -> void:
 	toasts.clear()
 	bubble.close()
+	road_tag.visible = false
 	if session.status == VillageSession.Status.NEEDS_DECISION:
 		problem_dialog.refresh()
 	if session.simulation == null:

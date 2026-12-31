@@ -82,8 +82,6 @@ Cada recurso declara em `storage_id` a construção que o guarda. O saldo é ún
 
 As consultas abaixo já existem e devolvem vazio até a mecânica chegar:
 
-- `get_cargo_in_transit`: `{id, from_building_id, to_building_id, resource_id, amount, departure_ms, arrival_ms}`
-- `get_reach_preview`: `{cells, household_ids, people}`
 - `get_style_options`: `{villager_id, slots}`, com `slots` de `slot -> {equipped, owned}`
 - `get_requests`: `{id, villager_id, kind, target_id, created_ms, reward, happiness, is_fulfilled}`
 
@@ -96,6 +94,23 @@ As consultas abaixo já existem e devolvem vazio até a mecânica chegar:
 Os níveis de construção têm `art_path`, `door_point`, `work_points` e `rest_points` (`{point, height, feet}`), em coordenadas da área ocupada. `python tools/map/copy_interiors.py` os copia de `assets/buildings/interiors.json` para `data/buildings` e recusa área diferente da arte.
 
 A migração 2 para 3 soma `legacy_offset` às posições antigas, move para o lugar válido mais próximo o que deixou de caber, troca as árvores pelas da ilha mantendo as reservas e mantém o conteúdo dos pontos de coleta.
+
+## Transporte e estradas
+
+Ao terminar um ciclo, cada produto vira uma carga (`CargoState`) e só entra no estoque em `arrival_ms`, um inteiro arredondado para `haul_rounding_milliseconds`. O espaço fica reservado desde o começo do ciclo. O destino é a construção de armazenamento mais próxima pelo caminho; sem nenhuma, a fogueira, e em último caso a distância em linha. `RouteSystem` refaz custos e alcances só quando construções ou estradas mudam. Uma entrega que não muda nada é aplicada sem recalcular o passo; a vila é reavaliada quando ela traz um insumo esperado, agasalhos, material para uma casa pronta ou muda a chegada de habitantes.
+
+Estradas ficam em `data/roads` e no estado como `RoadState`. `place_road` é tudo ou nada; o custo é cobrado por lote de `cells_per_cost` e a sobra fica em `road_credit`. `remove_road` não devolve material. Não se constrói sobre estrada.
+
+Serviços atendem, por ordem de ID e com a capacidade somada, os lares ao alcance (`service_reach_cells`) de alguma construção com pessoal.
+
+- `get_cargo_in_transit`: `{id, from_building_id, to_building_id, resource_id, amount, departure_ms, arrival_ms}`
+- `get_reach_preview`: `{cells, household_ids, people}`
+- `get_roads`: `{cell, road_id}`
+- `get_road_types`: `{id, name_key, speed_permille, cost, cells_per_cost, paid_cells, required_building_levels, is_unlocked}`
+- `check_road(cell, road_id)`, `place_road(cells, road_id)` (`details.placed`), `remove_road(cells)` (`details.removed`)
+- Evento `CARGO_DELIVERED`: `{cargo_id, building_id, resource_id, amount}`. `RESOURCE_PRODUCED` continua saindo quando o ciclo termina, com `cargo_ids`. A simulação não escolhe quem carrega: a apresentação usa um trabalhador de `from_building_id` e, ao abrir uma partida, lê `get_cargo_in_transit`.
+
+A versão 4 das partidas acrescenta cargas e estradas; a migração 3 para 4 começa com as duas vazias.
 
 `get_population_summary` devolve: `total`, `unassigned`, `active`, `idle`, `total_slots`, `occupied_slots`, `housing_capacity`, `housed`, `camping`, `without_winter_clothes` e `professions` (`id -> {assigned, active, idle, slots}`). `idle` conta apenas quem tem profissão e está sem posto.
 
