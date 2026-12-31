@@ -116,6 +116,11 @@ Cada nível muda a silhueta, não só o material, e nada usa a mesma torre. Dese
 - Oficina têxtil: telhado mansardo de duas águas quebradas e varais altos de tecido tingido.
 - Plantação: celeiro de palha, celeiro maior no 2 e moinho no 3.
 
+- Ótica: fachada escalonada com óculos gigantes; observatório no 3.
+- Salão: telhado em abóbada listrado com tesoura gigante.
+- Ateliê: mansarda com um chapéu enorme no topo.
+- Pasto: galinheiro, depois estábulos de quatro águas. Os animais são sprites separados (`assets/world/animals`), listados em `animals` no `interiors.json` e desenhados por `pasture_animal.gd`, com uma respiração leve.
+
 Postos de trabalho ficam à frente dos telhados, e a fachada não cobre a porta.
 
 ## Cartões

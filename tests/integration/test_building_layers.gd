@@ -163,7 +163,8 @@ func test_every_drawn_level_has_layers_a_door_and_its_places() -> void:
 		"warehouse": [4, [0, 0, 0]], "stockyard": [4, [0, 0, 0]], "lumber_hut": [4, [3, 4, 5]],
 		"sawmill": [4, [2, 3, 4]], "mine": [4, [2, 3, 4]], "builder_workshop": [4, [3, 4, 5]],
 		"orchard": [6, [4, 5, 6]], "healer_hut": [3, [1, 2, 3]], "bandstand": [4, [1, 2, 3]],
-		"textile_workshop": [4, [2, 3, 4]], "farm": [6, [6, 6, 8]],
+		"textile_workshop": [4, [2, 3, 4]], "farm": [6, [6, 6, 8]], "optician": [3, [1, 2, 3]],
+		"beauty_salon": [3, [1, 2, 3]], "boutique": [3, [1, 2, 3]], "pasture": [6, [2, 3, 4]],
 	}
 	var interiors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BuildingArt.DATA_PATH))
 	for id: String in places:
@@ -186,3 +187,13 @@ func test_an_upgrade_uses_its_own_layers_even_with_an_older_texture() -> void:
 	level.texture = load(HOUSE + ".svg")
 	var base := BuildingArt.base_path(level, &"house", 2)
 	assert_equal(base, BuildingArt.LEVEL_PATH % ["house", 2], "level 2 layers")
+
+
+func test_a_pasture_shows_the_animals_of_its_level() -> void:
+	var animals := BuildingArt.animals_of(&"pasture", 3, Vector2i(6, 6))
+	assert_true(animals.size() > 3, "a herd is listed")
+	var view := _sync(1)
+	view.show_animals(animals)
+	assert_equal(view.get_animals().size(), animals.size(), "one sprite each")
+	view.show_animals([])
+	assert_equal(view.get_animals().size(), 0, "gone again")

@@ -34,6 +34,8 @@ var _stage := ""
 var _scaffold_key := ""
 var _fence_parts: Array[Sprite2D] = []
 var _fence_key := ""
+var _animal_key := ""
+var _animals: Array[Sprite2D] = []
 
 
 func _ready() -> void:
@@ -94,6 +96,27 @@ func show_fence(runs: Array[Vector4], winter: bool) -> void:
 	_clear_parts(_fence_parts)
 	if not key.is_empty():
 		_fence_parts = _add_parts(StagePlan.fence(runs, winter))
+
+
+func show_animals(animals: Array[Array]) -> void:
+	var key := str(animals) if is_layered() and not animals.is_empty() else ""
+	if key == _animal_key:
+		return
+	_animal_key = key
+	_clear_parts(_animals)
+	if key.is_empty():
+		return
+	var centre := GridProjection.grid_to_screen(Vector2(footprint) / 2.0)
+	for index in animals.size():
+		var animal := PastureAnimal.new()
+		var spot := GridProjection.grid_to_screen(animals[index][0]) - centre
+		animal.setup(animals[index][1], spot, index % 2 == 1, index * 1.7)
+		add_child(animal)
+		_animals.append(animal)
+
+
+func get_animals() -> Array[Sprite2D]:
+	return _animals
 
 
 func get_fence_parts() -> Array[Sprite2D]:

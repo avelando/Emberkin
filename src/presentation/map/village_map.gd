@@ -540,6 +540,7 @@ func _dress_layers(
 		view.show_layers(null, null, Rect2())
 		view.show_scaffold(false, _is_snowy)
 		view.show_fence([], _is_snowy)
+		view.show_animals([])
 		return
 	var is_building := building.is_under_construction()
 	if is_building and building.level == 0:
@@ -553,9 +554,11 @@ func _dress_layers(
 			view.show_stage("frame" if stage == "walls" else stage, _is_snowy)
 		view.show_scaffold(false, _is_snowy)
 		view.show_fence([], _is_snowy)
+		view.show_animals([])
 		return
 	view.show_layers(art.back, art.front, art.front_rect)
 	view.show_fence(BuildingArt.fences_of(building.definition_id, number, footprint), _is_snowy)
+	view.show_animals(BuildingArt.animals_of(building.definition_id, number, footprint))
 	view.show_scaffold(is_building, _is_snowy)
 
 

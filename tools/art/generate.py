@@ -13,6 +13,7 @@ import spots
 import stages
 import svg
 import terrain
+import trades
 import workshops
 import world
 
@@ -45,6 +46,7 @@ if __name__ == "__main__":
 	interiors.build_interiors()
 	holdings.build_holdings()
 	services.build_services()
+	trades.build_trades()
 	interiors.write_data()
 	stages.build_stages()
 	trees.build_trees()
