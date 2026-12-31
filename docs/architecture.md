@@ -136,6 +136,14 @@ Falhas por recursos trazem `details.missing` (`id -> quantidade`). Requisitos tr
 
 Células inteiras, com `x` para sudeste e `y` para sudoeste. Bloco de 128x64. Tela = `((x - y) * 64, (x + y) * 32)`, que corresponde ao canto norte da célula. Personagens usam o centro (`GridProjection.cell_centre`).
 
+## Habitantes no mapa
+
+`VillagerDirector` só apresenta: lê a simulação e nunca a altera. `VillagerBrain` escolhe a tarefa, `VillagerPlaces` reserva células e postos, `VillageNavigation` calcula caminhos do lado de fora.
+
+`VillagerVisits` leva o habitante para dentro de uma construção. Os pontos vêm de `BuildingLevelDefinition` (`work_points`, `rest_points`, `door_point`), copiados de `assets/buildings/interiors.json` por `tools/map/copy_interiors.py`. A entrada é o vão da cerca, quando há cerca; a porta, quando o ponto fica atrás das paredes; ou a borda da frente mais próxima. Cada posto e cada cama aceita uma pessoa. Sem posto livre ou sem célula livre na frente, o habitante trabalha ao lado, como antes. O trecho interno é guiado e ignora a grade; ao sair, o habitante volta pela mesma entrada.
+
+Cargas vão para a construção indicada em `storage_id` do recurso. Recém-chegados entram por uma célula de praia livre.
+
 ## Persistência
 
 `VillageStateCodec` converte `VillageState` em dicionário compatível com JSON e valida ao ler. O arquivo contém `schema_version`, `saved_at_unix`, `last_trusted_unix`, `header_checksum`, `checksum` e `village`, este como texto JSON para que o checksum cubra o conteúdo exato. `last_trusted_unix` guarda o maior horário já visto: só o tempo além dele gera progresso offline, o que impede recompensas repetidas ao mexer no relógio. A gravação usa arquivo temporário, validação e renomeação, com duas cópias rotativas. Migrações são funções de versão N para N+1. A leitura é estrita: um campo novo no estado exige nova versão de esquema e migração depois do primeiro lançamento. Arquivos inválidos recebem o sufixo `.corrupt` e nunca são apagados; nesse caso a aplicação deve avisar o jogador antes de iniciar uma nova vila.
