@@ -1,5 +1,5 @@
 from svg import Svg, capsule_d, ellipse_d, poly_d, smooth_d
-from characters import canvas, side, limb_points, toward, torso_d, torso_shade, foot_d, leg_foot, chin_shadow, mirrored, INK, LINE
+from characters import canvas, side, limb_points, toward, torso_d, torso_shade, foot_d, leg_foot, chin_shadow, mirrored, INK, LINE, SHADOW
 
 WHITE = "#FFF9F0"
 CREAM = ("#FFF3DC", "#E9D5B5")
@@ -22,7 +22,9 @@ MUSTARD = ("#E9B23F", "#C68C2C")
 FOREST = ("#4E8A5C", "#386B47")
 COAL = ("#585566", "#403E4E")
 SLATE = ("#6F8098", "#536279")
-LIME = "#E6F25A"
+ROPE = ("#E0BC80", "#B08A55")
+FROST = ("#F4F4F4", "#C4C4C4")
+FROST_SHADOW = "#555555"
 
 
 def save(svg, outfit, view, part):
@@ -93,11 +95,11 @@ def legs(view, outfit, colors, shoe, boot=0.0, sole=None, sock=None, short=False
 		save(svg, outfit, view, part)
 
 
-def torso_base(view, colors, grow=3.0, hem=-62, flare=0.0):
+def torso_base(view, colors, grow=3.0, hem=-62, flare=0.0, shadow=SHADOW):
 	svg = canvas()
 	d = torso_d(view, grow, hem, flare)
 	svg.shaded(d, colors[0], INK, LINE, [(torso_shade(view), colors[1])])
-	chin_shadow(svg, d)
+	chin_shadow(svg, d, shadow)
 	svg.path(d, "none", INK, LINE)
 	return svg, d
 
@@ -292,6 +294,7 @@ def lumberjack(view):
 		svg.line([(3, -148), (3, -86)], INK, 4)
 		svg.path("M-9 -88 h24 v20 h-24 Z", HONEY[0], INK, 4)
 	finish(svg, d, "lumberjack", view)
+	trapper_cap(view)
 
 
 def builder(view):
@@ -315,6 +318,7 @@ def builder(view):
 		waistband(svg, d, -96, BROWN[0], 13)
 		pocket(svg, 8, -94, 32, BROWN[0])
 	finish(svg, d, "builder", view)
+	head_wrap(view)
 
 
 def tape(svg, points):
@@ -426,19 +430,69 @@ def carpenter(view):
 	flat_cap(view, "winter_hat", True)
 
 
+def rope(svg, d, s):
+	points = [(-46 * s, -170), (-10 * s, -130), (30 * s, -98), (60 * s, -86)]
+	svg.clip(d)
+	svg.curve(points, INK, 24)
+	svg.curve(points, ROPE[0], 15)
+	for index in range(len(points) - 1):
+		for t in (0.25, 0.75):
+			x, y = toward(points[index], points[index + 1], t)
+			svg.line([(x - 5 * s, y + 6), (x + 5 * s, y - 6)], ROPE[1], 4.5)
+	svg.end()
+
+
+def trapper_cap(view):
+	s = side(view)
+	svg = canvas()
+	for sign in (-1, 1):
+		x = 148 * sign
+		flap = smooth_d([(x - 22 * sign, -352), (x + 6 * sign, -408), (x + 30 * sign, -396), (x + 26 * sign, -336), (x, -316)], True, 0.7)
+		svg.shaded(flap, CREAM[0], INK, LINE, [(ellipse_d(x + 30, -340, 20, 40), CREAM[1])])
+	d = dome_d(view, -462, 150, -336)
+	svg.shaded(d, RED[0], INK, LINE, [(ellipse_d(166, -390, 66, 100), RED[1])])
+	svg.clip(d)
+	for x in (-84, -28, 30, 86):
+		svg.line([(x, -480), (x * 1.1, -320)], RED[1], 13, 0.85)
+	for y in (-430, -394):
+		svg.line([(-190, y), (190, y)], RED[1], 12, 0.75)
+	svg.end()
+	svg.path(d, "none", INK, LINE)
+	ribbon(svg, view, -344, 146, CREAM[0], 36)
+	for x in range(-112, 124, 28):
+		svg.curve([(x - 8, -354 + abs(x) * 0.12), (x, -346 + abs(x) * 0.12), (x + 8, -354 + abs(x) * 0.12)], CREAM[1], 5)
+	svg.save(f"characters/outfits/lumberjack/{view}/hat.svg")
+
+
+def head_wrap(view):
+	s = side(view)
+	svg = canvas()
+	for tail in ([(132, -360), (182, -350), (174, -316), (160, -322), (130, -336)], [(128, -340), (162, -300), (142, -276), (134, -292), (116, -328)]):
+		d = smooth_d(mirrored(tail, s), True, 0.7)
+		svg.shaded(d, HONEY[1], INK, LINE)
+	d = dome_d(view, -450, 148, -336)
+	svg.shaded(d, HONEY[0], INK, LINE, [(ellipse_d(166, -390, 66, 100), HONEY[1])])
+	svg.clip(d)
+	for x, y in ((-92, -398), (-40, -428), (20, -404), (74, -432), (104, -386), (-64, -370), (46, -372)):
+		svg.circle(x * s, y, 8, CREAM[0])
+	svg.end()
+	ribbon(svg, view, -340, 144, BROWN[0], 18)
+	svg.ellipse(140 * s, -346, 20, 17, HONEY[0], INK, LINE)
+	svg.save(f"characters/outfits/builder/{view}/hat.svg")
+
+
 def miner(view):
-	sleeves(view, "miner", COAL, 0.8, 4.0, cuff=SLATE, bands=((0.5, LIME, 10),))
+	sleeves(view, "miner", COAL, 0.8, 4.0, cuff=SLATE, bands=((0.52, BROWN[0], 15),))
 	legs(view, "miner", COAL, COAL, 0.5, "#24222C")
 	svg, d = torso_base(view, COAL, 5, -62, 2)
-	svg.clip(d)
-	svg.line([(-100, -112), (100, -112)], INK, 25)
-	svg.line([(-100, -112), (100, -112)], LIME, 16)
-	svg.line([(-100, -112), (100, -112)], "#FFFFFF", 4)
-	svg.end()
 	straps(svg, view, SLATE[0], -122)
+	rope(svg, d, side(view))
 	waistband(svg, d, -80, BROWN[0], 11)
 	if view == "front":
 		svg.path("M-8 -90 h22 v20 h-22 Z", STONE[0], INK, 4)
+		svg.path("M24 -112 h24 v20 h-24 Z", BROWN[0], INK, 4)
+		for x in (29, 43):
+			svg.line([(x, -108), (x, -104)], CREAM[0], 3)
 	finish(svg, d, "miner", view)
 	helmet(view, "hat", False)
 	helmet(view, "winter_hat", True)
@@ -491,8 +545,8 @@ def helmet(view, part, warm):
 
 
 def winter(view):
-	sleeves(view, "winter", NAVY, 0.8, 7.0, cuff=CREAM)
-	svg, d = torso_base(view, NAVY, 10, -58, 6)
+	sleeves(view, "winter", FROST, 0.8, 7.0, cuff=CREAM)
+	svg, d = torso_base(view, FROST, 10, -58, 6, FROST_SHADOW)
 	lower_half(svg, d, -76, CREAM)
 	if view == "front":
 		svg.line([(6, -156), (6, -78)], CREAM[0], 10)
@@ -510,14 +564,14 @@ def scarf(view):
 	s = side(view)
 	if view == "front":
 		tail = "M14 -150 L44 -148 L50 -96 L42 -102 L35 -92 L28 -102 L20 -94 Z"
-		svg.shaded(tail, EMBER[0], INK, LINE, [(ellipse_d(56, -118, 20, 44), EMBER[1])])
+		svg.shaded(tail, FROST[0], INK, LINE, [(ellipse_d(56, -118, 20, 44), FROST[1])])
 		svg.line([(22, -114), (47, -112)], CREAM[0], 8)
 	band = smooth_d(mirrored([(-56, -176), (0, -166), (56, -176), (62, -152), (38, -138), (0, -134), (-40, -138), (-62, -152)], s))
-	svg.shaded(band, EMBER[0], INK, LINE, [(ellipse_d(70, -150, 34, 30), EMBER[1])])
-	svg.curve(mirrored([(-42, -152), (0, -146), (42, -152)], s), EMBER[1], 5)
+	svg.shaded(band, FROST[0], INK, LINE, [(ellipse_d(70, -150, 34, 30), FROST[1])])
+	svg.curve(mirrored([(-42, -152), (0, -146), (42, -152)], s), FROST[1], 5)
 	if view == "back":
 		tail = "M-6 -148 L-36 -146 L-44 -94 L-36 -100 L-28 -90 L-20 -100 L-12 -92 Z"
-		svg.shaded(tail, EMBER[0], INK, LINE, [(ellipse_d(-4, -112, 14, 44), EMBER[1])])
+		svg.shaded(tail, FROST[0], INK, LINE, [(ellipse_d(-4, -112, 14, 44), FROST[1])])
 		svg.line([(-41, -112), (-11, -110)], CREAM[0], 8)
 	svg.save(f"characters/outfits/winter/{view}/scarf.svg")
 
@@ -602,10 +656,10 @@ def beanie(view):
 	s = side(view)
 	svg = canvas()
 	d = dome_d(view, -458, 158, -318)
-	svg.shaded(d, EMBER[0], INK, LINE, [(ellipse_d(166, -380, 70, 110), EMBER[1])])
+	svg.shaded(d, FROST[0], INK, LINE, [(ellipse_d(166, -380, 70, 110), FROST[1])])
 	svg.clip(d)
 	for x in (-90, -36, 20, 76):
-		svg.curve([(x * 1.4, -322), (x * 1.1, -404), (x * 0.4, -462)], EMBER[1], 8)
+		svg.curve([(x * 1.4, -322), (x * 1.1, -404), (x * 0.4, -462)], FROST[1], 8)
 	svg.end()
 	svg.path(d, "none", INK, LINE)
 	ribbon(svg, view, -334, 148, CREAM[0], 34)

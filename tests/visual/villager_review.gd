@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_output)
-	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_checkpoint"]:
+	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes", &"max_zoom"]:
 		if _only.is_empty() or _only.has(sheet):
 			await call("_sheet_" + sheet)
 	get_tree().quit()
@@ -155,42 +155,48 @@ func _sheet_hair() -> void:
 
 
 func _sheet_accessories() -> void:
-	var styles: Array[int] = [0, 1, 3, 10, 12]
-	var cell := Vector2(230, 280)
-	var size := Vector2i(int(cell.x) * (DATA.accessories.size() + 1), int(cell.y) * styles.size() + 40)
+	var cell := Vector2(150, 190)
+	var size := Vector2i(int(cell.x) * (DATA.accessories.size() + 1) + 110, int(cell.y) * DATA.hair_styles.size() + 40)
 	var root := _page(size)
 	for column in DATA.accessories.size() + 1:
-		_label(root, DATA.accessories[column - 1].id if column > 0 else &"none", Vector2(column * cell.x + 40, 6))
-		for row in styles.size():
-			_add(root, [(row * 3 + 1) % 10, styles[row], row + 1, 0, row, 0, column], Vector2(column * cell.x + 115, 290 + row * cell.y), 2.3)
+		_label(root, DATA.accessories[column - 1].id if column > 0 else &"none", Vector2(column * cell.x + 130, 6), 14)
+		for row in DATA.hair_styles.size():
+			_add(root, [(row * 3 + 1) % 10, row, (row + 1) % 12, row % 9, row % 8, 0, column], Vector2(column * cell.x + 190, 200 + row * cell.y), 1.55)
+	for row in DATA.hair_styles.size():
+		_label(root, DATA.hair_styles[row], Vector2(8, 110 + row * cell.y), 18)
 	await _capture(root, size, "accessories.png")
 
 
 func _sheet_professions() -> void:
-	var size := Vector2i(250 * PROFESSIONS.size() + 40, 1760)
+	var size := Vector2i(250 * PROFESSIONS.size() + 40, 1860)
 	var root := _page(size)
 	for column in PROFESSIONS.size():
 		_label(root, PROFESSIONS[column][0], Vector2(70 + column * 250, 8))
-		for row in 4:
-			var values := [(column + row) % DATA.skin_tones.size(), [0, 1, 8, 5, 3, 12, 6, 13, 9][column], column + 2, column, column, column]
+		for row in 5:
+			var values := [column % DATA.skin_tones.size(), [0, 1, 8, 5, 3, 12, 6, 13, 9, 4, 2, 11, 14][column], column + 2, column % 9, column % 8, column % 10]
 			var visual := _add(root, values, Vector2(140 + column * 250, 300 + row * 280), 2.3, PROFESSIONS[column][0])
-			visual.set_winter_layer(row == 2)
-			visual.set_facing(VillagerVisual.Facing.BACK if row == 1 else VillagerVisual.Facing.FRONT)
-			if row == 3:
+			visual.set_winter_layer(row >= 2)
+			visual.set_facing(VillagerVisual.Facing.BACK if row == 1 or row == 3 else VillagerVisual.Facing.FRONT)
+			if row == 4:
+				visual.set_winter_layer(false)
 				visual.set_tool(PROFESSIONS[column][1])
 				visual.pose(&"work", VillagerVisual.WORK_PERIOD * 0.4)
-	for index in DATA.clothes.size():
-		_add(root, [index, index, index, index, index, index], Vector2(140 + index * 250, 1420), 2.3, DATA.clothes[index])
-		_label(root, DATA.clothes[index], Vector2(90 + index * 250, 1440))
-	_label(root, "game size at zoom 0.75 and 1.0, summer then winter: carpenter, miner, builder, lumberjack", Vector2(20, 1490), 24)
-	var rivals: Array[StringName] = [&"carpenter", &"miner", &"builder", &"lumberjack"]
-	for index in rivals.size():
-		for winter in 2:
-			for zoomed in 2:
-				var at := Vector2(100 + index * 90 + winter * 420 + zoomed * 900, 1680)
-				var small := _add(root, [3, 0, 0, 0, 0, 0], at, [0.75, 1.0][zoomed], rivals[index])
-				small.set_winter_layer(winter == 1)
+		for zoomed in 2:
+			var small := _add(root, [3, 0, 0, 0, 0, 0], Vector2(100 + column * 250 + zoomed * 90, 1710), [0.75, 1.0][zoomed], PROFESSIONS[column][0])
+			small.set_winter_layer(true)
+			_add(root, [3, 0, 0, 0, 0, 0], Vector2(100 + column * 250 + zoomed * 90, 1820), [0.75, 1.0][zoomed], PROFESSIONS[column][0])
 	await _capture(root, size, "professions.png")
+
+
+func _sheet_clothes() -> void:
+	var size := Vector2i(250 * DATA.clothes.size() + 40, 620)
+	var root := _page(size)
+	for index in DATA.clothes.size():
+		for row in 2:
+			var visual := _add(root, [index, index, index, index, index, index], Vector2(140 + index * 250, 290 + row * 280), 2.3, DATA.clothes[index])
+			visual.set_winter_layer(row == 1)
+		_label(root, DATA.clothes[index], Vector2(90 + index * 250, 8))
+	await _capture(root, size, "clothes.png")
 
 
 func _sheet_expressions() -> void:
@@ -271,29 +277,65 @@ func _sheet_eyes_checkpoint() -> void:
 	await _capture(root, size, "eyes_checkpoint.png")
 
 
-const CHECKPOINT_HAIR: Array[StringName] = [&"bob", &"long_wavy", &"short", &"afro", &"braids", &"ponytail"]
-const CHECKPOINT_ROW := 330
+const DETAIL_ROWS := 8
+const DETAIL_ROW := 330
 
 
-func _sheet_hair_checkpoint() -> void:
-	var size := Vector2i(1700, CHECKPOINT_ROW * CHECKPOINT_HAIR.size() + 40)
+func _sheet_hair_detail() -> void:
+	for page in ceili(float(DATA.hair_styles.size()) / DETAIL_ROWS):
+		var styles := DATA.hair_styles.slice(page * DETAIL_ROWS, (page + 1) * DETAIL_ROWS)
+		var size := Vector2i(1700, DETAIL_ROW * styles.size() + 40)
+		var root := _page(size)
+		var titles := ["front", "back", "hat", "game 1.0 / 0.75", "silhouette front", "silhouette back"]
+		var columns: Array[float] = [160, 450, 740, 990, 1230, 1520]
+		for column in titles.size():
+			_label(root, titles[column], Vector2(columns[column] - 80, 6), 22)
+		for row in styles.size():
+			var index := DATA.hair_styles.find(styles[row])
+			var y := 340.0 + row * DETAIL_ROW
+			var values := [(index * 3 + 1) % 10, index, (index * 5 + 3) % 12, index % 9, (index * 3) % 8, 0]
+			_add(root, values, Vector2(columns[0], y), 2.6)
+			_add(root, values, Vector2(columns[1], y), 2.6).set_facing(VillagerVisual.Facing.BACK)
+			_add(root, values, Vector2(columns[2], y), 2.6, PROFESSIONS[index % PROFESSIONS.size()][0])
+			_add(root, values, Vector2(columns[3] - 55, y), 1.0)
+			_add(root, values, Vector2(columns[3] + 55, y), 0.75)
+			for side in 2:
+				var shadow := _add(root, values, Vector2(columns[4 + side], y), 2.6)
+				if side == 1:
+					shadow.set_facing(VillagerVisual.Facing.BACK)
+				shadow.modulate = Color.BLACK
+			_label(root, styles[row], Vector2(10, y - 30), 24)
+		await _capture(root, size, "hair_detail_%d.png" % (page + 1))
+
+
+func _sheet_readability() -> void:
+	var rows: Array[Array] = [
+		[&"neutral", 0, 0], [&"neutral", 2, 0], [&"neutral", 4, 0], [&"closed", 1, 0], [&"happy", 0, 0],
+		[&"sleeping", 0, 0], [&"cold", 0, 0], [&"surprised", 0, 0], [&"neutral", 0, 1], [&"neutral", 3, 10],
+	]
+	var cell := Vector2(190, 200)
+	var size := Vector2i(int(cell.x) * DATA.skin_tones.size() + 120, int(cell.y) * rows.size() + 520)
 	var root := _page(size)
-	var titles := ["front", "back", "hat", "game 1.0 / 0.75", "silhouette front", "silhouette back"]
-	var columns: Array[float] = [160, 450, 740, 990, 1230, 1520]
-	for column in titles.size():
-		_label(root, titles[column], Vector2(columns[column] - 80, 6), 22)
-	for row in CHECKPOINT_HAIR.size():
-		var y := 340.0 + row * CHECKPOINT_ROW
-		var values := [[1, 3, 8, 5, 6, 0][row], DATA.hair_styles.find(CHECKPOINT_HAIR[row]), [5, 3, 2, 1, 8, 4][row], row, row, 0]
-		_add(root, values, Vector2(columns[0], y), 2.6)
-		_add(root, values, Vector2(columns[1], y), 2.6).set_facing(VillagerVisual.Facing.BACK)
-		_add(root, values, Vector2(columns[2], y), 2.6, [&"farmer", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner"][row])
-		_add(root, values, Vector2(columns[3] - 55, y), 1.0)
-		_add(root, values, Vector2(columns[3] + 55, y), 0.75)
-		for side in 2:
-			var shadow := _add(root, values, Vector2(columns[4 + side], y), 2.6)
-			if side == 1:
-				shadow.set_facing(VillagerVisual.Facing.BACK)
-			shadow.modulate = Color.BLACK
-		_label(root, CHECKPOINT_HAIR[row], Vector2(10, y - 30), 24)
-	await _capture(root, size, "hair_checkpoint_new.png")
+	for column in DATA.skin_tones.size():
+		_label(root, str(column), Vector2(200 + column * cell.x, 4))
+		for row in rows.size():
+			var values := [column, 0, 0, 0, 0, rows[row][1], rows[row][2]]
+			_head(root, values, Vector2(215 + column * cell.x, 170 + row * cell.y), 2.0).set_expression(rows[row][0])
+		for row in 3:
+			var values := [column, 0, 0, 0, 0, row * 2, [0, 1, 10][row]]
+			var at := Vector2(180 + column * cell.x, int(cell.y) * rows.size() + 200 + row * 130)
+			_add(root, values, at, 1.0)
+			_add(root, values, at + Vector2(80, 0), 0.75).set_expression([&"neutral", &"closed", &"happy"][row])
+	for row in rows.size():
+		_label(root, rows[row][0], Vector2(8, 120 + row * cell.y), 16)
+	await _capture(root, size, "readability.png")
+
+
+func _sheet_max_zoom() -> void:
+	var size := Vector2i(1500, 480)
+	var root := _page(size, GRASS)
+	for index in 5:
+		var values := [index * 2, [1, 5, 8, 11, 13][index], index + 3, index, index, index, [0, 1, 6, 10, 0][index]]
+		var visual := _add(root, values, Vector2(150 + index * 300, 440), 3.0, PROFESSIONS[index + 1][0] if index % 2 == 1 else &"")
+		visual.set_winter_layer(index == 3)
+	await _capture(root, size, "max_zoom.png")

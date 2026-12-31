@@ -42,8 +42,10 @@ func test_every_variant_has_art() -> void:
 	for eyes in DATA.eye_styles:
 		_expect(missing, "faces/eyes/%s_iris" % eyes)
 		_expect(missing, "faces/eyes/%s_lines" % eyes)
+		_expect(missing, "faces/eyes/%s_accent" % eyes)
 	for mouth in DATA.mouth_styles:
 		_expect(missing, "faces/mouths/%s" % mouth)
+		_expect(missing, "faces/mouths/%s_accent" % mouth)
 	for accessory in DATA.accessories:
 		_expect(missing, "front/accessories/%s" % accessory.id)
 	for expression in DATA.expressions:
@@ -148,6 +150,35 @@ func test_blinking_closes_only_the_villagers_own_eyes() -> void:
 	_visual.set_phase(VillagerVisual.BLINK_PERIOD - VillagerVisual.BLINK_LENGTH * 0.5)
 	assert_true(open != null, "open eyes have an iris")
 	assert_true(_visual.get_part_texture(&"eye_iris") == null, "blink")
+
+
+func test_face_accents_appear_only_where_the_skin_needs_them() -> void:
+	var lightest := DATA.skin_tones[0]
+	var darkest := DATA.skin_tones[DATA.skin_tones.size() - 1]
+	assert_equal(DATA.lip_accent_of(lightest).a, 0.0, "lightest skin")
+	assert_equal(DATA.lip_accent_of(darkest).a, 1.0, "darkest lips")
+	assert_equal(DATA.lid_accent_of(darkest).a, 1.0, "darkest lids")
+	assert_true(DATA.lid_accent_of(darkest).get_luminance() > darkest.get_luminance(), "lid accent is lighter")
+
+
+func test_each_profession_wears_its_own_winter_colours_and_summer_headwear() -> void:
+	var seen: Array[Color] = []
+	for outfit in PROFESSION_OUTFITS:
+		assert_true(DATA.winter_coats.has(outfit) and DATA.winter_scarves.has(outfit) and DATA.winter_hats.has(outfit), "winter %s" % outfit)
+		assert_true(not seen.has(DATA.winter_coat_of(outfit)), "coat of %s is unique" % outfit)
+		seen.append(DATA.winter_coat_of(outfit))
+		if outfit != &"tailor":
+			assert_true(ResourceLoader.exists(ART + "outfits/%s/front/hat.svg" % outfit), "hat %s" % outfit)
+
+
+func test_hats_cut_the_hair_instead_of_loading_more_art() -> void:
+	_visual = VISUAL_SCENE.instantiate() as VillagerVisual
+	_visual.set_look(DATA.look_of({&"hair": 3}))
+	var bare := _visual.get_part_texture(&"hair_front")
+	_visual.set_outfit(&"farmer")
+	assert_true(_visual.is_hat_shown(), "hat")
+	assert_equal(_visual.get_part_texture(&"hair_front"), bare, "one hair texture")
+	assert_equal(bare.get_image().get_format(), Image.FORMAT_LA8, "hair is stored as luminance")
 
 
 func test_no_character_art_reaches_the_canvas_edge() -> void:

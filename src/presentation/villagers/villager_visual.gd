@@ -6,6 +6,8 @@ enum Facing { FRONT, BACK }
 const PARTS_ROOT: String = "res://assets/characters/"
 const DATA: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
 const CANVAS_WIDTH_UNITS: float = 384.0
+const WINTER_SHADER: Shader = preload("res://src/presentation/villagers/villager_winter.gdshader")
+const HAIR_SHADER: Shader = preload("res://src/presentation/villagers/villager_hair.gdshader")
 const TOOL_SCALE: float = 1.0 / 2.64
 const UNIT: float = 0.25
 const CANVAS_ORIGIN: Vector2 = Vector2(-48.0, -120.0)
@@ -33,6 +35,9 @@ const WAVE_REACH: float = 4.0
 const CARRY_POSITION: Vector2 = Vector2(7.0, -25.0)
 const CARRY_POSITION_BACK: Vector2 = Vector2(16.0, -27.0)
 const CARRY_SIZE: float = 30.0
+
+static var _winter_material: ShaderMaterial
+static var _hair_materials: Dictionary[bool, ShaderMaterial] = {}
 
 var animation: StringName = &"idle"
 var playing: bool = true
@@ -206,7 +211,7 @@ func _build_rig() -> void:
 	_add_joint(&"arm_near", [&"arm_near_skin", &"arm_near_outfit", &"arm_near_winter"])
 	_add_joint(&"neck", [&"neck_accessory", &"scarf"])
 	_add_joint(&"head", [
-		&"head_skin", &"blush", &"eye_iris", &"eye_lines", &"mouth",
+		&"head_skin", &"blush", &"eye_accent", &"eye_iris", &"eye_lines", &"mouth_accent", &"mouth",
 		&"hair_front", &"hair_top", &"brows", &"accessory", &"hat", &"effect",
 	])
 	_tool_joint = Node2D.new()
@@ -276,6 +281,14 @@ func _set_part(sprite_name: StringName, path: String, tint: Color = Color.WHITE)
 		sprite.scale = Vector2.ONE * (UNIT * CANVAS_WIDTH_UNITS / part.full_size.x)
 
 
+func _set_winter_part(sprite_name: StringName, path: String, tint: Color) -> void:
+	if _winter_material == null:
+		_winter_material = ShaderMaterial.new()
+		_winter_material.shader = WINTER_SHADER
+	_sprites[sprite_name].material = _winter_material
+	_set_part(sprite_name, path, tint)
+
+
 func _refresh() -> void:
 	var view := "front" if _facing == Facing.FRONT else "back"
 	var outfit_path := "outfits/%s/%s/" % [_outfit, view]
@@ -284,13 +297,18 @@ func _refresh() -> void:
 		_set_part(StringName(limb + "_skin"), "%s/%s" % [view, limb], _look.skin)
 		_set_part(StringName(limb + "_outfit"), outfit_path + limb)
 	for limb: String in ["arm_near", "arm_far"]:
-		_set_part(StringName(limb + "_winter"), winter_path + limb if _winter else "")
+		_set_winter_part(StringName(limb + "_winter"), winter_path + limb if _winter else "", DATA.winter_coat_of(_outfit))
 	_set_part(&"torso_skin", "%s/torso" % view, _look.skin)
 	_set_part(&"torso_outfit", outfit_path + "torso")
-	_set_part(&"torso_winter", winter_path + "torso" if _winter else "")
-	_set_part(&"scarf", winter_path + "scarf" if _winter else "")
+	_set_winter_part(&"torso_winter", winter_path + "torso" if _winter else "", DATA.winter_coat_of(_outfit))
+	_set_winter_part(&"scarf", winter_path + "scarf" if _winter else "", DATA.winter_scarf_of(_outfit))
 	_set_part(&"head_skin", "%s/head" % view, _look.skin)
-	_set_part(&"hat", _hat_path(outfit_path, winter_path))
+	var hat_path := _hat_path(outfit_path, winter_path)
+	if hat_path == winter_path + "hat":
+		_set_winter_part(&"hat", hat_path, DATA.winter_hat_of(_outfit))
+	else:
+		_sprites[&"hat"].material = null
+		_set_part(&"hat", hat_path)
 	_is_hatted = _sprites[&"hat"].texture != null
 	_set_hair(view)
 	_set_accessory(view)
@@ -324,12 +342,21 @@ func _hat_path(outfit_path: String, winter_path: String) -> String:
 
 
 func _set_hair(view: String) -> void:
-	for layer: String in ["behind", "front"]:
+	for layer: String in ["behind", "front", "top"]:
+		var sprite_name := StringName("hair_" + layer)
+		var is_capped := _is_hatted and layer != "top"
+		_sprites[sprite_name].material = _hair_material(is_capped)
 		var path := "%s/hair/%s_%s" % [view, _look.hair_style, layer]
-		if _is_hatted and ResourceLoader.exists(PARTS_ROOT + path + "_capped.svg"):
-			path += "_capped"
-		_set_part(StringName("hair_" + layer), path, _look.hair_color)
-	_set_part(&"hair_top", "" if _is_hatted else "%s/hair/%s_top" % [view, _look.hair_style], _look.hair_color)
+		_set_part(sprite_name, "" if _is_hatted and layer == "top" else path, _look.hair_color)
+
+
+func _hair_material(capped: bool) -> ShaderMaterial:
+	if not _hair_materials.has(capped):
+		var material_of_hair := ShaderMaterial.new()
+		material_of_hair.shader = HAIR_SHADER
+		material_of_hair.set_shader_parameter(&"capped", capped)
+		_hair_materials[capped] = material_of_hair
+	return _hair_materials[capped]
 
 
 func _set_accessory(view: String) -> void:
@@ -347,7 +374,7 @@ func _set_accessory(view: String) -> void:
 
 
 func _clear_face() -> void:
-	for sprite_name: StringName in [&"blush", &"eye_iris", &"eye_lines", &"mouth", &"brows", &"effect"]:
+	for sprite_name: StringName in [&"blush", &"eye_accent", &"eye_iris", &"eye_lines", &"mouth_accent", &"mouth", &"brows", &"effect"]:
 		_set_part(sprite_name, "")
 
 
@@ -364,7 +391,10 @@ func _set_face(expression_id: StringName, blinking: bool) -> void:
 		eyes = &"closed"
 	_set_part(&"eye_iris", "faces/eyes/%s_iris" % eyes, _look.eye_color)
 	_set_part(&"eye_lines", "faces/eyes/%s_lines" % eyes)
-	_set_part(&"mouth", "faces/mouths/%s" % (_look.mouth if expression.mouth == &"" else expression.mouth))
+	_set_part(&"eye_accent", "faces/eyes/%s_accent" % eyes, DATA.lid_accent_of(_look.skin))
+	var mouth := _look.mouth if expression.mouth == &"" else expression.mouth
+	_set_part(&"mouth_accent", "faces/mouths/%s_accent" % mouth, DATA.lip_accent_of(_look.skin))
+	_set_part(&"mouth", "faces/mouths/%s" % mouth)
 	_set_part(&"blush", "faces/blush/%s" % expression.blush)
 	_set_part(&"brows", "faces/brows/%s" % expression.brows if expression.brows != &"" else "", DATA.brow_color_of(_look.hair_color))
 	_set_part(&"effect", "faces/effects/%s" % expression.effect if expression.effect != &"" else "")

@@ -12,7 +12,7 @@ HIP_Y = -66
 NECK_Y = -168
 
 
-ART_SCALE = 0.75
+ART_SCALE = 0.625
 
 
 def canvas(scale=ART_SCALE):
@@ -91,9 +91,9 @@ def body_parts(view):
 	head(view)
 
 
-def chin_shadow(svg, d):
+def chin_shadow(svg, d, color=SHADOW):
 	svg.clip(d)
-	svg.path(ellipse_d(4, -168, 86, 24), SHADOW, opacity=0.2)
+	svg.path(ellipse_d(4, -168, 86, 24), color, opacity=0.2)
 	svg.end()
 
 

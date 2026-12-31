@@ -90,8 +90,8 @@ def hair_pins(svg, view):
 
 
 def frame(svg, d, core):
-	svg.path(d, "none", INK, 14)
-	svg.path(d, "none", core, 6.5)
+	svg.path(d, "none", INK, 17)
+	svg.path(d, "none", core, 9)
 
 
 def round_glasses(svg, view):
