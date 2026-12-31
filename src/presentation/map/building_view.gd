@@ -32,6 +32,8 @@ var _scaffold_parts: Array[Sprite2D] = []
 var _stage_parts: Array[Sprite2D] = []
 var _stage := ""
 var _scaffold_key := ""
+var _fence_parts: Array[Sprite2D] = []
+var _fence_key := ""
 
 
 func _ready() -> void:
@@ -82,6 +84,20 @@ func show_scaffold(is_shown: bool, winter: bool) -> void:
 	_clear_parts(_scaffold_parts)
 	if not key.is_empty():
 		_scaffold_parts = _add_parts(StagePlan.compose("scaffold", footprint, winter))
+
+
+func show_fence(runs: Array[Vector4], winter: bool) -> void:
+	var key := "%s%s" % [runs, winter] if is_layered() and not runs.is_empty() else ""
+	if key == _fence_key:
+		return
+	_fence_key = key
+	_clear_parts(_fence_parts)
+	if not key.is_empty():
+		_fence_parts = _add_parts(StagePlan.fence(runs, winter))
+
+
+func get_fence_parts() -> Array[Sprite2D]:
+	return _fence_parts
 
 
 func get_stage() -> String:
@@ -162,7 +178,9 @@ func _add_parts(plans: Array[StagePlan]) -> Array[Sprite2D]:
 	var sprites: Array[Sprite2D] = []
 	for plan in plans:
 		var spot := GridProjection.grid_to_screen(plan.at) - centre
-		var depth := spot.y if plan.is_front else backmost
+		var depth := backmost
+		if plan.is_front:
+			depth = (GridProjection.grid_to_screen(plan.at + plan.sort_offset) - centre).y
 		var size := plan.scale / BuildingArt.PART_SCALE
 		var sprite := Sprite2D.new()
 		sprite.texture = plan.texture

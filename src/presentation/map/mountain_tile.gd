@@ -24,7 +24,7 @@ const SNOW_TO := 58.0
 const LEDGE_COLUMNS := 2
 const LEDGE_ROWS := 2
 const LEDGE_SIZE := Vector2(96.0, 32.0)
-const LEDGE_DENSITY := 260
+const LEDGE_DENSITY := 120
 const LEDGE_HEIGHT := 24.0
 const LEDGE_SALT := 43
 

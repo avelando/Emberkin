@@ -70,12 +70,25 @@ func test_autumn_colours_differ_between_kinds() -> void:
 	assert_true(pine.foliage.is_equal_approx(pine.style.season_tints["autumn"]), "evergreen")
 
 
-func test_a_tree_without_a_kind_keeps_the_old_art() -> void:
-	var state := VillageState.new()
+func test_a_tree_without_a_kind_gets_one_from_the_mix() -> void:
 	var tree := TreeState.new()
 	tree.id = 1
 	tree.growth_done = 10
 	tree.growth_required = 10
+	var state := VillageState.new()
 	state.trees = [tree]
 	map.sync(state)
-	assert_true(map.get_tree_view(1).style == null, "legacy")
+	assert_true(map.get_tree_view(1).style.id in map.mixed_tree_kinds, "mixed woodland")
+
+
+func test_surrounding_evergreens_stay_green_in_autumn() -> void:
+	map.mixed_tree_kinds = [&"pine"]
+	map.surround_cells = 10
+	map.bush_texture = load("res://assets/world/bush.svg")
+	map.set_water_cells([])
+	map.set_season(load("res://data/seasons/autumn.tres"), true)
+	var pine: TreeStyle = load(STYLE_PATH % "pine")
+	var layer: SurroundLayer = map.get_node("%SurroundBack")
+	assert_false(layer.get_foliage().is_empty(), "trees around the map")
+	for sprite in layer.get_foliage():
+		assert_true(sprite.self_modulate.is_equal_approx(pine.season_tints["autumn"]), "green")

@@ -1,6 +1,7 @@
 from svg import INK
 from materials import seeded, box3, stonework, wall_sw, snow_blob
 from kit import plank_stack, stone_stack, post, ASHLAR
+from homestead import fence_run
 from iso import Building, at
 
 SCALE = 1.5
@@ -153,6 +154,12 @@ def ladder(winter):
 	save(svg, "ladder")
 
 
+def fence(winter):
+	svg = canvas(winter)
+	fence_run(svg, (0.0, 0.0), (1.0, 0.0), seeded("fence"), 27)
+	save(svg, "fence")
+
+
 def logs(winter):
 	svg = canvas(winter)
 	plank_stack(svg, seeded("logs"), 0.0, 0.8, 0.0, 2, 0.08, 3)
@@ -167,5 +174,5 @@ def stones(winter):
 
 def build_stages():
 	for winter in (False, True):
-		for part in (lot_cell, lot_string, stake, foundation_cell, foundation_edge, floor_cell, frame_post, frame_beam, frame_brace, scaffold_bay, scaffold_post, ladder, logs, stones):
+		for part in (lot_cell, lot_string, stake, foundation_cell, foundation_edge, floor_cell, frame_post, frame_beam, frame_brace, scaffold_bay, scaffold_post, ladder, logs, stones, fence):
 			part(winter)

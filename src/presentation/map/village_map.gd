@@ -3,6 +3,7 @@ extends Node2D
 
 const NOTHING := -1
 const WINTER_SUFFIX := "_winter.svg"
+const OCEAN_REACH := 48.0
 const WINTER_ENDING := "_winter"
 const SCREE_COLUMNS := 3
 
@@ -56,6 +57,8 @@ const SCREE_COLUMNS := 3
 @export var villager_hit_size := Vector2(56.0, 96.0)
 @export var tree_layer_scale := 1.0
 @export var tree_styles: Array[TreeStyle] = []
+@export var mixed_tree_kinds: Array[StringName] = [&"oak", &"oak", &"pine", &"birch", &"maple"]
+@export var shore_tree_kind := &"palm"
 @export var surround_cells := 10
 
 @export_group("Behaviour")
@@ -91,6 +94,7 @@ var _spot_views: Dictionary[int, SpotView] = {}
 var _spot_cells: Dictionary[Vector2i, int] = {}
 
 @onready var _ground: TileLayer = %Ground
+@onready var _ocean: Polygon2D = %Ocean
 @onready var _beach: RiverLayer = %Beach
 @onready var _beach_grass: RiverLayer = %BeachGrass
 @onready var _sea: RiverLayer = %Sea
@@ -174,6 +178,9 @@ func _spread(cells: Dictionary[Vector2i, bool]) -> Dictionary[Vector2i, bool]:
 
 
 func _show_coast(sea: Dictionary[Vector2i, bool], sand: Dictionary[Vector2i, bool]) -> void:
+	var ground := Rect2(Vector2.ZERO, catalog.map.size).grow(surround_cells)
+	_beach.clip = ground
+	_show_ocean(ground.grow(OCEAN_REACH), not sea.is_empty())
 	var shore := RiverShape.new(sand)
 	_beach.show_river(shore, beach_texture, null, beach_color)
 	_beach_grass.show_river(shore, shore_fringe_texture)
@@ -194,6 +201,15 @@ func _mouth_of(
 				if sea.has(near):
 					mouth[near] = true
 	return mouth
+
+
+func _show_ocean(area: Rect2, is_island: bool) -> void:
+	_ocean.visible = is_island
+	_ocean.texture = sea_texture
+	_ocean.polygon = RiverLayer.to_screen(PackedVector2Array([
+		area.position, Vector2(area.end.x, area.position.y),
+		area.end, Vector2(area.position.x, area.end.y),
+	]))
 
 
 func set_water_cells(cells: Array[Vector2i]) -> void:
@@ -423,6 +439,13 @@ func _grow_surroundings() -> void:
 				layer.add_bush(cell, bush_texture, art_scale)
 				continue
 			var variant := CellNoise.value(cell, SurroundLayer.PICK_SALT) % canopies.size()
+			var style := _style_named(_mixed_kind(cell))
+			if style != null:
+				layer.add_tree(
+					cell, style.trunk, style.canopy, style.snow,
+					art_scale * tree_layer_scale, style.season_tints
+				)
+				continue
 			layer.add_tree(
 				cell,
 				tree_trunk_texture,
@@ -430,7 +453,7 @@ func _grow_surroundings() -> void:
 				snows[variant % snows.size()],
 				art_scale * tree_layer_scale
 			)
-		layer.set_foliage(_tint.foliage)
+		layer.set_foliage(_tint)
 		layer.set_snowy(_is_snowy)
 
 
@@ -504,6 +527,7 @@ func _dress_layers(
 	if art == null:
 		view.show_layers(null, null, Rect2())
 		view.show_scaffold(false, _is_snowy)
+		view.show_fence([], _is_snowy)
 		return
 	var is_building := building.is_under_construction()
 	if is_building and building.level == 0:
@@ -516,8 +540,10 @@ func _dress_layers(
 		else:
 			view.show_stage("frame" if stage == "walls" else stage, _is_snowy)
 		view.show_scaffold(false, _is_snowy)
+		view.show_fence([], _is_snowy)
 		return
 	view.show_layers(art.back, art.front, art.front_rect)
+	view.show_fence(BuildingArt.fences_of(building.definition_id, number, footprint), _is_snowy)
 	view.show_scaffold(is_building, _is_snowy)
 
 
@@ -693,10 +719,21 @@ func _update_tree(tree: TreeState) -> void:
 
 func _style_of(tree: TreeState) -> TreeStyle:
 	var kind: Variant = tree.get(&"tree_kind")
-	if kind == null:
-		return null
+	return _style_named(_mixed_kind(tree.cell) if kind == null else StringName(kind))
+
+
+func _mixed_kind(cell: Vector2i) -> StringName:
+	if mixed_tree_kinds.is_empty():
+		return &""
+	for side in MountainShape.SIDES:
+		if _beach_cells.has((cell + side).clamp(Vector2i.ZERO, catalog.map.size - Vector2i.ONE)):
+			return shore_tree_kind
+	return mixed_tree_kinds[CellNoise.value(cell, SurroundLayer.PICK_SALT) % mixed_tree_kinds.size()]
+
+
+func _style_named(kind: StringName) -> TreeStyle:
 	for style in tree_styles:
-		if style.id == StringName(kind):
+		if style.id == kind:
 			return style
 	return null
 
@@ -711,7 +748,7 @@ func _apply_tint() -> void:
 	for id in _tree_views:
 		_tint_tree(_tree_views[id])
 	for layer in _surroundings:
-		layer.set_foliage(_tint.foliage)
+		layer.set_foliage(_tint)
 	var horizon := _tint.ground if _sea_cells.is_empty() else sea_color
 	RenderingServer.set_default_clear_color(horizon * _tint.ambient)
 

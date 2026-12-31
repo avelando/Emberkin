@@ -98,13 +98,17 @@ Campos opcionais lidos quando existem: `art_path` no nível (caminho sem sufixo,
 
 A fazenda troca a camada de trás conforme a estação (`_spring`, `_summer`, outono sem sufixo, `_winter`).
 
+## Cercas e chão
+
+Cercas da frente são dados (`fences` em `interiors.json`) montados com o painel `stage/fence`, à frente dos moradores e sem esmaecer. Os prédios não desenham grama própria: o chão segue a cor da estação.
+
 ## Etapas da obra
 
 Lote, fundação e estrutura são montados em jogo por `StagePlan` com peças de `assets/world/stage`. A etapa de paredes é própria de cada prédio (`level_<n>_walls.svg`). Melhorias mostram o prédio atual com o andaime.
 
 ## Tipos de árvore
 
-Seis estilos em `src/presentation/map/trees`: carvalho, pinheiro, bétula, bordo, salgueiro e palmeira, cada um com tronco, copa, neve, muda e cores por estação. O campo opcional é `tree_kind` no estado da árvore. Sem ele, valem as copas antigas.
+Seis estilos em `src/presentation/map/trees`: carvalho, pinheiro, bétula, bordo, salgueiro e palmeira, cada um com tronco, copa, neve, muda e cores por estação. O campo opcional é `tree_kind` no estado da árvore. Sem ele, a árvore recebe um tipo da mistura `mixed_tree_kinds` (palmeira junto à praia). Pinheiros e palmeiras ficam verdes no outono.
 
 ## Litoral
 

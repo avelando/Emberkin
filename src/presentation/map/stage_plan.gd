@@ -5,6 +5,7 @@ const PART_PATH := "res://assets/world/stage/%s%s.svg"
 const WINTER_ENDING := "_winter"
 const ORIGIN := Vector2(-68.0, -180.0)
 const INSET := 0.35
+const FENCE_SPAN := 1.1
 const WALL := 116.0
 
 var texture: Texture2D
@@ -14,6 +15,7 @@ var lift := 0.0
 var scale := 1.0
 var is_mirrored := false
 var is_front := false
+var sort_offset := Vector2.ZERO
 
 
 static func cells_along(footprint: Vector2i) -> int:
@@ -31,6 +33,21 @@ static func compose(stage: String, footprint: Vector2i, winter: bool) -> Array[S
 			_frame(parts, footprint)
 		"scaffold":
 			_scaffold(parts, footprint)
+	for placed in parts:
+		placed.texture = BuildingArt.texture_at(_path_of(placed.part, winter))
+	return parts
+
+
+static func fence(runs: Array[Vector4], winter: bool) -> Array[StagePlan]:
+	var parts: Array[StagePlan] = []
+	for run in runs:
+		var from := Vector2(run.x, run.y)
+		var along := Vector2(run.z, run.w) - from
+		var count := maxi(roundi(along.length() / FENCE_SPAN), 1)
+		var step := along / count
+		for index in range(count - 1, -1, -1):
+			_add(parts, "fence", from + step * index, true, step.length(), is_zero_approx(step.x))
+			parts[-1].sort_offset = step / 2.0
 	for placed in parts:
 		placed.texture = BuildingArt.texture_at(_path_of(placed.part, winter))
 	return parts

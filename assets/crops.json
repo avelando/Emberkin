@@ -48,13 +48,13 @@
 		725
 	],
 	"res://assets/buildings/house/level_1_back.svg": [
-		45,
+		57,
 		174,
 		600,
 		630
 	],
 	"res://assets/buildings/house/level_1_back_winter.svg": [
-		45,
+		57,
 		174,
 		600,
 		630
@@ -118,6 +118,18 @@
 		185,
 		660,
 		590
+	],
+	"res://assets/world/stage/fence.svg": [
+		0,
+		177,
+		204,
+		294
+	],
+	"res://assets/world/stage/fence_winter.svg": [
+		0,
+		171,
+		204,
+		294
 	],
 	"res://assets/world/stage/floor_cell.svg": [
 		0,

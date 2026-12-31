@@ -146,3 +146,12 @@ func test_the_exported_door_point_lies_on_the_drawn_door() -> void:
 	var pixel := Vector2i(local / rect.size * front.get_size() - front.margin.position)
 	var colour := image.get_pixelv(pixel)
 	assert_true(colour.r - colour.g > 0.15, "door wood rather than plaster: %s" % colour)
+
+
+func test_the_farm_front_fence_stands_before_the_field() -> void:
+	var runs := BuildingArt.fences_of(&"farm", 1, Vector2i(6, 6))
+	assert_equal(runs.size(), 3, "two sides and a gate gap")
+	var parts := StagePlan.fence(runs, false)
+	assert_true(parts.size() >= 8, "repeated panels")
+	for part in parts:
+		assert_true(part.is_front, "in front of villagers")

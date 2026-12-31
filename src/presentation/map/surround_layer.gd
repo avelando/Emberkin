@@ -18,6 +18,7 @@ const SIZE_VARIATIONS: Array[float] = [0.86, 1.0, 0.92, 1.06, 0.96]
 var positions: Array[Vector2i] = []
 
 var _foliage: Array[Sprite2D] = []
+var _tints: Array[Dictionary] = []
 var _snow: Array[Sprite2D] = []
 
 
@@ -33,6 +34,7 @@ static func is_front_side(cell: Vector2i, size: Vector2i) -> bool:
 func clear() -> void:
 	positions.clear()
 	_foliage.clear()
+	_tints.clear()
 	_snow.clear()
 	for child in get_children():
 		remove_child(child)
@@ -63,17 +65,20 @@ func add_bush(cell: Vector2i, texture: Texture2D, scale_factor: float) -> void:
 	sprite.position = _spot(cell)
 	add_child(sprite)
 	_foliage.append(sprite)
+	_tints.append({})
 	positions.append(cell)
 
 
 func add_tree(
-	cell: Vector2i, trunk: Texture2D, canopy: Texture2D, snow: Texture2D, scale_factor: float
+	cell: Vector2i, trunk: Texture2D, canopy: Texture2D, snow: Texture2D, scale_factor: float,
+	season_tints: Dictionary[String, Color] = {}
 ) -> void:
 	var sprite := _sprite(trunk, scale_factor, cell)
 	sprite.position = _spot(cell) + TREE_OFFSET
 	var leaves := _layer(canopy)
 	sprite.add_child(leaves)
 	_foliage.append(leaves)
+	_tints.append(season_tints)
 	if snow != null:
 		var cover := _layer(snow)
 		cover.visible = false
@@ -83,9 +88,15 @@ func add_tree(
 	positions.append(cell)
 
 
-func set_foliage(color: Color) -> void:
-	for sprite in _foliage:
-		sprite.self_modulate = color
+func set_foliage(tint: SeasonTint) -> void:
+	for index in _foliage.size():
+		var overrides: Dictionary[String, Color] = {}
+		overrides.assign(_tints[index])
+		_foliage[index].self_modulate = tint.mix(overrides)
+
+
+func get_foliage() -> Array[Sprite2D]:
+	return _foliage
 
 
 func set_snowy(is_snowy: bool) -> void:

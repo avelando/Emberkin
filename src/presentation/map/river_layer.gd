@@ -19,6 +19,7 @@ const FAR_BANK := -0.12
 
 var shape: RiverShape
 var bounds := Rect2()
+var clip := Rect2()
 
 var _texture: Texture2D
 var _wall_texture: Texture2D
@@ -66,6 +67,15 @@ static func runs_within(points: PackedVector2Array, area: Rect2) -> Array[Packed
 	return runs
 
 
+static func clipped(body: PackedVector2Array, area: Rect2) -> Array[PackedVector2Array]:
+	if not area.has_area():
+		return [body]
+	return Geometry2D.intersect_polygons(body, PackedVector2Array([
+		area.position, Vector2(area.end.x, area.position.y),
+		area.end, Vector2(area.position.x, area.end.y),
+	]))
+
+
 static func water_side(from: Vector2, to: Vector2) -> Vector2:
 	return (to - from).orthogonal().normalized() * -1.0
 
@@ -100,11 +110,12 @@ func _draw_bodies() -> void:
 		return
 	var batch := TriangleBatch.new()
 	for body in shape.bodies:
-		var points := to_screen(body)
-		var uvs := PackedVector2Array()
-		for point in points:
-			uvs.append(point / _texture.get_size())
-		batch.add_polygon(points, uvs)
+		for piece in clipped(body, clip):
+			var points := to_screen(piece)
+			var uvs := PackedVector2Array()
+			for point in points:
+				uvs.append(point / _texture.get_size())
+			batch.add_polygon(points, uvs)
 	batch.draw(self, _texture)
 
 

@@ -7,7 +7,7 @@ from materials import (
 	cast_shadow, contact_shadow, shadow_dot, snow_blob, speckles, lerp,
 )
 from homestead import (
-	INK, IRON, TIMBER, FRAME, MEADOW, ASHLAR, plank_door, window, chimney, barrel, sack, flowerpot, fence_run,
+	INK, IRON, TIMBER, FRAME, ASHLAR, plank_door, window, chimney, barrel, sack, flowerpot, fence_run,
 	scarecrow, ground_decor, drifts, stubble, wheat_clump, cabbage, flax_clump, arch_points,
 )
 from kit import block, walls, stone_base, crate, lantern, post, plank_stack, stone_stack, ROOFS
@@ -38,7 +38,7 @@ def grid(size, u, v):
 	return [round(size - u, 3), round(size - v, 3)]
 
 
-def record(building, level, size, plan, door, work=(), rest=()):
+def record(building, level, size, plan, door, work=(), rest=(), fences=()):
 	u0, u1, v0, v1 = plan
 	records.setdefault(building, {})[str(level)] = {
 		"footprint": [size, size],
@@ -46,6 +46,7 @@ def record(building, level, size, plan, door, work=(), rest=()):
 		"door_point": grid(size, *door),
 		"work_points": [grid(size, *point) for point in work],
 		"rest_points": [{"point": grid(size, u, v), "height": height, "feet": list(FEET[axis])} for u, v, height, axis in rest],
+		"fences": [grid(size, *start) + grid(size, *end) for start, end in fences],
 	}
 
 
@@ -84,20 +85,19 @@ def rug(svg, u0, u1, v0, v1, color):
 
 def bed(svg, u0, u1, v0, v1, blanket, base=0, along="u"):
 	legs = ((u0, v0), (u1, v0), (u0, v1), (u1, v1))
-	if base == 0:
-		svg.iso_poly([(u0 - 0.04, v0 - 0.04, 0), (u1 + 0.04, v0 - 0.04, 0), (u1 + 0.04, v1 + 0.04, 0), (u0 - 0.04, v1 + 0.04, 0)], SHADOW, opacity=0.22)
-	box3(svg, u0, u1, v0, v1, base + 6, base + 17, "#8E5D3E", INK, 2.0)
-	box3(svg, u0 + 0.03, u1 - 0.03, v0 + 0.03, v1 - 0.03, base + 17, base + 24, "#FFF3DC", "#8E6F5A", 1.6)
+	svg.iso_poly([(u0 - 0.04, v0 - 0.04, 0), (u1 + 0.04, v0 - 0.04, 0), (u1 + 0.04, v1 + 0.04, 0), (u0 - 0.04, v1 + 0.04, 0)], SHADOW, opacity=0.22)
+	box3(svg, u0, u1, v0, v1, base + 8, base + 17, "#8E5D3E", INK, 2.0)
+	box3(svg, u0 + 0.03, u1 - 0.03, v0 + 0.03, v1 - 0.03, base + 17, base + 23, "#FFF3DC", "#8E6F5A", 1.6)
 	if along == "u":
-		box3(svg, u1 - 0.3, u1 - 0.07, v0 + 0.08, v1 - 0.08, base + 24, base + 31, "#FFFFFF", "#8E6F5A", 1.5)
-		box3(svg, u0 + 0.02, u0 + (u1 - u0) * 0.58, v0 + 0.01, v1 - 0.01, base + 18, base + 27, blanket, tone(blanket, -0.55), 1.8)
-		box3(svg, u1 - 0.05, u1 + 0.02, v0 - 0.02, v1 + 0.02, base, base + 34, "#A56A43", INK, 1.8)
+		box3(svg, u1 - 0.3, u1 - 0.07, v0 + 0.07, v1 - 0.07, base + 23, base + 29, "#FFFFFF", "#8E6F5A", 1.5)
+		box3(svg, u0 + 0.02, u0 + (u1 - u0) * 0.6, v0 + 0.01, v1 - 0.01, base + 18, base + 26, blanket, tone(blanket, -0.55), 1.8)
+		box3(svg, u1 - 0.03, u1 + 0.02, v0, v1, base + 6, base + 28, "#A56A43", INK, 1.6)
 	else:
-		box3(svg, u0 + 0.08, u1 - 0.08, v1 - 0.3, v1 - 0.07, base + 24, base + 31, "#FFFFFF", "#8E6F5A", 1.5)
-		box3(svg, u0 + 0.01, u1 - 0.01, v0 + 0.02, v0 + (v1 - v0) * 0.58, base + 18, base + 27, blanket, tone(blanket, -0.55), 1.8)
-		box3(svg, u0 - 0.02, u1 + 0.02, v1 - 0.05, v1 + 0.02, base, base + 34, "#A56A43", INK, 1.8)
+		box3(svg, u0 + 0.07, u1 - 0.07, v1 - 0.3, v1 - 0.07, base + 23, base + 29, "#FFFFFF", "#8E6F5A", 1.5)
+		box3(svg, u0 + 0.01, u1 - 0.01, v0 + 0.02, v0 + (v1 - v0) * 0.6, base + 18, base + 26, blanket, tone(blanket, -0.55), 1.8)
+		box3(svg, u0, u1, v1 - 0.03, v1 + 0.02, base + 6, base + 28, "#A56A43", INK, 1.6)
 	for u, v in legs:
-		box3(svg, u - 0.03, u + 0.03, v - 0.03, v + 0.03, base, base + 10, "#6E4430", INK, 1.4)
+		box3(svg, u - 0.025, u + 0.025, v - 0.025, v + 0.025, 0, 9, "#6E4430", INK, 1.3)
 
 
 def table(svg, u0, u1, v0, v1, height=34):
@@ -140,7 +140,6 @@ HOUSE_PLAN = (0.35, 2.65, 0.35, 2.65)
 
 
 def house_floor(svg, rng):
-	ground_patch(svg, (1.5, 1.5), 1.46, MEADOW, rng)
 	u0, u1, v0, v1 = HOUSE_PLAN
 	contact_shadow(svg, u0, u1, v0, v1)
 	stone_base(svg, rng, u0, u1, v0, v1, 0, 7, 1)
@@ -153,22 +152,18 @@ def house_back(winter=False):
 	cast_shadow(svg, *HOUSE_PLAN, 0.3)
 	house_floor(svg, rng)
 	inner_walls(svg, rng, HOUSE_PLAN, WALL)
-	rug(svg, 0.6, 1.75, 0.65, 1.75, "#C8505A")
-	fireplace(svg, rng, 2.65, 1.5, 2.02)
-	bed(svg, 1.52, 2.52, 2.12, 2.58, BLANKETS[0])
-	bed(svg, 0.42, 1.42, 2.12, 2.58, BLANKETS[1])
-	bed(svg, 2.1, 2.57, 0.42, 1.42, BLANKETS[2], 0, "v")
-	for u, v in ((2.1, 0.42), (2.57, 0.42), (2.1, 1.42), (2.57, 1.42)):
-		box3(svg, u - 0.03, u + 0.03, v - 0.03, v + 0.03, 0, 92, "#8E5D3E", INK, 1.6)
-	bed(svg, 2.1, 2.57, 0.42, 1.42, BLANKETS[3], 58, "v")
-	chest(svg, 1.7, 0.45)
-	table(svg, 0.9, 1.45, 0.95, 1.5)
-	x, y = at(1.18, 1.22, 34)
-	svg.ellipse(x, y - 2, 11, 6, "#E8A45A", INK, 1.6)
-	lantern(svg, x + 18, y - 12)
-	stool(svg, 0.62, 1.2)
-	stool(svg, 1.2, 0.66)
-	flowerpot(svg, *at(0.55, 1.9), "#F28A6A", rng)
+	rug(svg, 0.55, 1.5, 0.55, 1.5, "#C8505A")
+	fireplace(svg, rng, 2.65, 1.92, 2.45)
+	bed(svg, 1.15, 1.59, 1.62, 2.58, BLANKETS[1], 0, "v")
+	bed(svg, 0.45, 0.89, 1.62, 2.58, BLANKETS[0], 0, "v")
+	bed(svg, 1.62, 2.57, 1.24, 1.68, BLANKETS[2])
+	bed(svg, 1.62, 2.57, 0.62, 1.06, BLANKETS[3])
+	table(svg, 0.72, 1.16, 0.72, 1.16)
+	x, y = at(0.94, 0.94, 34)
+	svg.ellipse(x, y - 2, 10, 5.5, "#E8A45A", INK, 1.6)
+	lantern(svg, x + 15, y - 11)
+	stool(svg, 0.52, 0.96)
+	stool(svg, 0.96, 0.52)
 	save(svg, "buildings/house/level_1_back")
 
 
@@ -258,10 +253,13 @@ def farm_crops(svg, rng, phase):
 			plant(svg, *at(u, v, 8), rng)
 
 
+FARM_FENCES = (((0.2, 0.2), (0.2, 5.85)), ((0.2, 0.2), (2.5, 0.2)), ((3.6, 0.2), (5.85, 0.2)))
+
+
 def farm_back(winter=False, phase=""):
 	svg = canvas(6, winter)
 	rng = seeded("farm_back")
-	ground_patch(svg, (3.0, 3.0), 2.96, MEADOW, rng, "#C7A072", 44)
+	ground_patch(svg, (3.0, 3.0), 2.74, "#BE9A6C", rng, "#C7A072", 44)
 	fence_run(svg, (5.85, 0.2), (5.85, 5.85), rng, 30)
 	fence_run(svg, (5.85, 5.85), (0.2, 5.85), rng, 30)
 	u0, u1, v0, v1 = FARM_PLAN
@@ -275,9 +273,6 @@ def farm_back(winter=False, phase=""):
 	crate(svg, 5.2, 5.1, 0.34, 26)
 	farm_crops(svg, rng, phase)
 	scarecrow(svg, *at(3.05, 0.45), rng)
-	fence_run(svg, (0.2, 5.85), (0.2, 0.2), rng, 30)
-	fence_run(svg, (0.2, 0.2), (2.5, 0.2), rng, 30)
-	fence_run(svg, (3.6, 0.2), (5.85, 0.2), rng, 30)
 	ground_decor(svg, rng, ((5.7, 3.1), (0.45, 3.05), (3.05, 5.65), (3.05, 3.05)), ((0.4, 0.4, "#FFF0D0"), (5.5, 0.35, "#F4A0B0")))
 	drifts(svg, ((5.85, 3.0, 30, 9), (3.0, 5.85, 30, 9), (0.2, 3.0, 30, 9), (3.05, 3.05, 0, 20)))
 	save(svg, f"buildings/farm/level_1_back{phase}")
@@ -459,9 +454,9 @@ def build_interiors():
 		textile_front(winter)
 		textile_walls(winter)
 	record("house", 1, 3, HOUSE_PLAN, (1.99, 0.35), rest=(
-		(2.34, 2.35, 31, "u"), (1.24, 2.35, 31, "u"), (2.33, 1.24, 31, "v"), (2.33, 1.24, 89, "v"),
+		(0.67, 2.4, 29, "v"), (1.37, 2.4, 29, "v"), (2.39, 1.46, 29, "u"), (2.39, 0.84, 29, "u"),
 	))
-	record("farm", 1, 6, FARM_PLAN, (4.8, 3.85), work=(
+	record("farm", 1, 6, FARM_PLAN, (4.8, 3.85), fences=FARM_FENCES, work=(
 		(3.05, 1.2), (3.05, 2.2), (1.2, 3.05), (2.2, 3.05), (3.05, 4.4), (4.4, 3.05),
 	))
 	record("textile_workshop", 1, 4, TEXTILE_ROOF, (1.9, 0.3), work=(

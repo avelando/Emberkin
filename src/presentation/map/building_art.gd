@@ -97,12 +97,28 @@ static func logical_width(footprint: Vector2i) -> float:
 	return (footprint.x + footprint.y) * GridProjection.HALF_TILE.x + MARGIN * 2.0
 
 
-static func front_rect_of(building_id: StringName, number: int, footprint: Vector2i) -> Rect2:
+static func fences_of(
+	building_id: StringName, number: int, footprint: Vector2i
+) -> Array[Vector4]:
+	var runs: Array[Vector4] = []
+	var entry := _entry_of(building_id, number, footprint)
+	for run: Array in entry.get("fences", []):
+		runs.append(Vector4(run[0], run[1], run[2], run[3]))
+	return runs
+
+
+static func _entry_of(building_id: StringName, number: int, footprint: Vector2i) -> Dictionary:
 	if _data.is_empty() and FileAccess.file_exists(DATA_PATH):
 		_data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	var entry: Dictionary = _data.get(String(building_id), {}).get(str(number), {})
-	var rect: Array = entry.get("front_rect", [])
-	if rect.size() != 4 or entry["footprint"] != [float(footprint.x), float(footprint.y)]:
+	if entry.get("footprint", []) != [float(footprint.x), float(footprint.y)]:
+		return {}
+	return entry
+
+
+static func front_rect_of(building_id: StringName, number: int, footprint: Vector2i) -> Rect2:
+	var rect: Array = _entry_of(building_id, number, footprint).get("front_rect", [])
+	if rect.size() != 4:
 		return Rect2(Vector2.ZERO, footprint)
 	return Rect2(rect[0], rect[1], rect[2], rect[3])
 
