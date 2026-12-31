@@ -18,7 +18,9 @@ var trunk_texture: Texture2D
 var canopy_texture: Texture2D
 var snow_texture: Texture2D
 var foliage := Color.WHITE
+var style: TreeStyle
 var is_snowy := false
+var layer_scale := 1.0
 
 
 static func growth_of(tree: TreeState, young_from_ratio: float) -> Growth:
@@ -46,12 +48,12 @@ func _draw() -> void:
 
 
 func _draw_layers() -> void:
-	var size := art_scale * SIZE_VARIATIONS[tree_id % SIZE_VARIATIONS.size()]
+	var size := art_scale * layer_scale * SIZE_VARIATIONS[tree_id % SIZE_VARIATIONS.size()]
 	if growth == Growth.YOUNG:
 		size *= YOUNG_SCALE
 	var mirror := -1.0 if tree_id % 2 == 1 else 1.0
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(size * mirror, size))
-	var base := (DepthOrder.art_origin(footprint) + art_offset) / art_scale
+	var base := (DepthOrder.art_origin(footprint) + art_offset) / (art_scale * layer_scale)
 	var texture_size := trunk_texture.get_size()
 	var origin := base - Vector2(texture_size.x / 2.0, texture_size.y)
 	draw_texture(trunk_texture, origin)

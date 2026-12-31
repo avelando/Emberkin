@@ -29,7 +29,6 @@ const BUILDINGS: Array[Array] = [
 	["house", 3, Vector2(256, 856)],
 ]
 const SNOW_ROOFS: Dictionary[int, String] = {
-	1: "snow_house_level_1",
 	2: "snow_house",
 	3: "snow_house_level_3",
 }
@@ -174,8 +173,10 @@ func _build_village(season: Dictionary) -> Node2D:
 	var winter: bool = season["winter"]
 	for entry: Array in BUILDINGS:
 		var holder := _add_holder(objects, entry[2])
-		_add_building(holder, "res://assets/buildings/%s/level_%d.svg" % [entry[0], entry[1]])
-		if winter and entry[0] == "house":
+		var art := "res://assets/buildings/%s/level_%d.svg" % [entry[0], entry[1]]
+		var winter_art := art.get_basename() + "_winter.svg"
+		_add_building(holder, winter_art if winter and ResourceLoader.exists(winter_art) else art)
+		if winter and entry[0] == "house" and SNOW_ROOFS.has(entry[1]):
 			_add_building(holder, "res://assets/world/%s.svg" % SNOW_ROOFS[entry[1]])
 	for index: int in TREES.size():
 		var tree := _add_holder(objects, TREES[index])
@@ -256,7 +257,7 @@ func _add_plant(parent: Node2D, id: String, tint: Color) -> void:
 	var sprite := Sprite2D.new()
 	sprite.texture = load("res://assets/world/%s.svg" % id)
 	sprite.centered = false
-	sprite.scale = Vector2.ONE * 0.5
+	sprite.scale = Vector2.ONE * 176.0 / sprite.texture.get_width()
 	sprite.position = Vector2(-88.0, -200.0)
 	sprite.modulate = tint
 	parent.add_child(sprite)

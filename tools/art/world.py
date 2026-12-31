@@ -1,9 +1,9 @@
 import math
 
-from svg import Svg, smooth_d, ellipse_d, capsule_d
+from svg import Svg, smooth_d, ellipse_d
+from materials import seeded
 from iso import Building, at, edge_point, WOOD, STONE, SHADOW, LINE
 from buildings import HOUSE, house_roof, dormer
-from homestead import CHIMNEY, cottage_roof
 
 GREY = ("#F4F4F2", "#D2D4D0", "#8F948C", "#FFFFFF")
 SNOW = ("#F4F8FF", "#C9DAF0", "#8FA3C4")
@@ -11,86 +11,135 @@ BARK = ("#B87E54", "#935C3B", "#5E3626")
 
 
 def plant_canvas():
-	svg = Svg(-88, -200, 176, 224, 2)
+	svg = Svg(-48, -72, 96, 96, 2)
 	svg.weight = (1.0, 1.7)
 	return svg
 
 
-CANOPY = [(0, -186), (30, -178), (50, -158), (68, -130), (66, -96), (44, -76), (14, -68), (-18, -70), (-48, -78), (-68, -102), (-66, -134), (-48, -158), (-28, -178)]
+LEAF_DEEP = "#7F877A"
+LEAF_DARK = "#A3AA9D"
+LEAF_MID = "#C9CEC3"
+LEAF_LIGHT = "#E7EAE0"
+LEAF_SHINE = "#FFFFFF"
+TREE_SCALE = 1.5
+CANOPIES = {
+	"": ((-36, -112, 34, 29), (38, -110, 34, 29), (2, -100, 36, 28), (-32, -148, 34, 30), (34, -144, 32, 29), (0, -132, 42, 36), (2, -166, 32, 25)),
+	"_b": ((-20, -92, 28, 24), (22, -96, 28, 25), (-24, -122, 29, 27), (22, -128, 30, 28), (0, -110, 34, 30), (-6, -152, 31, 29), (14, -160, 24, 24), (2, -178, 21, 19)),
+}
+PINE_TIERS = ((-78, 58, 40), (-104, 50, 40), (-130, 41, 38), (-154, 30, 34))
 
 
-def scalloped(points, bulge):
-	d = f"M{points[0][0]} {points[0][1]}"
-	for i in range(len(points)):
-		a = points[i]
-		b = points[(i + 1) % len(points)]
-		mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
-		dx, dy = b[0] - a[0], b[1] - a[1]
-		length = math.hypot(dx, dy)
-		d += f" Q{mx + dy / length * bulge:.2f} {my - dx / length * bulge:.2f} {b[0]} {b[1]}"
-	return d + " Z"
+def tree_canvas():
+	svg = Svg(-88, -200, 176, 224, TREE_SCALE)
+	svg.weight = (1.0, 1.7)
+	return svg
 
 
-def clump_d(cx, cy, rx, ry, bumps):
-	points = [
-		(round(cx + rx * math.cos(math.tau * i / bumps), 2), round(cy + ry * math.sin(math.tau * i / bumps), 2))
-		for i in range(bumps)
-	]
-	return scalloped(points, 7)
+def leaf_mark(svg, x, y, angle, length, fill):
+	a = math.radians(angle)
+	ex, ey = math.cos(a) * length, math.sin(a) * length
+	nx, ny = -ey * 0.5, ex * 0.5
+	svg.path(f"M{x - ex:.2f} {y - ey:.2f} Q{x + nx:.2f} {y + ny:.2f} {x + ex:.2f} {y + ey:.2f} Q{x - nx:.2f} {y - ny:.2f} {x - ex:.2f} {y - ey:.2f} Z", fill)
 
 
-def clump(svg, cx, cy, rx, ry, fill, shade, light, bumps=11):
-	d = clump_d(cx, cy, rx, ry, bumps)
-	lower = ellipse_d(cx + rx * 0.3, cy + ry * 0.8, rx * 1.15, ry * 0.7)
-	upper = ellipse_d(cx - rx * 0.3, cy - ry * 0.45, rx * 0.55, ry * 0.4)
-	svg.shaded(d, fill, None, 0, [(lower, shade)], [(upper, light)])
-	svg.path(d, "none", shade, 2.2, 0.75)
+def foliage_lump(svg, cx, cy, rx, ry, rng):
+	def rim(k, dx=0.0, dy=0.0):
+		points = []
+		for i in range(14):
+			angle = math.tau * i / 14
+			reach = k * (1.08 if i % 2 else 0.9) * rng.uniform(0.96, 1.05)
+			points.append((cx + dx + math.cos(angle) * rx * reach, cy + dy + math.sin(angle) * ry * reach))
+		return smooth_d(points)
+	svg.path(rim(1.04, 2, 4), LEAF_DEEP, opacity=0.85)
+	svg.path(rim(1.0), LEAF_DARK)
+	svg.path(rim(0.82, -rx * 0.1, -ry * 0.14), LEAF_MID)
+	svg.path(rim(0.5, -rx * 0.24, -ry * 0.32), LEAF_LIGHT, opacity=0.85)
+	for _ in range(int(rx * ry / 24)):
+		angle, reach = rng.uniform(0, math.tau), math.sqrt(rng.uniform(0.0, 1.0))
+		x, y = cx + math.cos(angle) * rx * reach * 0.98, cy + math.sin(angle) * ry * reach * 0.98
+		facing = (x - cx) / rx * 0.55 + (y - cy) / ry
+		if facing < -0.55:
+			color = rng.choice((LEAF_SHINE, LEAF_LIGHT))
+		elif facing < 0.05:
+			color = rng.choice((LEAF_LIGHT, LEAF_MID, LEAF_DARK))
+		else:
+			color = rng.choice((LEAF_DARK, LEAF_MID, LEAF_DEEP))
+		leaf_mark(svg, x, y, rng.uniform(10, 60), rng.uniform(4.0, 6.2), color)
 
 
-def leaf_flecks(svg, spots, color, opacity):
-	for x, y in spots:
-		svg.path(f"M{x - 7} {y - 3} Q{x - 2} {y + 7} {x + 7} {y - 2} Q{x} {y + 1} {x - 7} {y - 3} Z", color, opacity=opacity)
+def canopy(suffix):
+	svg = tree_canvas()
+	rng = seeded(f"canopy{suffix}")
+	lumps = CANOPIES[suffix]
+	for cx, cy, rx, ry in lumps:
+		svg.ellipse(cx, cy, rx + 3.5, ry + 3.5, "#6E756A")
+	for lump in lumps:
+		foliage_lump(svg, *lump, rng)
+	svg.save(f"world/tree_canopy{suffix}.svg")
 
 
-def canopy():
-	svg = plant_canvas()
-	clumps = (
-		(0, -124, 66, 52, "#D4D6D2", "#BABDB6", "#E6E7E4", 13),
-		(-38, -106, 37, 31, "#E2E4E0", "#C6C9C3", GREY[0], 11),
-		(40, -108, 36, 30, "#DADDD8", "#BFC2BC", "#EEEFEC", 11),
-		(30, -144, 37, 32, "#E8E9E6", "#CCCFC9", GREY[3], 11),
-		(-28, -148, 39, 33, GREY[0], "#D4D7D1", GREY[3], 11),
-		(2, -164, 34, 27, GREY[0], "#D8DBD5", GREY[3], 11),
-		(4, -100, 35, 28, "#EDEEEB", "#C9CCC6", GREY[3], 11),
-	)
-	for cx, cy, rx, ry, _, _, _, bumps in clumps:
-		d = clump_d(cx, cy, rx, ry, bumps)
-		svg.under(d, GREY[2], 6)
-		svg.path(d, GREY[2], GREY[2], 6)
-	for entry in clumps:
-		clump(svg, *entry)
-	leaf_flecks(svg, ((-44, -142), (-14, -166), (12, -176), (26, -150), (-4, -112), (-46, -108), (44, -118), (-20, -134)), GREY[3], 0.9)
-	leaf_flecks(svg, ((-28, -88), (20, -84), (52, -96), (48, -138), (6, -132), (-58, -118)), GREY[2], 0.45)
-	svg.save("world/tree_canopy.svg")
+def pine_outline(tip_y, half, height, rng):
+	points = [(0, tip_y - height * 0.62)]
+	points.append((half * 0.55, tip_y - height * 0.05))
+	for i in range(9):
+		t = i / 8
+		points.append((half * (1 - 2 * t), tip_y + height * (0.34 if i % 2 else 0.18) + rng.uniform(-2, 2)))
+	points.append((-half * 0.55, tip_y - height * 0.05))
+	return points
+
+
+def pine():
+	svg = tree_canvas()
+	rng = seeded("pine")
+	for tip_y, half, height in PINE_TIERS:
+		outline = pine_outline(tip_y, half, height, rng)
+		svg.poly([(x, y + 6) for x, y in outline], LEAF_DEEP, opacity=0.7)
+		svg.poly(outline, LEAF_MID, "#6E756A", 3.5)
+		svg.poly([outline[0], outline[1], outline[2], outline[4], (2, tip_y - height * 0.2)], LEAF_DARK)
+		svg.poly([outline[0], outline[-1], outline[-2], (-half * 0.35, tip_y - height * 0.05)], LEAF_LIGHT)
+		for _ in range(int(half * 1.3)):
+			t = rng.uniform(0.15, 1.0)
+			x = rng.uniform(-half, half) * t * 0.9
+			y = tip_y - height * 0.6 * (1 - t) + rng.uniform(-3, height * 0.14 * t)
+			color = rng.choice((LEAF_LIGHT, LEAF_MID, LEAF_MID, LEAF_DARK)) if x < 0 else rng.choice((LEAF_DARK, LEAF_DEEP, LEAF_MID))
+			leaf_mark(svg, x, y, 60 if x < 0 else 120, rng.uniform(3.5, 5.2), color)
+	svg.save("world/tree_canopy_c.svg")
 
 
 def trunk():
-	svg = plant_canvas()
-	svg.ellipse(4, 0, 42, 17, SHADOW, opacity=0.2)
-	d = "M-12 -96 L12 -96 Q10 -40 16 -12 Q20 -2 28 3 Q16 8 8 3 Q2 10 -6 4 Q-14 9 -27 3 Q-18 -2 -14 -12 Q-9 -40 -12 -96 Z"
-	svg.shaded(d, BARK[0], BARK[2], 3, [("M4 -100 L40 -100 L40 14 L6 14 Q2 -40 4 -100 Z", BARK[1])])
-	svg.curve([(-5, -56), (-3, -40), (-6, -24)], BARK[2], 2.2)
+	svg = tree_canvas()
+	rng = seeded("trunk")
+	svg.ellipse(8, 2, 46, 18, SHADOW, opacity=0.22)
+	d = "M-13 -100 L13 -100 Q10 -44 17 -14 Q22 -3 31 3 Q19 8 9 4 Q3 11 -5 5 Q-14 10 -30 4 Q-19 -3 -15 -14 Q-9 -44 -13 -100 Z"
+	svg.shaded(d, BARK[0], BARK[2], 3, [("M3 -110 L40 -110 L40 14 L5 14 Q1 -44 3 -110 Z", BARK[1])], [("M-13 -110 L-6 -110 Q-5 -44 -14 2 L-30 6 Q-10 -30 -13 -110 Z", "#D39C6E")])
+	for x in (-8, -2, 5, 10):
+		points = [(x * 0.9 + rng.uniform(-1.5, 1.5), y) for y in (-92, -70, -48, -28, -8)]
+		svg.curve(points, BARK[2], 1.8, 0.85)
+		svg.curve([(px - 2, py) for px, py in points[1:4]], "#D39C6E", 1.2, 0.8)
+	svg.ellipse(-2, -46, 4, 6, BARK[2])
+	svg.ellipse(-2, -46, 1.8, 3, "#3F231A")
+	for x, y in ((-24, 4), (27, 3), (2, 8)):
+		for dx in (-4, 0, 4):
+			svg.line([(x + dx, y), (x + dx * 1.6, y - 7)], "#6FA852", 2.2)
 	svg.save("world/tree_trunk.svg")
 
 
-def snow_tree():
-	svg = plant_canvas()
-	cap = smooth_d([(0, -188), (30, -180), (52, -158), (58, -142), (42, -138), (34, -146), (22, -130), (8, -142), (-8, -134), (-20, -146), (-34, -130), (-46, -140), (-62, -136), (-50, -160), (-28, -180)])
-	svg.shaded(cap, SNOW[0], SNOW[2], 3, [(ellipse_d(58, -146, 30, 36), SNOW[1])])
-	for x, y, rx in ((-50, -100, 17), (42, -98, 14), (-2, -96, 11)):
-		svg.blob([(x - rx, y), (x - rx * 0.4, y - 9), (x + rx * 0.5, y - 8), (x + rx, y), (x, y + 3)], SNOW[0], SNOW[2], 2.4)
-	svg.ellipse(2, 3, 34, 8, SNOW[0], SNOW[1], 2)
-	svg.save("world/snow_tree.svg")
+def snow_tree(suffix):
+	svg = tree_canvas()
+	rng = seeded(f"snow{suffix}")
+	if suffix == "_c":
+		for tip_y, half, height in PINE_TIERS:
+			top = tip_y - height * 0.62
+			svg.blob([(0, top - 3), (half * 0.42, top + height * 0.42), (half * 0.62, top + height * 0.72), (half * 0.3, top + height * 0.62), (half * 0.05, top + height * 0.8), (-half * 0.3, top + height * 0.6), (-half * 0.66, top + height * 0.74), (-half * 0.4, top + height * 0.4)], SNOW[0], SNOW[2], 2.4, tension=0.6)
+	else:
+		for cx, cy, rx, ry in sorted(CANOPIES[suffix], key=lambda lump: lump[1]):
+			if rng.random() < 0.2 and cy > -130:
+				continue
+			top = cy - ry
+			svg.blob([(cx - rx * 0.82, top + ry * 0.55), (cx - rx * 0.45, top + ry * 0.04), (cx + rx * 0.25, top - 1), (cx + rx * 0.78, top + ry * 0.4), (cx + rx * 0.4, top + ry * 0.62), (cx + rx * 0.08, top + ry * 0.45), (cx - rx * 0.36, top + ry * 0.72)], SNOW[0], SNOW[2], 2.2)
+			svg.ellipse(cx + rx * 0.38, top + ry * 0.34, rx * 0.2, ry * 0.12, SNOW[1])
+	svg.ellipse(2, 3, 36, 9, SNOW[0], SNOW[1], 2)
+	svg.save(f"world/snow_tree{suffix}.svg")
 
 
 def stump():
@@ -121,6 +170,18 @@ def sapling():
 	for x, y, angle, length in ((-1, -20, 200, 24), (-1, -26, -20, 26), (2, -40, 235, 24), (2, -40, -55, 26)):
 		leaf(svg, x, y, angle, length, "#8CC56B", "#3F7A55")
 	svg.save("world/sapling.svg")
+
+
+def scalloped(points, bulge):
+	d = f"M{points[0][0]} {points[0][1]}"
+	for i in range(len(points)):
+		a = points[i]
+		b = points[(i + 1) % len(points)]
+		mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2
+		dx, dy = b[0] - a[0], b[1] - a[1]
+		length = math.hypot(dx, dy)
+		d += f" Q{mx + dy / length * bulge:.2f} {my - dx / length * bulge:.2f} {b[0]} {b[1]}"
+	return d + " Z"
 
 
 def bush():
@@ -185,40 +246,16 @@ def snow_house(with_dormer):
 	svg.save(f"world/{name}.svg")
 
 
-def cottage_snow():
-	svg = Building(2, 320)
-	roof = cottage_roof(svg)
-	surface = roof.slope()
-	edge = [surface(1 - i / 14, 0.5 + (0.11 if i % 2 else -0.05)) for i in range(15)]
-	ridge = [surface(i / 8, 1.0) for i in range(9)]
-	right = [surface(1.0, d) for d in (0.9, 0.75, 0.62)]
-	left = [surface(0.0, d) for d in (0.62, 0.75, 0.9)]
-	cap = [(x, y - 7) for x, y in ridge] + right + edge + left
-	svg.poly([(x, y + 4) for x, y in cap], SHADOW, opacity=0.22)
-	svg.blob(cap, SNOW[0], SNOW[2], LINE, tension=0.6)
-	svg.curve([(x, y + 3) for x, y in ridge[1:-1]], SNOW[1], 4)
-	svg.curve([(x, y - 6) for x, y in edge[2:-2]], SNOW[1], 3, 0.8)
-	for s, d in ((0.18, 0.2), (0.52, 0.12), (0.8, 0.24), (0.36, 0.06)):
-		x, y = surface(s, d)
-		svg.ellipse(x, y, 10, 4.5, SNOW[0], SNOW[2], 1.6)
-	for far in (True, False):
-		line = roof.rake_line(far)[4:]
-		svg.line([(x, y - 4) for x, y in line], SNOW[2], 8)
-		svg.line([(x, y - 4) for x, y in line], SNOW[0], 5)
-	u, v, size, top = CHIMNEY
-	x, y = at(u + size / 2, v + size / 2, top + 19)
-	svg.ellipse(x, y, 13, 6, SNOW[0], SNOW[2], 2)
-	svg.save("world/snow_house_level_1.svg")
-
-
 def build_world():
 	trunk()
-	canopy()
-	snow_tree()
+	canopy("")
+	canopy("_b")
+	pine()
+	for suffix in ("", "_b", "_c"):
+		snow_tree(suffix)
 	stump()
 	sapling()
 	bush()
 	rock()
 	snow_house(False)
 	snow_house(True)
-	cottage_snow()

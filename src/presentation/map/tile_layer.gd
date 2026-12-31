@@ -31,14 +31,22 @@ func texture_for(cell: Vector2i) -> Texture2D:
 
 
 func _draw() -> void:
+	if _texture == null:
+		for cell in _cells:
+			draw_colored_polygon(
+				GridProjection.footprint_polygon(cell, Vector2i.ONE), _fallback_color
+			)
+		return
+	var batches: Dictionary[Texture2D, Array] = {}
 	for cell in _cells:
-		if _texture != null:
+		var texture := texture_for(cell)
+		if not batches.has(texture):
+			batches[texture] = []
+		batches[texture].append(cell)
+	for texture in batches:
+		for cell: Vector2i in batches[texture]:
 			var corner := GridProjection.cell_to_screen(cell)
 			var origin := corner - Vector2(GridProjection.HALF_TILE.x, 0.0)
 			draw_texture_rect(
-				texture_for(cell), Rect2(origin, GridProjection.TILE_SIZE).grow(_overlap), false
-			)
-		else:
-			draw_colored_polygon(
-				GridProjection.footprint_polygon(cell, Vector2i.ONE), _fallback_color
+				texture, Rect2(origin, GridProjection.TILE_SIZE).grow(_overlap), false
 			)

@@ -1,7 +1,7 @@
 import math
 
 from svg import Svg, smooth_d, poly_d, ellipse_d
-from materials import tone, seeded, lerp, flower, pebble, blades, crag, SHADE
+from materials import tone, seeded, lerp, flower, pebble, blades, snow_blob, SHADE
 
 GRASS_BASE = "#F4F4F2"
 GRASS_DARK = "#CCD1C2"
@@ -9,19 +9,11 @@ GRASS_DEEP = "#B6BDAB"
 GRASS_LIGHT = "#FFFFFF"
 WATER_BASE = "#57A0C2"
 WATER_DEEP = "#4A8CB4"
-WATER_SHALLOW = "#8FD0D2"
 FOAM = "#F4FBFF"
-EARTH_LIT = ("#D29C66", "#945F3E")
-EARTH_SHADE = ("#A8754D", "#684331")
-WALL_HEIGHT = 21.0
+SEA_BASE = "#3C86B4"
+SAND_BASE = "#EFD9A4"
+SEAMLESS = 256
 
-CORNERS = ((0.0, -32.0), (64.0, 0.0), (0.0, 32.0), (-64.0, 0.0))
-EDGES = ((0, 1), (1, 2), (2, 3), (3, 0))
-CORNER_NEIGHBOURS = ((3, 1), (0, 2), (1, 3), (2, 0))
-FAR_EDGES = (0, 3)
-ATLAS_COLUMNS = 6
-ATLAS_CELL = (136, 88)
-ATLAS_CENTRE = (68, 36)
 
 
 def diamond(grow=0.0):
@@ -103,38 +95,166 @@ def decor():
 	svg.save("world/decor.svg")
 
 
-def dirt_path():
-	svg = tile_canvas()
+def wrapped(draw, x, y, width=SEAMLESS, height=SEAMLESS):
+	for dx in (-width, 0, width):
+		for dy in (-height, 0, height):
+			draw(x + dx, y + dy)
+
+
+def sheet(fill, width=SEAMLESS, height=SEAMLESS):
+	svg = Svg(0, 0, width, height, 1)
+	if fill:
+		svg.poly([(0, 0), (width, 0), (width, height), (0, height)], fill)
+	return svg
+
+
+def dirt_path(winter=False):
+	svg = sheet("#DDBB8C")
 	rng = seeded("path")
-	svg.poly(diamond(1.2), "#DDBB8C")
-	for _ in range(7):
-		x, y = inside(rng, 0.35)
-		rx = rng.uniform(10, 20)
-		svg.ellipse(x, y, rx, rx * 0.42, rng.choice(("#D2AC7C", "#E8CA9C", "#CBA374")), opacity=0.6)
-	for _ in range(55):
-		x, y = inside(rng, 0.08)
-		svg.ellipse(x, y, rng.uniform(0.9, 2), rng.uniform(0.7, 1.2), rng.choice(("#B98E62", "#F1DAB4", "#A87F58")), opacity=0.85)
-	for _ in range(6):
-		x, y = inside(rng, 0.28)
-		r = rng.uniform(3, 6)
-		svg.ellipse(x + 1.2, y + 1.6, r, r * 0.55, "#8E6844", opacity=0.45)
-		svg.ellipse(x, y, r, r * 0.6, rng.choice(("#E9D9BE", "#D6C3A6")), "#A9855F", 1.0)
-		svg.ellipse(x - r * 0.25, y - r * 0.2, r * 0.45, r * 0.2, "#FFF4DE")
-	svg.save("world/path.svg")
+	for _ in range(28):
+		x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(10, 22)
+		color = rng.choice(("#D2AC7C", "#E8CA9C", "#CBA374"))
+		wrapped(lambda px, py: svg.ellipse(px, py, rx, rx * 0.45, color, opacity=0.6), x, y)
+	for _ in range(240):
+		x, y = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS)
+		rx, ry, color = rng.uniform(0.9, 2), rng.uniform(0.7, 1.2), rng.choice(("#B98E62", "#F1DAB4", "#A87F58"))
+		wrapped(lambda px, py: svg.ellipse(px, py, rx, ry, color, opacity=0.85), x, y)
+	for _ in range(26):
+		x, y, r = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(3, 6)
+		color = rng.choice(("#E9D9BE", "#D6C3A6"))
+
+		def stone(px, py):
+			svg.ellipse(px + 1.2, py + 1.6, r, r * 0.55, "#8E6844", opacity=0.45)
+			svg.ellipse(px, py, r, r * 0.6, color, "#A9855F", 1.0)
+			svg.ellipse(px - r * 0.25, py - r * 0.2, r * 0.45, r * 0.2, "#FFF4DE")
+		wrapped(stone, x, y)
+	if winter:
+		for _ in range(70):
+			x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(7, 20)
+			opacity = rng.uniform(0.45, 0.85)
+			wrapped(lambda px, py: svg.ellipse(px, py, rx, rx * 0.42, "#F4F8FF", opacity=opacity), x, y)
+	svg.save(f"world/path{'_winter' if winter else ''}.svg")
 
 
 def water():
-	svg = tile_canvas()
+	svg = sheet(WATER_BASE)
 	rng = seeded("water")
-	svg.poly(diamond(1.2), WATER_BASE)
-	for _ in range(5):
-		x, y = inside(rng, 0.5)
-		rx = rng.uniform(16, 26)
-		svg.glow(x, y, rx, rx * 0.45, WATER_DEEP, 0.75)
-	for _ in range(3):
-		x, y = inside(rng, 0.35)
-		svg.curve([(x - 8, y), (x, y + 2.4), (x + 8, y)], "#79BAD3", 2.0, 0.8)
+	for _ in range(22):
+		x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(22, 44)
+		color = rng.choice((WATER_DEEP, WATER_DEEP, "#69B0CC"))
+		wrapped(lambda px, py: svg.glow(px, py, rx, rx * 0.45, color, 0.7), x, y)
+	for _ in range(18):
+		x, y = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS)
+		wrapped(lambda px, py: svg.curve([(px - 9, py), (px, py + 2.6), (px + 9, py)], "#7DBED6", 2.0, 0.8), x, y)
 	svg.save("world/water.svg")
+
+
+def river_wall():
+	height = 32
+	svg = Svg(0, 0, SEAMLESS, height, 1)
+	rng = seeded("river_wall")
+	svg.poly([(0, 0), (SEAMLESS, 0), (SEAMLESS, 27), (0, 27)], svg.gradient([(0, "#D29C66"), (1, "#7D5036")]))
+	x = 0.0
+	ragged = [(0, 27)]
+	while x < SEAMLESS - 14:
+		x += rng.uniform(8, 14)
+		ragged.append((x, rng.uniform(25, 31)))
+	svg.poly([(0, 26)] + ragged + [(SEAMLESS, 27), (SEAMLESS, 26)], "#7D5036")
+	svg.curve([(i * 32, 15 + (3 if i % 2 else -2)) for i in range(9)], "#6E452F", 1.3, 0.7)
+	for _ in range(34):
+		x, y, r = rng.uniform(6, SEAMLESS - 6), rng.uniform(9, 22), rng.uniform(2.6, 5.4)
+		color = rng.choice(("#C9BBAA", "#AD9F96", "#D6C4A8"))
+		svg.ellipse(x, y, r, r * 0.75, color, tone(color, -0.45), 1.0)
+		svg.ellipse(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.22, tone(color, 0.45))
+	for _ in range(14):
+		x = rng.uniform(6, SEAMLESS - 6)
+		svg.curve([(x, 1), (x + rng.uniform(-3, 3), 9), (x + rng.uniform(-4, 4), 18)], "#4E3226", 1.2, 0.8)
+	svg.line([(px, py) for px, py in ragged] + [(SEAMLESS, 27)], "#3F2A2A", 1.6, 0.6)
+	svg.save("world/river_wall.svg")
+
+
+def shore_fringe():
+	height = 24
+	svg = Svg(0, 0, SEAMLESS, height, 1.5)
+	rng = seeded("fringe")
+	edge = [(0, 12.0)]
+	x = 0.0
+	while x < SEAMLESS - 12:
+		x += rng.uniform(4, 9)
+		edge.append((x, rng.uniform(9.0, 16.0)))
+	edge.append((SEAMLESS, 12.0))
+	svg.poly([(x, y + 3) for x, y in edge] + [(SEAMLESS, 8), (0, 8)], SHADE, opacity=0.25)
+	svg.poly([(0, 5), (SEAMLESS, 5)] + edge[::-1], GRASS_BASE)
+	svg.line(edge, GRASS_DEEP, 1.6)
+	for i in range(1, len(edge) - 1, 3):
+		x, y = edge[i]
+		blades(svg, x, min(y, 13), "#DADDD2", rng, 9, 3)
+	svg.save("world/shore_fringe.svg")
+
+
+def rock_soft():
+	svg = sheet("#F1EEEC")
+	rng = seeded("rock_soft")
+	for _ in range(30):
+		x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(16, 38)
+		color = rng.choice(("#D9D2D6", "#D9D2D6", "#FFFFFF"))
+		wrapped(lambda px, py: svg.glow(px, py, rx, rx * 0.5, color, 0.4), x, y)
+	for _ in range(26):
+		x, y = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS)
+		length, lean = rng.uniform(7, 17), rng.uniform(-4, 4)
+
+		def crack(px, py):
+			svg.line([(px, py), (px + lean * 0.5, py + length * 0.5), (px + lean, py + length)], "#BDB2BC", 1.3, 0.8)
+			svg.line([(px + 2, py), (px + lean * 0.5 + 2, py + length * 0.5), (px + lean + 2, py + length)], "#FFFFFF", 1.0, 0.8)
+		wrapped(crack, x, y)
+	for _ in range(260):
+		x, y = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS)
+		r, color = rng.uniform(0.7, 1.5), rng.choice(("#C6BCC4", "#FFFFFF", "#D6CDCB"))
+		wrapped(lambda px, py: svg.ellipse(px, py, r, r * 0.75, color), x, y)
+	svg.save("world/rock_face.svg")
+
+
+def boulder(svg, x, y, radius, winter):
+	svg.ellipse(x + radius * 0.3, y + 1, radius * 1.25, radius * 0.42, SHADE, opacity=0.28)
+	top = [(x - radius, y - radius * 0.25), (x - radius * 0.65, y - radius * 0.95), (x + radius * 0.15, y - radius * 1.18), (x + radius * 0.85, y - radius * 0.7), (x + radius, y - radius * 0.1), (x + radius * 0.4, y + radius * 0.2), (x - radius * 0.55, y + radius * 0.18)]
+	svg.poly(top, "#AC9C9E", "#55465E", 1.4)
+	svg.poly([top[0], top[1], top[2], (x - radius * 0.05, y - radius * 0.55)], "#D3C2B2")
+	svg.poly([(x + radius * 0.25, y - radius * 0.45), top[3], top[4], top[5]], "#7E6F89")
+	if winter:
+		snow_blob(svg, x, y - radius * 0.85, radius * 0.75, radius * 0.38)
+
+
+def scree(winter=False):
+	svg = Svg(0, 0, 384, 48, 1.5)
+	rng = seeded("scree")
+	for x, y, r in ((48, 38, 13), (32, 42, 6), (62, 42, 4)):
+		boulder(svg, x, y, r, winter)
+	for index in (1, 2):
+		for _ in range(11):
+			x = index * 96 + 48 + rng.uniform(-34, 34)
+			y = 34 + rng.uniform(-6, 8)
+			boulder(svg, x, y, rng.uniform(2.2, 5.0), winter and rng.random() < 0.5)
+	cx = 336
+	for dx, dy in ((-16, -2), (0, 3), (15, -1)):
+		grass_tuft(svg, cx + dx, 36 + dy, rng, 13)
+	svg.save(f"world/mountain_scree{'_winter' if winter else ''}.svg")
+
+
+def ledges():
+	svg = Svg(0, 0, 192, 64, 1.5)
+	for row, (top, edge, drip) in enumerate((("#93BF6A", "#55804C", "#7FAA5C"), ("#F4F8FF", "#8FA3C4", "#C9DAF0"))):
+		for index in range(2):
+			rng = seeded(f"ledge{index}")
+			x, y = index * 96 + 48, row * 32 + 14
+			half = 34 - index * 9
+			shape = [(x - half, y), (x - half * 0.55, y - 5), (x + half * 0.1, y - 7), (x + half * 0.7, y - 4), (x + half, y + 1), (x + half * 0.55, y + 5), (x + half * 0.3, y + 3), (x + half * 0.05, y + 9), (x - half * 0.3, y + 4), (x - half * 0.55, y + 7), (x - half * 0.75, y + 3)]
+			svg.blob([(px + 2, py + 5) for px, py in shape], "#4E3F58", opacity=0.3, tension=0.6)
+			svg.blob(shape, top, edge, 1.4, tension=0.6)
+			svg.curve([(x - half * 0.6, y - 2), (x, y - 4), (x + half * 0.55, y - 1)], drip, 2.6)
+			if row == 0:
+				blades(svg, x - half * 0.3, y, "#86B45E", rng, 9, 3)
+				blades(svg, x + half * 0.35, y + 1, "#74A254", rng, 7, 3)
+	svg.save("world/mountain_ledges.svg")
 
 
 def ripples():
@@ -151,240 +271,74 @@ def ripples():
 	svg.save("world/water_ripple.svg")
 
 
-def mix_point(a, b, t):
-	return (lerp(a[0], b[0], t), lerp(a[1], b[1], t))
-
-
-def shifted(points, dy):
-	return [(x, y + dy) for x, y in points]
-
-
-def along(start, end, count):
-	return [mix_point(start, end, i / count) for i in range(count + 1)]
-
-
-def earth_wall(svg, line, drops, colors, rng):
-	bottom = []
-	for i, ((x, y), drop) in enumerate(zip(line, drops)):
-		jitter = 0 if i in (0, len(line) - 1) else rng.uniform(-2.2, 2.2)
-		bottom.append((x, y + drop + jitter))
-	shallow = line + [(x, y + 9) for x, y in reversed(bottom)]
-	svg.poly(shallow, WATER_SHALLOW, opacity=0.4)
-	svg.poly(line + [(x, y + 4) for x, y in reversed(bottom)], WATER_SHALLOW, opacity=0.55)
-	svg.poly(line + bottom[::-1], svg.gradient([(0, colors[0]), (1, colors[1])]))
-	strata = [(x, y + drop * 0.55) for (x, y), drop in zip(line, drops)]
-	svg.curve(strata, tone(colors[1], -0.2), 1.3, 0.7)
-	for i in range(1, len(line) - 1):
-		if drops[i] < 6:
-			continue
-		x, y = line[i]
-		x += rng.uniform(-3, 3)
-		if rng.random() < 0.75:
-			r = rng.uniform(3.2, 5.6)
-			cy = y + drops[i] * rng.uniform(0.45, 0.72)
-			color = tone(rng.choice(("#C9BBAA", "#AD9F96", "#D6C4A8")), -0.2 if colors == EARTH_SHADE else 0.0)
-			svg.ellipse(x, cy, r, r * 0.75, color, tone(color, -0.45), 1.0)
-			svg.ellipse(x - r * 0.3, cy - r * 0.3, r * 0.4, r * 0.22, tone(color, 0.45))
-		else:
-			svg.curve([(x, y + 2), (x + rng.uniform(-3, 3), y + drops[i] * 0.45), (x + rng.uniform(-4, 4), y + drops[i] * 0.8)], "#4E3226", 1.2, 0.8)
-	svg.line(bottom, "#3F2A2A", 1.8, 0.75)
-	svg.curve([(x, y + 2.2 + (0 if i % 2 else 1.4)) for i, (x, y) in enumerate(bottom)], FOAM, 1.8, 0.8)
-
-
-def near_water(svg, line, rng):
-	svg.poly(line + shifted(line, -11)[::-1], WATER_SHALLOW, opacity=0.4)
-	svg.poly(line + shifted(line, -6)[::-1], WATER_SHALLOW, opacity=0.55)
-	svg.curve([(x, y - 6.5 - (1.3 if i % 2 else 0)) for i, (x, y) in enumerate(line)], FOAM, 1.8, 0.85)
-	svg.line(shifted(line, -2.5), "#5A4634", 3.4, 0.8)
-
-
-def fringe(svg, line, direction, rng, tufts=True):
-	outer = []
-	for i, (x, y) in enumerate(line):
-		reach = 0.0 if i in (0, len(line) - 1) else (rng.uniform(3.0, 5.0) if i % 2 else rng.uniform(0.5, 2.0))
-		outer.append((x, y + direction * reach))
-	if direction > 0:
-		svg.poly(line + shifted(outer, 3.0)[::-1], SHADE, opacity=0.28)
-	svg.poly(shifted(line, -direction * 1.5) + outer[::-1], GRASS_BASE)
-	svg.line(outer, GRASS_DEEP, 1.6)
-	if tufts:
-		for i in range(2, len(line) - 1, 3):
-			x, y = line[i]
-			blades(svg, x + rng.uniform(-3, 3), y + (0 if direction > 0 else -2), "#DADDD2", rng, 7, 3)
-
-
-def corner_curve(index, reach, count=8):
-	corner = CORNERS[index]
-	first, second = CORNER_NEIGHBOURS[index]
-	a = mix_point(corner, CORNERS[first], reach)
-	b = mix_point(corner, CORNERS[second], reach)
-	return [
-		(
-			(1 - t) ** 2 * a[0] + 2 * t * (1 - t) * corner[0] + t * t * b[0],
-			(1 - t) ** 2 * a[1] + 2 * t * (1 - t) * corner[1] + t * t * b[1],
-		)
-		for t in (i / count for i in range(count + 1))
-	]
-
-
-def corner_drops(index, height, count):
-	if index == 0:
-		return [height] * (count + 1)
-	if index == 1:
-		return [height * (1 - i / count) for i in range(count + 1)]
-	if index == 3:
-		return [height * (i / count) for i in range(count + 1)]
-	return [0.0] * (count + 1)
-
-
-def corner_earth(svg, index, reach, height, rng):
-	curve = corner_curve(index, reach)
-	if index == 0:
-		earth_wall(svg, curve, corner_drops(index, height, 8), EARTH_LIT, rng)
-	elif index == 1:
-		earth_wall(svg, curve, corner_drops(index, height, 8), EARTH_LIT, rng)
-	elif index == 3:
-		earth_wall(svg, curve, corner_drops(index, height, 8), EARTH_SHADE, rng)
-	else:
-		near_water(svg, curve, rng)
-
-
-def corner_grass(svg, index, reach, rng):
-	curve = corner_curve(index, reach)
-	corner = CORNERS[index]
-	overshoot = (corner[0] * 1.02, corner[1] * 1.04)
-	svg.poly([overshoot] + curve, GRASS_BASE)
-	fringe(svg, curve, -1 if index == 2 else 1, rng, False)
-
-
-def earth_piece(svg, piece, rng):
-	if piece < 4:
-		start, end = (CORNERS[i] for i in EDGES[piece])
-		if piece == 3:
-			start, end = end, start
-		line = along(start, end, 9)
-		if piece in FAR_EDGES:
-			earth_wall(svg, line, [WALL_HEIGHT] * 10, EARTH_LIT if piece == 0 else EARTH_SHADE, rng)
-		else:
-			near_water(svg, line, rng)
-	elif piece < 8:
-		corner_earth(svg, piece - 4, 0.46, WALL_HEIGHT, rng)
-	elif piece - 8 in (1, 3):
-		corner_earth(svg, piece - 8, 0.14, WALL_HEIGHT, rng)
-
-
-def grass_piece(svg, piece, rng):
-	if piece < 4:
-		start, end = (CORNERS[i] for i in EDGES[piece])
-		fringe(svg, along(start, end, 10), 1 if piece in FAR_EDGES else -1, rng)
-	elif piece < 8:
-		corner_grass(svg, piece - 4, 0.46, rng)
-	else:
-		corner_grass(svg, piece - 8, 0.14, rng)
-
-
-def river_atlas():
-	width, height = ATLAS_CELL
-	svg = Svg(0, 0, width * ATLAS_COLUMNS, height * 4, 1.5)
-	for row_offset, draw, name in ((0, earth_piece, "earth"), (2, grass_piece, "grass")):
-		for piece in range(12):
-			column, row = piece % ATLAS_COLUMNS, piece // ATLAS_COLUMNS + row_offset
-			svg.clip(poly_d([(column * width, row * height), ((column + 1) * width, row * height), ((column + 1) * width, (row + 1) * height), (column * width, (row + 1) * height)]))
-			svg.group(f"translate({column * width + ATLAS_CENTRE[0]} {row * height + ATLAS_CENTRE[1]})")
-			draw(svg, piece, seeded(f"river{name}{piece}"))
-			svg.end()
-			svg.end()
-	svg.save("world/river.svg")
-
-
-ROCK_TILE = 256
-
-
-def rock_face():
-	svg = Svg(0, 0, ROCK_TILE, ROCK_TILE, 1)
-	rng = seeded("rock_face")
-	svg.poly([(0, 0), (ROCK_TILE, 0), (ROCK_TILE, ROCK_TILE), (0, ROCK_TILE)], "#D6D0CF")
-
-	def wrapped(draw, x, y):
-		for dx in (-ROCK_TILE, 0, ROCK_TILE):
-			for dy in (-ROCK_TILE, 0, ROCK_TILE):
-				draw(x + dx, y + dy)
-	for row in range(8):
-		x = rng.uniform(0, 40)
-		limit = x + ROCK_TILE - 12
-		while x < limit:
-			w, h = rng.uniform(30, 58), rng.uniform(17, 27)
-			y = row * 32 + rng.uniform(-6, 6)
-			shape = [(0, h * 0.3), (w * 0.2, 0), (w * 0.75, h * 0.06), (w, h * 0.45), (w * 0.82, h), (w * 0.22, h * 0.9)]
-			color = rng.choice(("#FFFFFF", "#F6F1EA", "#E2DCDA", "#D8D0D2"))
-
-			def stone(px, py, shape=shape, color=color):
-				points = [(px + a, py + b) for a, b in shape]
-				svg.poly([(a + 2, b + 3.5) for a, b in points], "#7E7084", opacity=0.85)
-				svg.poly(points, color)
-				svg.line([points[0], points[1], points[2]], "#FFFFFF", 2.2)
-				svg.line([points[3], points[4], points[5]], "#A99CA6", 1.8, 0.8)
-			wrapped(stone, x, y)
-			x += w + rng.uniform(3, 12)
+def sea():
+	svg = sheet(SEA_BASE)
+	rng = seeded("sea")
+	for _ in range(20):
+		x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(26, 52)
+		color = rng.choice(("#2F729F", "#2F729F", "#4C9BC4"))
+		wrapped(lambda px, py: svg.glow(px, py, rx, rx * 0.4, color, 0.75), x, y)
 	for _ in range(16):
-		x, y = rng.uniform(0, ROCK_TILE), rng.uniform(0, ROCK_TILE)
-		steps = [(0, 0)]
-		for _ in range(3):
-			steps.append((steps[-1][0] + rng.uniform(-9, 9), steps[-1][1] + rng.uniform(6, 13)))
-		wrapped(lambda px, py, steps=steps: svg.line([(px + a, py + b) for a, b in steps], "#8E8090", 1.6, 0.8), x, y)
-	for _ in range(220):
-		x, y = rng.uniform(0, ROCK_TILE), rng.uniform(0, ROCK_TILE)
-		r, color = rng.uniform(0.8, 2.1), rng.choice(("#AFA4AC", "#FFFFFF", "#C4BAB8"))
-		wrapped(lambda px, py, r=r, color=color: svg.ellipse(px, py, r, r * 0.75, color), x, y)
-	svg.save("world/rock_face.svg")
+		x, y, half = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(10, 20)
+		wrapped(lambda px, py: svg.curve([(px - half, py + 2), (px - half * 0.4, py - 2), (px + half * 0.3, py + 1), (px + half, py - 2)], "#7FC0DA", 2.4, 0.75), x, y)
+	svg.save("world/sea.svg")
 
 
-def boulder(svg, x, y, radius):
-	svg.ellipse(x + radius * 0.3, y + 1, radius * 1.25, radius * 0.42, SHADE, opacity=0.3)
-	top = [(x - radius, y - radius * 0.25), (x - radius * 0.65, y - radius * 0.95), (x + radius * 0.15, y - radius * 1.18), (x + radius * 0.85, y - radius * 0.7), (x + radius, y - radius * 0.1), (x + radius * 0.4, y + radius * 0.2), (x - radius * 0.55, y + radius * 0.18)]
-	svg.poly(top, "#A99C9C", "#4E4050", 1.6)
-	svg.poly([top[0], top[1], top[2], (x - radius * 0.05, y - radius * 0.55)], "#D5C9BC")
-	svg.poly([top[2], top[3], top[4], (x + radius * 0.25, y - radius * 0.45), (x - radius * 0.05, y - radius * 0.55)], "#B9ACA6")
-	svg.poly([(x + radius * 0.25, y - radius * 0.45), top[4], top[5]], "#7C6E80")
-	svg.line([top[1], top[2]], "#F2EADF", 1.4)
+def beach():
+	svg = sheet(SAND_BASE)
+	rng = seeded("beach")
+	for _ in range(24):
+		x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(18, 40)
+		color = rng.choice(("#E4C98E", "#F8E8BC"))
+		wrapped(lambda px, py: svg.glow(px, py, rx, rx * 0.45, color, 0.7), x, y)
+	for _ in range(260):
+		x, y, color = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.choice(("#C9A870", "#FFF4D6", "#D6B880"))
+		radius = rng.uniform(0.7, 1.5)
+		wrapped(lambda px, py: svg.ellipse(px, py, radius * 1.3, radius, color), x, y)
+	for _ in range(9):
+		x, y = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS)
+		color = rng.choice(("#F4B6A8", "#FFF1E0", "#D9C2D8"))
+
+		def shell(px, py):
+			svg.ellipse(px + 1, py + 2, 4.5, 2.4, "#9C7E52", opacity=0.35)
+			svg.path(f"M{px - 4.5} {py + 1} Q{px} {py - 6} {px + 4.5} {py + 1} Q{px} {py + 3.5} {px - 4.5} {py + 1} Z", color, "#A9855F", 1.0)
+			svg.line([(px, py - 2), (px, py + 2)], "#A9855F", 0.8)
+		wrapped(shell, x, y)
+	svg.save("world/beach.svg")
 
 
-def mountain_props():
-	svg = Svg(0, 0, 320, 48, 2)
-	rng = seeded("mountain_props")
-	for index, pieces in enumerate((((30, 40, 17),), ((24, 38, 12), (44, 42, 8)), ((20, 42, 7), (34, 37, 10), (48, 43, 6)))):
-		for x, y, r in pieces:
-			boulder(svg, x + index * 64, y, r)
-	for index in range(2):
-		cx = 224 + index * 64
-		for dx, dy in ((-16, -2), (0, 3), (15, -1)):
-			grass_tuft(svg, cx + dx, 36 + dy, rng, 13)
-	svg.save("world/mountain_props.svg")
+def surf():
+	svg = Svg(0, 0, SEAMLESS, 32, 1)
+	step = SEAMLESS / 8
 
+	def scallop(base, reach):
+		d = f"M0 {base}"
+		for i in range(8):
+			d += f" Q{(i + 0.5) * step} {base + (reach if i % 2 else reach * 0.45)} {(i + 1) * step} {base}"
+		return d
 
-def crags():
-	svg = Svg(0, 0, 384, 224, 1.5)
-	for row, cap in enumerate(("grass", "snow")):
-		for index, (width, height, capped) in enumerate(((58, 70, True), (74, 56, False), (48, 86, False), (82, 64, True))):
-			rng = seeded(f"crag{index}")
-			x, y = index * 96 + 48, row * 112 + 94
-			svg.ellipse(x + 8, y + 1, width * 0.56, width * 0.16, SHADE, opacity=0.25)
-			crag(svg, x, y, width, height, rng, cap if capped or cap == "snow" else None)
-			crag(svg, x - width * 0.32, y + 3, width * 0.4, height * 0.34, rng, cap if cap == "snow" else None)
-			crag(svg, x + width * 0.34, y + 4, width * 0.36, height * 0.28, rng)
-	svg.save("world/mountain_crags.svg")
+	svg.path(scallop(12, -5) + f" L{SEAMLESS} 2 L0 2 Z", "#C9A870", opacity=0.55)
+	svg.path(scallop(12, 9) + f" L{SEAMLESS} 7 L0 7 Z", FOAM, opacity=0.92)
+	svg.path(scallop(22, 8), "none", FOAM, 2.6, 0.7)
+	svg.path(scallop(28, 4), "none", "#9ED6E6", 2.0, 0.55)
+	svg.save("world/surf.svg")
 
 
 def build_terrain():
-	crags()
-	rock_face()
-	mountain_props()
+	rock_soft()
+	sea()
+	beach()
+	surf()
+	ledges()
+	water()
+	river_wall()
+	shore_fringe()
+	ripples()
+	for winter in (False, True):
+		scree(winter)
+		dirt_path(winter)
 	ground_tile("ground", 2, 1, 1)
 	ground_tile("ground_tufts", 4, 2, 0)
 	ground_tile("ground_clover", 1, 2, 5)
 	patches()
 	decor()
-	dirt_path()
-	water()
-	ripples()
-	river_atlas()

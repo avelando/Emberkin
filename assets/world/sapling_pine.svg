@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="176" height="192" viewBox="-44 -72 88 96">
+<path d="M-20 2 A22 9 0 1 0 24 2 A22 9 0 1 0 -20 2 Z" fill="#3D3A5C" opacity="0.2"/>
+<path d="M-17 0 A17 7 0 1 0 17 0 A17 7 0 1 0 -17 0 Z" fill="#7A4A33" stroke="#7A4A33" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" transform="translate(1 1.7)"/>
+<path d="M-17 0 A17 7 0 1 0 17 0 A17 7 0 1 0 -17 0 Z" fill="#B08A62" stroke="#7A4A33" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0 C-0.33 -1.67 -2.33 -6.67 -2 -10 C-1.67 -13.33 1.33 -18.33 2 -20" fill="none" stroke="#5E3626" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 0 C-0.33 -1.67 -2.33 -6.67 -2 -10 C-1.67 -13.33 1.33 -18.33 2 -20" fill="none" stroke="#B87E54" stroke-width="3.15" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -38 L22 -14 L7.7 -18 L0 -11 L-7.7 -18 L-22 -14 Z" fill="#2F5A40" stroke="#2F5A40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(1 1.7)"/>
+<path d="M0 -38 L22 -14 L7.7 -18 L0 -11 L-7.7 -18 L-22 -14 Z" fill="#4E8A56" stroke="#2F5A40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -38 L0 -16 L-17.6 -17 Z" fill="#70A86A"/>
+<path d="M0 -52 L18 -28 L6.3 -32 L0 -25 L-6.3 -32 L-18 -28 Z" fill="#2F5A40" stroke="#2F5A40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(1 1.7)"/>
+<path d="M0 -52 L18 -28 L6.3 -32 L0 -25 L-6.3 -32 L-18 -28 Z" fill="#4E8A56" stroke="#2F5A40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -52 L0 -30 L-14.4 -31 Z" fill="#70A86A"/>
+<path d="M0 -66 L13 -42 L4.55 -46 L0 -39 L-4.55 -46 L-13 -42 Z" fill="#2F5A40" stroke="#2F5A40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(1 1.7)"/>
+<path d="M0 -66 L13 -42 L4.55 -46 L0 -39 L-4.55 -46 L-13 -42 Z" fill="#4E8A56" stroke="#2F5A40" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -66 L0 -44 L-10.4 -45 Z" fill="#70A86A"/>
+</svg>

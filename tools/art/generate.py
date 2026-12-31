@@ -5,8 +5,14 @@ import faces
 import hair
 import homestead
 import icons
+import interiors
+import trees
 import outfits
+import spots
+import stages
+import svg
 import terrain
+import workshops
 import world
 
 
@@ -22,8 +28,15 @@ def build_characters():
 
 if __name__ == "__main__":
 	build_characters()
-	buildings.build_buildings()
 	homestead.build_homestead()
+	workshops.build_workshops()
+	for level in (2, 3):
+		buildings.house(level)
 	terrain.build_terrain()
 	world.build_world()
+	spots.build_spots()
+	interiors.build_interiors()
+	stages.build_stages()
+	trees.build_trees()
 	icons.build_icons()
+	svg.write_crops()

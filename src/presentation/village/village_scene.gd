@@ -40,6 +40,7 @@ func synchronize() -> void:
 	if session.simulation == null or map.catalog == null:
 		return
 	map.sync(session.simulation.state)
+	map.show_spots(session.simulation.get_gathering_spots())
 	interaction.refresh_placement()
 	var season := session.simulation.get_season()
 	if season.id != _season_id:

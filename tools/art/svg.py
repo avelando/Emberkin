@@ -1,10 +1,69 @@
+import json
 import math
+import re
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
 
 INK = "#5B3B3A"
+CROPS = {}
+CROP_PADDING = 1
+ARGUMENTS = {"M": 2, "L": 2, "Q": 4, "C": 6, "A": 7, "Z": 0}
+
+
+def path_bounds(d):
+	points = []
+	x = y = 0.0
+	for command, body in re.findall(r"([MLQCAZHVmlqcazhv])([^MLQCAZHVmlqcazhv]*)", d):
+		values = [float(value) for value in re.findall(r"-?\d*\.?\d+(?:[eE][-+]?\d+)?", body)]
+		kind = command.upper()
+		origin = (x, y) if command.islower() else (0.0, 0.0)
+		if kind in ("H", "V"):
+			for value in values:
+				if kind == "H":
+					x = value + (x if command == "h" else 0.0)
+				else:
+					y = value + (y if command == "v" else 0.0)
+				points.append((x, y))
+			continue
+		step = ARGUMENTS[kind]
+		for i in range(0, len(values), step or 1):
+			if kind == "A":
+				rx, ry = values[i], values[i + 1]
+				x, y = values[i + 5] + origin[0], values[i + 6] + origin[1]
+				points.extend(((x - rx, y - ry), (x + rx, y + ry)))
+			else:
+				found = [(values[j] + origin[0], values[j + 1] + origin[1]) for j in range(i, i + step, 2)]
+				points.extend(found)
+				x, y = found[-1]
+			origin = (x, y) if command.islower() else (0.0, 0.0)
+	return points
+
+
+def content_bounds(items):
+	left = top = math.inf
+	right = bottom = -math.inf
+	for item in items:
+		if not item.startswith("<path"):
+			if item.startswith("<g transform"):
+				raise ValueError("cropping does not follow group transforms")
+			continue
+		points = path_bounds(re.search(r' d="([^"]*)"', item).group(1))
+		stroke = re.search(r'stroke-width="([^"]*)"', item)
+		reach = float(stroke.group(1)) if stroke else 0.0
+		shift = re.search(r'transform="translate\(([^ ]+) ([^)]+)\)"', item)
+		dx, dy = (float(shift.group(1)), float(shift.group(2))) if shift else (0.0, 0.0)
+		for x, y in points:
+			left, right = min(left, x + dx - reach), max(right, x + dx + reach)
+			top, bottom = min(top, y + dy - reach), max(bottom, y + dy + reach)
+	return left, top, right, bottom
+
+
+def write_crops():
+	target = ASSETS / "crops.json"
+	target.write_text(json.dumps(dict(sorted(CROPS.items())), indent="\t") + "\n", encoding="utf-8", newline="\n")
 
 
 def fmt(value):
@@ -71,6 +130,7 @@ class Svg:
 		self.clips = 0
 		self.paints = 0
 		self.weight = None
+		self.winter = False
 
 	def add(self, text):
 		self.items.append(text)
@@ -161,8 +221,23 @@ class Svg:
 	def group(self, transform):
 		self.add(f'<g transform="{transform}">')
 
-	def save(self, relative):
+	def cropped(self, relative):
 		x, y, width, height = self.view
+		scale = self.scale
+		full_width, full_height = round(width * scale), round(height * scale)
+		left, top, right, bottom = content_bounds(self.items)
+		if left > right:
+			left, top, right, bottom = x, y, x + 1 / scale, y + 1 / scale
+		step = Fraction(scale).numerator
+		px = max(0, math.floor(((left - x) * scale - CROP_PADDING) / step) * step)
+		py = max(0, math.floor(((top - y) * scale - CROP_PADDING) / step) * step)
+		qx = min(full_width, math.ceil(((right - x) * scale + CROP_PADDING) / step) * step)
+		qy = min(full_height, math.ceil(((bottom - y) * scale + CROP_PADDING) / step) * step)
+		CROPS[f"res://assets/{relative}"] = [px, py, full_width, full_height]
+		return x + px / scale, y + py / scale, (qx - px) / scale, (qy - py) / scale
+
+	def save(self, relative, crop=False):
+		x, y, width, height = self.cropped(relative) if crop else self.view
 		target = ASSETS / relative
 		target.parent.mkdir(parents=True, exist_ok=True)
 		head = (

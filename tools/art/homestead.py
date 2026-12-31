@@ -5,7 +5,7 @@ from iso import Building, at, WOOD, STONE, SHADOW
 from materials import (
 	tone, blend, seeded, wall_sw, wall_se, floor, quad, stroke, gradient_quad, speckles, blotch,
 	fade_band, stonework, boards, plaster, beam, box3, shingles, thatch, ground_patch, cast_shadow,
-	contact_shadow, tuft, flower, pebble, leaves, shadow_dot, lerp, blades, crag,
+	contact_shadow, tuft, flower, pebble, leaves, shadow_dot, lerp, snow_blob, SNOW_WHITE, SNOW_SHADE, SNOW_LINE,
 )
 
 TERRACOTTA = ("#D9654F", "#CE5945", "#E47459", "#C45043", "#E88663", "#D25F4A")
@@ -20,6 +20,9 @@ IRON = "#5E5562"
 EARTH = "#C7A072"
 SOOT_SOFT = "#3A2233"
 COTTAGE_PLAN = (0.36, 1.64, 0.46, 1.64)
+JETTY_DECK = 13
+JETTY_PLANS = {"front": (-0.72, 0.14, 0.82, 1.34), "back": (1.86, 2.72, 0.62, 1.14)}
+JETTY_VIEWS = {"front": (32, -84, 120, 100), "back": (-148, -172, 120, 100)}
 COTTAGE_ROOF = (108, 54, 0.14, "u", 6.0, 11.0)
 CHIMNEY = (1.24, 0.82, 0.24, 170)
 MEADOW = "#94B962"
@@ -123,6 +126,25 @@ class Gabled:
 			self.svg.line([(a[0], a[1] - 2), (b[0], b[1] - 2)], tone(own, -0.55), 12.5)
 			self.svg.line([(a[0], a[1] - 2), (b[0], b[1] - 2)], own, 9.0)
 			self.svg.line([(a[0] + 2, a[1] - 5), (lerp(a[0], b[0], 0.7), lerp(a[1], b[1], 0.7) - 5)], tone(own, 0.4), 2.2)
+
+	def snow(self, depth, waves):
+		surface = self.slope()
+		edge = [surface(1 - i / (waves * 2), depth + (0.11 if i % 2 else -0.05)) for i in range(waves * 2 + 1)]
+		ridge = [surface(i / 8, 1.0) for i in range(9)]
+		right = [surface(1.0, lerp(1.0, depth, k / 4)) for k in (1, 2, 3)]
+		left = [surface(0.0, lerp(1.0, depth, k / 4)) for k in (3, 2, 1)]
+		cap = [(x, y - 7) for x, y in ridge] + right + edge + left
+		self.svg.poly([(x, y + 4) for x, y in cap], SHADOW, opacity=0.22)
+		self.svg.blob(cap, SNOW_WHITE, SNOW_LINE, 2.4, tension=0.6)
+		self.svg.curve([(x, y + 3) for x, y in ridge[1:-1]], SNOW_SHADE, 4)
+		self.svg.curve([(x, y - 6) for x, y in edge[2:-2]], SNOW_SHADE, 3, 0.8)
+		for s, d in ((0.18, 0.2), (0.52, 0.12), (0.8, 0.24)):
+			x, y = surface(s, d)
+			snow_blob(self.svg, x, y, 10, 4.5)
+		for far in (True, False):
+			line = self.rake_line(far)[int(depth * 10):]
+			self.svg.line([(x, y - 4) for x, y in line], SNOW_LINE, 8)
+			self.svg.line([(x, y - 4) for x, y in line], SNOW_WHITE, 5)
 
 	def height_at(self, q):
 		d = (q - (self.q0 - self.over)) / (self.middle - (self.q0 - self.over))
@@ -272,18 +294,48 @@ def chimney(svg, roof, u, v, size, top, rng):
 	svg.ellipse(x, y, 8, 4, INK)
 
 
+def ground_decor(svg, rng, tufts=(), flowers=(), pebbles=()):
+	for u, v, radius in pebbles:
+		x, y = at(u, v)
+		pebble(svg, x, y, radius, "#C2B8B0", rng)
+		if svg.winter:
+			snow_blob(svg, x, y - radius * 0.7, radius * 0.8, radius * 0.35)
+	for entry in tufts:
+		tuft(svg, entry[0], entry[1], rng, *entry[2:])
+	for u, v, color in flowers:
+		flower(svg, *at(u, v), color, 3.6)
+
+
+def drifts(svg, spots):
+	if not svg.winter:
+		return
+	for u, v, h, size in spots:
+		x, y = at(u, v, h)
+		snow_blob(svg, x, y, size, size * 0.42)
+
+
+def save_building(svg, name, level=1, season=""):
+	suffix = "_winter" if svg.winter else season
+	svg.save(f"buildings/{name}/level_{level}{suffix}.svg")
+
+
 def cottage_roof(svg):
 	return Gabled(svg, *COTTAGE_PLAN, *COTTAGE_ROOF)
 
 
-def cottage():
+def cottage(winter=False):
 	svg = Building(2, 320)
+	svg.winter = winter
 	rng = seeded("cottage")
 	u0, u1, v0, v1 = COTTAGE_PLAN
 	wall, rise = COTTAGE_ROOF[:2]
 	ground_patch(svg, (1.0, 1.0), 0.95, MEADOW, rng)
-	for u, v, r in ((1.82, 1.2, 6), (1.75, 1.75, 4), (0.2, 1.75, 5)):
-		pebble(svg, *at(u, v), r, "#C2B8B0", rng)
+	ground_decor(
+		svg, rng,
+		((1.88, 0.8), (0.55, 0.12), (0.18, 0.5), (1.55, 0.1), (0.1, 0.9)),
+		((0.3, 0.24, "#FFF0D0"), (0.42, 0.14, "#F4A0B0"), (1.82, 0.55, "#FFE3A3")),
+		((1.82, 1.2, 6), (1.75, 1.75, 4), (0.2, 1.75, 5)),
+	)
 	cast_shadow(svg, u0, u1, v0, v1, 0.62)
 	contact_shadow(svg, u0, u1, v0, v1)
 	for u, v, a, b in ((1.04, 0.03, 0.34, 0.16), (1.12, 0.22, 0.3, 0.14)):
@@ -340,7 +392,12 @@ def cottage():
 	roof.body(TERRACOTTA, rng, 6, 10)
 	roof.barge(FRAME)
 	roof.ridge("#B9483F")
+	if winter:
+		roof.snow(0.5, 6)
 	chimney(svg, roof, *CHIMNEY, rng)
+	if winter:
+		x, y = at(CHIMNEY[0] + 0.12, CHIMNEY[1] + 0.12, CHIMNEY[3] + 19)
+		snow_blob(svg, x, y, 14, 7)
 	step_stone(svg, 1.04, 0.3, 0.46, 0.14, 8, "#C9BFB8", rng)
 	barrel(svg, 0.2, 1.16, 13, 29, rng, "#6FA8C9")
 	for u, v, k in ((0.14, 1.45, 0), (0.16, 1.66, 1)):
@@ -349,11 +406,8 @@ def cottage():
 	flowerpot(svg, *at(0.82, 0.16), "#F28A6A", rng)
 	x, y = at(1.72, 0.3)
 	leaves(svg, x, y, 12, "#5FA05A", rng, "#FFE3A3")
-	for u, v in ((1.88, 0.8), (0.55, 0.12), (0.18, 0.5), (1.55, 0.1), (0.1, 0.9)):
-		tuft(svg, u, v, rng)
-	for u, v, color in ((0.3, 0.24, "#FFF0D0"), (0.42, 0.14, "#F4A0B0"), (1.82, 0.55, "#FFE3A3")):
-		flower(svg, *at(u, v), color, 3.6)
-	svg.save("buildings/house/level_1.svg")
+	drifts(svg, ((1.9, 0.5, 0, 17), (0.08, 1.2, 0, 14), (0.7, 0.08, 0, 16), (1.27, 0.37, 8, 9)))
+	save_building(svg, "house")
 
 
 def soil_bed(svg, u0, u1, v0, v1, rng, rows=3):
@@ -371,6 +425,14 @@ def soil_bed(svg, u0, u1, v0, v1, rng, rows=3):
 		v = v0 + step * (row + 0.5)
 		svg.iso_line([(u1 - 0.06, v - step * 0.28, 9), (u0 + 0.06, v - step * 0.28, 9)], "#5F3A29", 5.0, 0.9)
 		svg.iso_line([(u1 - 0.07, v + 0.02, 10), (u0 + 0.07, v + 0.02, 10)], "#B07C55", 6.0, 0.8)
+
+
+def stubble(svg, x, y, rng):
+	svg.ellipse(x + 2, y + 1, 9, 3.5, SOOT_SOFT, opacity=0.25)
+	for i in range(4):
+		lean = (i - 1.5) * 3 + rng.uniform(-1, 1)
+		svg.line([(x + (i - 1.5) * 3, y), (x + (i - 1.5) * 3 + lean * 0.3, y - rng.uniform(5, 11))], "#C9A35C", 2.2)
+	snow_blob(svg, x, y + 1, 11, 4.5)
 
 
 def wheat_clump(svg, x, y, rng):
@@ -430,6 +492,8 @@ def fence_run(svg, start, end, rng, height=27):
 		shadow_dot(svg, x, y, 6, 3)
 		top = height + rng.uniform(-2, 3)
 		box3(svg, u - 0.036, u + 0.036, v - 0.036, v + 0.036, 0, top, "#B9784C", INK, 1.6)
+		if svg.winter:
+			snow_blob(svg, x, y - top - 1, 6, 3.5)
 		svg.line([at(u + 0.012, v - 0.036, 3), at(u + 0.012, v - 0.036, top - 5)], "#8A5238", 1.0)
 		cx, cy = at(u, v, top)
 		svg.circle(cx, cy - 1, 1.5, "#6E3F2C")
@@ -507,24 +571,35 @@ def barn(svg, rng):
 	roof.body(STRAW, rng, 5, 8, straw=True)
 	roof.barge("#B5754A")
 	roof.ridge("#C9953F", 7)
+	if svg.winter:
+		roof.snow(0.55, 5)
 
 
-def farm():
+def farm(winter=False):
 	svg = Building(3, 340)
+	svg.winter = winter
+	wheat = stubble if winter else wheat_clump
+	leafy = stubble if winter else cabbage
+	blue = stubble if winter else flax_clump
 	rng = seeded("farm")
 	ground_patch(svg, (1.5, 1.5), 1.45, MEADOW, rng, EARTH, 28)
+	ground_decor(
+		svg, rng,
+		((2.88, 1.66), (0.12, 1.0), (1.55, 0.1), (0.9, 0.1), (2.55, 0.12)),
+		((0.12, 0.75, "#FFF0D0"), (1.3, 0.08, "#F4A0B0"), (2.9, 1.9, "#FFE3A3")),
+	)
 	fence_run(svg, (2.9, 0.12), (2.9, 1.55), rng)
 	fence_run(svg, (2.9, 2.88), (1.5, 2.88), rng)
 	fence_run(svg, (1.45, 2.88), (0.12, 2.88), rng)
 	barn(svg, rng)
 	soil_bed(svg, 1.68, 2.68, 0.3, 1.44, rng, 3)
-	plant_rows(svg, 1.68, 2.68, 0.3, 1.44, 3, 3, wheat_clump, rng)
+	plant_rows(svg, 1.68, 2.68, 0.3, 1.44, 3, 3, wheat, rng)
 	soil_bed(svg, 0.3, 1.44, 1.68, 2.68, rng, 3)
-	plant_rows(svg, 0.3, 1.44, 1.68, 2.68, 3, 3, wheat_clump, rng)
+	plant_rows(svg, 0.3, 1.44, 1.68, 2.68, 3, 3, wheat, rng)
 	scarecrow(svg, *at(0.92, 2.14), rng)
 	soil_bed(svg, 0.3, 1.42, 0.3, 1.42, rng, 3)
-	plant_rows(svg, 0.34, 1.38, 0.34, 0.66, 1, 3, flax_clump, rng)
-	plant_rows(svg, 0.34, 1.38, 0.74, 1.38, 2, 3, cabbage, rng)
+	plant_rows(svg, 0.34, 1.38, 0.34, 0.66, 1, 3, blue, rng)
+	plant_rows(svg, 0.34, 1.38, 0.74, 1.38, 2, 3, leafy, rng)
 	sack(svg, *at(1.72, 0.14), "#E9D5B5", rng)
 	sack(svg, *at(2.04, 0.12), "#D8B98C", rng)
 	barrel(svg, 0.14, 1.66, 13, 28, rng, "#6FA8C9")
@@ -537,11 +612,8 @@ def farm():
 		svg.ellipse(x + dx, y + dy - r * 0.75, r * 0.45, r * 0.85, "none", "#C96A30", 1.6)
 		svg.ellipse(x + dx - r * 0.45, y + dy - r * 1.1, r * 0.2, r * 0.3, "#FFC07A")
 		svg.line([(x + dx, y + dy - r * 1.5), (x + dx + 3, y + dy - r * 2)], "#3F7A55", 3.4)
-	for u, v in ((2.88, 1.66), (0.12, 1.0), (1.55, 0.1), (0.9, 0.1), (2.55, 0.12)):
-		tuft(svg, u, v, rng)
-	for u, v, color in ((0.12, 0.75, "#FFF0D0"), (1.3, 0.08, "#F4A0B0"), (2.9, 1.9, "#FFE3A3")):
-		flower(svg, *at(u, v), color, 3.6)
-	svg.save("buildings/farm/level_1.svg")
+	drifts(svg, ((1.78, 0.2, 26, 9), (2.1, 0.18, 26, 9), (0.16, 0.34, 17, 11), (0.14, 1.66, 28, 11), (2.9, 1.9, 0, 15), (1.5, 0.06, 0, 16)))
+	save_building(svg, "farm")
 
 
 def fish(svg, x, y, length, angle, body, belly, line=INK):
@@ -664,10 +736,16 @@ def drying_rack(svg, u0, u1, v, base, rng):
 		fish(svg, x, y + 8 + size * 0.5, size, -90, color, "#EAF4F6")
 
 
-def fishing_house():
+def fishing_house(winter=False):
 	svg = Building(2, 320)
+	svg.winter = winter
 	rng = seeded("fishing_house")
 	ground_patch(svg, (1.0, 1.0), 0.97, "#C9B48A", rng, "#B99E74")
+	ground_decor(
+		svg, rng,
+		((1.93, 1.3, "#7DA85A", 20), (1.4, 1.95, "#7DA85A", 20), (1.92, 0.34, "#7DA85A", 20)),
+		pebbles=((1.95, 0.55, 6), (0.55, 1.97, 6)),
+	)
 	u0, u1, v0, v1 = 0.58, 1.64, 0.76, 1.76
 	base, wall, rise = 13, 94, 54
 	cast_shadow(svg, 0.14, 1.88, 0.14, 1.88, 0.2, 0.05)
@@ -710,6 +788,8 @@ def fishing_house():
 	roof.body(TEAL, rng, 6, 10, shade=-0.05)
 	roof.barge("#FFE9C4")
 	roof.ridge("#35697A")
+	if winter:
+		roof.snow(0.5, 6)
 	sx, sy = front(width / 2, top + 10, 0.11)
 	svg.line([(sx - 18, sy - 26), (sx - 14, sy - 12)], INK, 2.0)
 	svg.line([(sx + 18, sy - 26), (sx + 14, sy - 12)], INK, 2.0)
@@ -733,74 +813,44 @@ def fishing_house():
 	svg.ellipse(x, y - 2, 13, 6.5, "none", "#E9D5B5", 3.8)
 	svg.ellipse(x, y - 4.5, 9, 4.5, "none", INK, 5.6)
 	svg.ellipse(x, y - 4.5, 9, 4.5, "none", "#D8C39A", 3.2)
-	for u, v in ((1.95, 0.55), (0.55, 1.97)):
-		pebble(svg, *at(u, v), 6, "#B9AFA8", rng)
-	for u, v in ((1.93, 1.3), (1.4, 1.95), (1.92, 0.34)):
-		tuft(svg, u, v, rng, "#7DA85A", 20)
-	svg.save("buildings/fishing_house/level_1.svg")
+	drifts(svg, ((0.14, 0.14, 43, 8), (0.12, 1.88, 47, 8), (1.88, 0.14, 47, 8), (1.88, 1.88, 53, 8), (0.3, 1.1, base, 13), (1.5, 0.18, base, 16), (0.75, 0.5, base, 9), (0.02, 1.45, 24, 14), (1.45, 0.3, base + 62, 10)))
+	save_building(svg, "fishing_house")
 
 
-ROCK_RAMP = ("#6D5F76", "#AB9A98", "#E4D3BF")
+ROCK_SHADOW = "#7E6F89"
+ROCK_MID = "#AC9C9E"
+ROCK_LIGHT = "#D3C2B2"
+ROCK_CREST = "#EBDDC9"
 
 
-def rock_color(amount):
-	amount = min(max(amount, 0.0), 1.0)
-	if amount < 0.5:
-		return blend(ROCK_RAMP[0], ROCK_RAMP[1], amount * 2)
-	return blend(ROCK_RAMP[1], ROCK_RAMP[2], amount * 2 - 1)
-
-
-def facet(svg, points, amount, rng, detail=True):
-	screen = [at(*p) for p in points]
-	color = rock_color(amount + rng.uniform(-0.05, 0.05))
-	svg.poly(screen, color, tone(color, -0.35), 1.5)
-	if not detail:
-		return
-	cx = sum(p[0] for p in screen) / len(screen)
-	cy = sum(p[1] for p in screen) / len(screen)
-	for _ in range(5):
-		x = cx + rng.uniform(-13, 13)
-		y = cy + rng.uniform(-11, 11)
-		svg.line([(x - 5, y + rng.uniform(-1, 1)), (x, y - 2), (x + 6, y)], tone(color, 0.35), 1.5, 0.75)
-		svg.line([(x - 4, y + 3), (x + 5, y + 2.5)], tone(color, -0.25), 1.4, 0.6)
-		svg.ellipse(x + rng.uniform(-9, 9), y + rng.uniform(-7, 9), 1.6, 1.2, tone(color, rng.choice((-0.3, 0.4))))
-
-
-def rock_mound(svg, rng):
-	face_v = 1.62
-	front = [(2.9, face_v + 0.45, 0), (2.62, face_v + 0.05, 0), (2.2, face_v, 0), (1.7, face_v, 0), (1.02, face_v, 0), (0.62, face_v + 0.06, 0), (0.24, face_v + 0.4, 0)]
-	brow = [(2.82, face_v + 0.62, 62), (2.55, face_v + 0.28, 108), (2.16, face_v + 0.14, 134), (1.66, face_v + 0.16, 140), (1.05, face_v + 0.14, 128), (0.66, face_v + 0.3, 96), (0.34, face_v + 0.6, 56)]
-	peaks = [(2.55, 2.45, 150), (1.9, 2.5, 196), (1.2, 2.4, 166), (0.62, 2.45, 112)]
-	back = [(2.9, 2.88, 0), (1.9, 2.95, 0), (0.9, 2.95, 0), (0.22, 2.8, 0)]
-	for i in range(len(back) - 1):
-		facet(svg, [back[i], back[i + 1], peaks[min(i + 1, 3)], peaks[i]], 0.4, rng)
-	facet(svg, [front[0], back[0], peaks[0], brow[1], brow[0]], 0.8, rng)
-	facet(svg, [brow[1], peaks[0], brow[2]], 0.9, rng)
-	facet(svg, [brow[2], peaks[0], peaks[1]], 0.72, rng)
-	facet(svg, [brow[2], peaks[1], brow[3]], 0.95, rng)
-	facet(svg, [brow[3], peaks[1], brow[4]], 0.78, rng)
-	facet(svg, [brow[4], peaks[1], peaks[2]], 0.55, rng)
-	facet(svg, [brow[4], peaks[2], brow[5]], 0.62, rng)
-	facet(svg, [brow[5], peaks[2], peaks[3]], 0.4, rng)
-	facet(svg, [brow[5], peaks[3], brow[6]], 0.32, rng)
-	facet(svg, [brow[6], peaks[3], back[3], front[6]], 0.14, rng)
-	shades = (0.86, 0.66, 0.56, 0.6, 0.44, 0.24)
-	for i, shade in enumerate(shades):
-		middle = ((front[i][0] + front[i + 1][0]) / 2, (front[i][1] + front[i + 1][1]) / 2 - 0.09, (brow[i][2] + brow[i + 1][2]) * 0.24)
-		facet(svg, [front[i], middle, brow[i]], shade + 0.12, rng)
-		facet(svg, [brow[i], middle, brow[i + 1]], shade, rng)
-		facet(svg, [front[i], front[i + 1], middle], shade - 0.16, rng)
-		facet(svg, [front[i + 1], brow[i + 1], middle], shade - 0.08, rng)
-	for u, v, h, width, height, cap in (
-		(2.5, 2.5, 108, 70, 58, None), (1.9, 2.5, 140, 70, 74, "grass"), (1.15, 2.42, 118, 74, 62, None),
-		(0.64, 2.45, 74, 58, 54, "grass"), (2.62, 2.02, 66, 62, 68, "grass"), (2.18, 1.86, 96, 58, 56, None),
-		(1.42, 1.9, 100, 66, 50, "grass"), (0.82, 1.98, 66, 60, 58, None), (0.46, 2.1, 18, 52, 56, "grass"),
-		(2.74, 2.2, 8, 46, 58, None), (2.46, 1.64, 0, 50, 76, None), (0.66, 1.66, 0, 46, 66, "grass"),
-		(0.3, 1.98, 0, 42, 40, None),
-	):
-		x, y = at(u, v, h)
-		crag(svg, x, y, width, height, rng, cap)
-	return face_v
+def facade(svg, face_v, rng):
+	front = [(2.62, 0), (2.56, 62), (2.34, 100), (2.02, 116), (1.66, 126), (1.3, 112), (0.96, 104), (0.72, 72), (0.62, 0)]
+	depth = 0.42
+	face = [(u, face_v, h) for u, h in front]
+	back = [(u, face_v + depth, h * 0.86 + 8 if h else 0) for u, h in front]
+	for i in range(1, len(front) - 2):
+		color = ROCK_CREST if front[i][0] > 1.6 else ROCK_LIGHT
+		svg.iso_poly([face[i], face[i + 1], back[i + 1], back[i]], color)
+	svg.iso_poly([face[7], face[8], back[8], back[7]], ROCK_SHADOW)
+	svg.iso_poly(face, ROCK_MID)
+	svg.iso_poly([face[0], face[1], face[2], (2.06, face_v, 66), (2.2, face_v, 0)], ROCK_LIGHT)
+	svg.iso_poly([face[2], face[3], (2.06, face_v, 66)], tone(ROCK_LIGHT, -0.06))
+	svg.iso_poly([face[6], face[7], face[8], (0.98, face_v, 0), (1.04, face_v, 70)], ROCK_SHADOW)
+	svg.line([at(*p) for p in face[1:8]], ROCK_CREST, 3.0)
+	for u, h, length in ((2.42, 46, 0.2), (2.3, 76, 0.16), (1.72, 108, 0.22), (1.14, 92, 0.14), (0.86, 40, 0.14)):
+		svg.iso_line([(u, face_v, h), (u - length * 0.5, face_v, h - 7), (u - length, face_v, h - 5)], tone(ROCK_SHADOW, -0.15), 2.0, 0.8)
+	outline = [at(*p) for p in [face[0], face[1], back[1], back[2], back[3], back[4], back[5], back[6], back[7], face[7], face[8]]]
+	svg.line(outline, "#55465E", 2.4)
+	for u, h, width in ((2.2, 104, 17), (1.0, 100, 15)):
+		x, y = at(u, face_v + 0.12, h)
+		if svg.winter:
+			snow_blob(svg, x, y, width + 3, 8)
+		else:
+			svg.blob([(x - width, y), (x - width * 0.4, y - 7), (x + width * 0.6, y - 5), (x + width, y + 2), (x, y + 5)], "#8CB568", "#547E4C", 1.4)
+	if svg.winter:
+		crest = [at(*p) for p in [back[2], back[3], back[4], back[5], back[6]]]
+		svg.line(crest, SNOW_LINE, 11)
+		svg.line(crest, SNOW_WHITE, 8)
 
 
 def timber(svg, a, b, thickness, color, rng):
@@ -918,14 +968,20 @@ def cut_blocks(svg, u, v, rng):
 		svg.line([(x - 6, y - 2), (x + 3, y + 1)], tone(color, -0.3), 1.2)
 
 
-def mine():
-	svg = Building(3, 380)
+def mine(winter=False):
+	svg = Building(3, 340)
+	svg.winter = winter
 	rng = seeded("mine")
 	ground_patch(svg, (1.5, 1.5), 1.45, "#BBA98F", rng, "#A8978A", 28)
-	contact_shadow(svg, 0.3, 2.75, 1.75, 2.8)
-	cast_shadow(svg, 0.3, 2.6, 1.8, 2.8, 0.34, 0.06)
-	face_v = rock_mound(svg, rng)
-	for u, v, r in ((2.72, 1.72, 14), (0.42, 1.72, 17), (0.22, 2.02, 12), (2.86, 2.0, 10), (0.66, 1.56, 8)):
+	face_v = 1.62
+	ground_decor(
+		svg, rng,
+		((2.86, 1.2), (0.14, 1.95), (2.0, 0.1), (0.14, 0.9)),
+		pebbles=((2.84, 0.3, 7), (0.14, 1.5, 6), (1.0, 0.16, 5), (2.3, 0.18, 6)),
+	)
+	contact_shadow(svg, 0.62, 2.62, face_v, face_v + 0.42)
+	facade(svg, face_v, rng)
+	for u, v, r in ((2.66, 1.56, 11), (0.6, 1.54, 9)):
 		rock_lump(svg, *at(u, v), r, rng)
 	portal(svg, face_v, rng)
 	rails(svg, 1.59, 0.14, face_v - 0.16, rng)
@@ -939,15 +995,56 @@ def mine():
 	svg.iso_line([(0.24, 0.34, 4), (0.24, 0.56, 18)], "#5E3626", 2.4)
 	timber(svg, (x + 30, y + 8), (x + 46, y - 30), 6, "#A56A43", rng)
 	svg.path(f"M{x + 32} {y - 34} Q{x + 50} {y - 40} {x + 60} {y - 20} Q{x + 46} {y - 30} {x + 32} {y - 34} Z", "#C9CFD6", INK, 2.0)
-	for u, v, r in ((2.84, 0.3, 7), (0.14, 1.5, 6), (1.0, 0.16, 5), (2.3, 0.18, 6)):
-		pebble(svg, *at(u, v), r, "#C2B8B0", rng)
-	for u, v in ((2.86, 1.2), (0.14, 1.95), (2.0, 0.1), (0.14, 0.9)):
-		tuft(svg, u, v, rng)
-	svg.save("buildings/mine/level_1.svg")
+	drifts(svg, ((2.34, 0.66, 51, 10), (2.5, 1.36, 28, 10), (0.4, 0.45, 22, 14), (0.62, 1.04, 30, 17), (1.59, 0.72, 46, 13), (2.3, 0.1, 0, 18), (0.1, 1.7, 0, 15)))
+	save_building(svg, "mine")
 
 
 def build_homestead():
-	mine()
-	cottage()
-	farm()
-	fishing_house()
+	for winter in (False, True):
+		mine(winter)
+		cottage(winter)
+		farm(winter)
+		fishing_house(winter)
+		for side in ("front", "back"):
+			jetty(side, winter)
+
+
+def jetty(side, winter=False):
+	rng = seeded(f"jetty_{side}")
+	u0, u1, v0, v1 = JETTY_PLANS[side]
+	outer = u0 if side == "front" else u1
+	svg = Building(2, 100)
+	svg.view = JETTY_VIEWS[side]
+	svg.winter = winter
+
+	def post(u, v, top):
+		x, y = at(u, v)
+		svg.ellipse(x, y + 2, 11, 4.5, "#F4FBFF", opacity=0.75)
+		svg.ellipse(x, y + 1, 7, 3, "#3F7FA6")
+		piling(svg, u, v, 0, top, 5.5, rng)
+	posts = [(outer, v0), (outer, v1)]
+	if side == "back":
+		for u, v in posts:
+			post(u, v, 24)
+	count = 6
+	step = (u1 - u0) / count
+	for i in range(count):
+		a, b = u0 + i * step, u0 + (i + 1) * step
+		far = (i + 0.5) / count
+		reach = 1 - far if side == "front" else far
+		height = JETTY_DECK - 6 * reach
+		color = tone("#C9996B", rng.uniform(-0.13, 0.1))
+		svg.iso_poly([(b - 0.008, v0, height - 5), (a + 0.008, v0, height - 5), (a + 0.008, v0, height), (b - 0.008, v0, height)], tone(color, -0.2), "#4E2F25", 1.2)
+		svg.iso_poly([(a + 0.008, v0, height - 5), (a + 0.008, v1, height - 5), (a + 0.008, v1, height), (a + 0.008, v0, height)], tone(color, -0.38), "#4E2F25", 1.2)
+		svg.iso_poly([(a + 0.008, v0, height), (b - 0.008, v0, height), (b - 0.008, v1, height), (a + 0.008, v1, height)], color, "#6E4430", 1.4)
+		svg.iso_line([(a + step * 0.3, v0 + 0.05, height), (a + step * 0.3, v1 - 0.05, height)], tone(color, 0.35), 1.2, 0.85)
+		for v in (v0 + 0.06, v1 - 0.06):
+			x, y = at(a + step * 0.55, v, height)
+			svg.circle(x, y, 1.3, "#5E3626")
+		if winter and i % 2 == 0:
+			x, y = at(a + step * 0.5, lerp(v0, v1, rng.uniform(0.25, 0.75)), height)
+			snow_blob(svg, x, y, 11, 4.5)
+	if side == "front":
+		for u, v in posts:
+			post(u, v, 22)
+	svg.save(f"world/jetty_{side}{'_winter' if winter else ''}.svg")

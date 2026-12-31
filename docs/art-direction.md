@@ -56,15 +56,71 @@ Os materiais são desenhados pelo gerador em coordenadas de face (parede, telhad
 - Telhado em fiadas de peças individuais, com borda espessa, beiral e sombra projetada na parede.
 - Base de pedra saliente, oclusão junto ao chão e sombra para sudeste em três camadas suaves.
 - Sem losango de contorno duro sob a edificação: o chão é uma mancha orgânica.
+- Grama, flores e pedrinhas do terreiro nunca são desenhadas sobre a edificação.
+
+## Árvores
+
+Três formas de copa (redonda, alta e pinheiro) com cachos de folhas em luz e sombra, tronco com casca e neve própria. A copa é cinza e recebe o tom da estação. As árvores usam escala 1,5 para poupar memória.
+
+## Inverno
+
+Cada edificação pode ter `level_<n>_winter.svg` ao lado de `level_<n>.svg`. O mapa carrega a versão de inverno só enquanto há neve e só das edificações colocadas.
 
 ## Rio
 
-O mapa desenha o rio a partir de um conjunto de células de água: `MapDefinition.water_cells` por padrão, ou `VillageMap.set_water_cells(cells)`. A borda do mapa conta como água.
+O mapa desenha o rio a partir de um conjunto de células de água: `MapDefinition.water_cells` por padrão, ou `VillageMap.set_water_cells(cells)`. Água que toca a borda do mapa continua para fora dele.
 
-`RiverShape` escolhe as peças pela máscara de vizinhos: margens retas, cantos externos arredondados e cantos internos. As margens norte e oeste mostram o barranco; as margens sul e leste mostram só a borda de grama. A terra mantém a própria cor e a grama recebe o tom da estação. As ondulações se movem apenas por posição e opacidade, sem redesenho.
+`RiverShape` contorna as células pelos pontos médios e suaviza a margem, de modo que um curso em diagonal vira uma curva. `RiverLayer` desenha a água, o barranco nas margens do fundo, a espuma e a franja de grama, que recebe o tom da estação. As ondulações se movem apenas por posição e opacidade, sem redesenho.
+
+## Cais
+
+Edificações em `VillageMap.waterfront_buildings` ganham um cais até a água do lado com mais células de água vizinhas. São dois desenhos (frente e fundo), espelhados para os outros dois lados.
 
 ## Montanha
 
 A montanha usa a mesma forma de interface: `VillageMap.set_mountain_cells(cells)`, preenchida por `MapDefinition.mountain_cells` quando o campo existir. Essas células bloqueiam construção e passagem.
 
-`MountainShape` monta um campo de altura com meia célula de resolução: a borda encosta no chão e a altura cresce para dentro. Cada célula é um `MountainTile` na camada ordenada das entidades, com facetas de luz, textura de rocha, rochedos pintados, pedras soltas na base e neve no inverno. Regiões com menos de duas células de largura ficam baixas.
+`MountainShape` monta um único campo de altura por maciço, com um ou dois picos, espigões radiais, um lado de luz e um de sombra. Cada célula é um `MountainTile` na camada ordenada das entidades. Pedras soltas e tufos ficam numa camada de chão, abaixo das edificações. A montanha só é redesenhada quando muda ou quando a neve entra ou sai.
+
+Edificações em `VillageMap.mountain_joined_buildings` (a mina) ao lado do maciço ganham um esporão de rocha na parte de trás do terreno delas. O esporão é só visual.
+
+## Entorno
+
+Fora do mapa o chão continua por `VillageMap.surround_cells` células, com árvores ao fundo e arbustos à frente, mais densos quanto mais longe.
+
+## Camadas e interiores
+
+Cada nível tem `level_<n>_back.svg` (piso, paredes de trás, móveis) e `level_<n>_front.svg` (fachada e telhado), na mesma tela e âncora (1,5x em 3x3, 1,25x nos maiores). A frente fica quase transparente quando o prédio é selecionado ou a câmera passa de `reveal_zoom`. Portas têm 98 px de altura e paredes 116 px, pensadas para moradores em escala 0,7.
+
+`assets/buildings/interiors.json` é gerado junto com a arte: `front_rect`, `door_point`, `work_points` e `rest_points` em coordenadas da área ocupada (x e y a partir da célula do prédio). Cada ponto de descanso indica o travesseiro, a altura (`height`) e o lado dos pés (`feet`).
+
+Campos opcionais lidos quando existem: `art_path` no nível (caminho sem sufixo, por exemplo `res://assets/buildings/house/level_1`). Sem ele, vale o caminho da textura atual. Um prédio sem camadas, ou com área diferente da arte, continua desenhado pela textura única.
+
+A fazenda troca a camada de trás conforme a estação (`_spring`, `_summer`, outono sem sufixo, `_winter`).
+
+## Cercas e chão
+
+Cercas da frente são dados (`fences` em `interiors.json`) montados com o painel `stage/fence`, à frente dos moradores e sem esmaecer. Os prédios não desenham grama própria: o chão segue a cor da estação.
+
+## Etapas da obra
+
+Lote, fundação e estrutura são montados em jogo por `StagePlan` com peças de `assets/world/stage`. A etapa de paredes é própria de cada prédio (`level_<n>_walls.svg`). Melhorias mostram o prédio atual com o andaime.
+
+## Tipos de árvore
+
+Seis estilos em `src/presentation/map/trees`: carvalho, pinheiro, bétula, bordo, salgueiro e palmeira, cada um com tronco, copa, neve, muda e cores por estação. O campo opcional é `tree_kind` no estado da árvore. Sem ele, a árvore recebe um tipo da mistura `mixed_tree_kinds` (palmeira junto à praia). Pinheiros e palmeiras ficam verdes no outono.
+
+## Litoral
+
+Mar e praia vêm dos campos opcionais `sea_cells` e `beach_cells` do mapa, ou de `set_coast_cells`. O mar bloqueia construção; a praia não. O rio entra uma célula no mar para formar a foz.
+
+## Memória de textura
+
+Orçamento para `assets/buildings` e `assets/world` carregados ao mesmo tempo: 96 MB, contados como o contador de memória de vídeo do motor, que acrescenta um terço aos pixels mesmo sem mipmaps. `tests/unit/test_texture_budget.gd` cobra o orçamento.
+
+- Camadas, paredes e peças de obra são recortadas pelo conteúdo. `assets/crops.json` guarda o deslocamento e o tamanho da tela inteira, e o jogo remonta a tela com `AtlasTexture`.
+- 3x3 é desenhado a 1,5x; 4x4 e 6x6 a 1,25x.
+- Lote, fundação, estrutura e andaime são montados com peças de uma célula em `assets/world/stage`, iguais para todos os tamanhos.
+- Só o nível em uso é carregado, desde que os dados não referenciem a textura do nível.
+
+Orçamento por nível (frente e fundo): 3x3 3,0 MB, 4x4 3,0 MB, 6x6 4,2 MB.
