@@ -9,6 +9,7 @@ signal building_focus_requested(building_id: int)
 signal selection_cleared
 
 const THEME_PATH := "res://src/presentation/interface/theme/ember_theme.tres"
+const DRAWER_SHIFT := Vector2(Motion.PANEL_SHIFT, 0)
 const BUILDING := &"building"
 const RESOURCE := &"resource"
 const SUMMARY_MINIMUM_MS := 60000
@@ -18,14 +19,15 @@ var session: VillageSession
 var root: Control
 var safe_area: SafeAreaContainer
 var hud: Hud
-var population_panel: PopulationPanel
+var overview_panel: OverviewPanel
 var build_panel: BuildPanel
 var building_panel: BuildingPanel
-var works_panel: WorksPanel
 var resource_panel: ResourcePanel
 var settings_panel: SettingsPanel
 var placement_bar: PlacementBar
 var toasts: ToastArea
+var guide: GuideCard
+var bubble: InfoBubble
 var confirm_dialog: ConfirmDialog
 var summary_dialog: OfflineSummaryDialog
 var problem_dialog: SaveProblemDialog
@@ -50,6 +52,7 @@ func _ready() -> void:
 	if session.status == VillageSession.Status.NOT_STARTED:
 		session.start()
 	_on_status_changed(session.status)
+	Motion.is_reduced = session.get_flag(SettingsPanel.REDUCED_MOTION)
 	_show_unseen_summary()
 	if session.was_recovered_from_backup:
 		toasts.push(UiText.translate("toast.recovered"))
@@ -60,10 +63,22 @@ func open_panel(panel: StringName) -> void:
 	if not _panels.has(panel) or session.simulation == null:
 		return
 	cancel_placement()
-	for id: StringName in _panels:
-		_panels[id].visible = id == panel
+	bubble.close()
+	var target := _panels[panel]
+	var was_open := target.visible
+	for other: SidePanel in _panels.values():
+		other.visible = other == target
 	_open_panel = panel
-	_panels[panel].refresh()
+	if panel == Hud.VILLAGERS:
+		overview_panel.show_page(OverviewPanel.JOBS)
+	elif panel == Hud.VILLAGE:
+		overview_panel.show_page(OverviewPanel.SUMMARY)
+	elif panel == Hud.BUILD:
+		build_panel.show_category_list()
+	target.refresh()
+	_refresh_guide()
+	if not was_open:
+		Motion.reveal(target, DRAWER_SHIFT)
 
 
 func toggle_panel(panel: StringName) -> void:
@@ -74,11 +89,13 @@ func toggle_panel(panel: StringName) -> void:
 
 
 func close_panels() -> void:
+	bubble.close()
 	if _open_panel == &"":
 		return
 	var was_building := _open_panel == BUILDING
 	_panels[_open_panel].visible = false
 	_open_panel = &""
+	_refresh_guide()
 	if was_building:
 		selection_cleared.emit()
 
@@ -94,6 +111,30 @@ func open_building(building_id: int) -> void:
 	building_panel.show_building(building_id)
 
 
+func explain(anchor: Control, entry: Dictionary) -> void:
+	var route: Dictionary = entry.get("route", {})
+	var action := Callable()
+	if not route.is_empty() and not (route.get("kind") == UiContent.ROUTE_BUILDING and route.get("target") == &""):
+		action = func() -> void: follow(route)
+	bubble.show_for(anchor, entry, action)
+
+
+func follow(route: Dictionary) -> void:
+	if session.simulation == null or route.is_empty():
+		return
+	bubble.close()
+	match route["kind"]:
+		UiContent.ROUTE_BUILD:
+			open_panel(Hud.BUILD)
+			build_panel.show_category(route["target"])
+		UiContent.ROUTE_JOBS:
+			open_panel(Hud.VILLAGERS)
+		UiContent.ROUTE_RESOURCE:
+			open_resource(route["target"])
+		UiContent.ROUTE_BUILDING:
+			_follow_building(route["target"])
+
+
 func open_resource(resource_id: StringName) -> void:
 	open_panel(RESOURCE)
 	resource_panel.show_resource(resource_id)
@@ -105,6 +146,7 @@ func begin_placement(definition_id: StringName) -> void:
 	placement_bar.refresh(session.catalog)
 	placement_bar.visible = true
 	hud.toolbar.visible = false
+	_refresh_guide()
 	placement_requested.emit(definition_id)
 
 
@@ -155,6 +197,8 @@ func describe_result(result: CommandResult) -> String:
 func go_back() -> void:
 	if session.status != VillageSession.Status.RUNNING:
 		_quit()
+	elif bubble.visible:
+		bubble.close()
 	elif confirm_dialog.visible:
 		confirm_dialog.close()
 	elif summary_dialog.visible:
@@ -171,6 +215,7 @@ func refresh() -> void:
 	if session.simulation == null:
 		return
 	hud.refresh()
+	_refresh_guide()
 	if _open_panel != &"":
 		_panels[_open_panel].refresh()
 
@@ -204,10 +249,11 @@ func _build_tree() -> void:
 	hud = Hud.new()
 	hud.bind(session)
 	hud.panel_requested.connect(toggle_panel)
-	hud.resource_selected.connect(open_resource)
 	stage.add_child(hud)
 	_build_panels(stage)
 	_build_overlays(stage)
+	bubble = InfoBubble.new()
+	stage.add_child(bubble)
 	_refresh_timer = Timer.new()
 	_refresh_timer.wait_time = UiMetrics.REFRESH_INTERVAL_SECONDS
 	_refresh_timer.autostart = true
@@ -216,32 +262,31 @@ func _build_tree() -> void:
 
 
 func _build_panels(stage: Control) -> void:
-	population_panel = PopulationPanel.new()
+	overview_panel = OverviewPanel.new()
 	build_panel = BuildPanel.new()
 	building_panel = BuildingPanel.new()
-	works_panel = WorksPanel.new()
 	resource_panel = ResourcePanel.new()
 	settings_panel = SettingsPanel.new()
 	_panels = {
-		Hud.POPULATION: population_panel,
+		Hud.VILLAGERS: overview_panel,
+		Hud.VILLAGE: overview_panel,
 		Hud.BUILD: build_panel,
 		BUILDING: building_panel,
-		Hud.WORKS: works_panel,
 		RESOURCE: resource_panel,
 		Hud.SETTINGS: settings_panel,
 	}
-	for panel: SidePanel in _panels.values():
+	for panel: SidePanel in [overview_panel, build_panel, building_panel, resource_panel, settings_panel]:
 		panel.bind(session)
 		panel.visible = false
 		panel.anchor_left = 1.0
 		panel.anchor_right = 1.0
 		panel.anchor_bottom = 1.0
 		panel.offset_left = -UiMetrics.DRAWER_WIDTH
-		panel.offset_top = UiMetrics.TOP_BAR_HEIGHT + UiMetrics.SCREEN_MARGIN
 		panel.close_requested.connect(close_panels)
 		stage.add_child(panel)
 	build_panel.placement_requested.connect(begin_placement)
-	works_panel.building_selected.connect(_on_building_selected)
+	overview_panel.building_selected.connect(_on_building_selected)
+	settings_panel.preferences_changed.connect(_refresh_guide)
 
 
 func _build_overlays(stage: Control) -> void:
@@ -252,12 +297,19 @@ func _build_overlays(stage: Control) -> void:
 	placement_bar.cancel_pressed.connect(cancel_placement)
 	placement_bar.confirm_pressed.connect(func() -> void: placement_accepted.emit())
 	stage.add_child(placement_bar)
+	var notices := UiBuild.column()
+	notices.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	notices.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	notices.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	notices.offset_top = UiMetrics.TOP_BAR_HEIGHT + UiMetrics.SCREEN_MARGIN
+	stage.add_child(notices)
+	guide = GuideCard.new()
+	guide.follow_requested.connect(follow)
+	guide.dismissed.connect(_dismiss_guide)
+	notices.add_child(guide)
 	toasts = ToastArea.new()
-	toasts.anchor_right = 1.0
-	toasts.offset_left = UiMetrics.SIDE_COLUMN_WIDTH + UiMetrics.LARGE_GAP
-	toasts.offset_right = -(UiMetrics.DRAWER_WIDTH + UiMetrics.LARGE_GAP)
-	toasts.offset_top = UiMetrics.TOP_BAR_HEIGHT + UiMetrics.SCREEN_MARGIN
-	stage.add_child(toasts)
+	toasts.custom_minimum_size.x = UiMetrics.GUIDE_WIDTH
+	notices.add_child(toasts)
 	confirm_dialog = ConfirmDialog.new()
 	summary_dialog = OfflineSummaryDialog.new()
 	problem_dialog = SaveProblemDialog.new()
@@ -284,6 +336,7 @@ func _end_placement() -> void:
 	placement_bar.definition_id = &""
 	placement_bar.visible = false
 	hud.toolbar.visible = true
+	_refresh_guide()
 
 
 func _quit() -> void:
@@ -305,6 +358,29 @@ func _on_status_changed(status: VillageSession.Status) -> void:
 	else:
 		catch_up_overlay.close()
 	refresh()
+
+
+func _follow_building(definition_id: StringName) -> void:
+	for building in session.simulation.state.buildings:
+		if building.definition_id == definition_id:
+			open_building(building.id)
+			building_focus_requested.emit(building.id)
+			return
+	if session.catalog.get_building(definition_id) != null:
+		open_panel(Hud.BUILD)
+		build_panel.show_detail(definition_id)
+
+
+func _refresh_guide() -> void:
+	if guide == null or session.simulation == null:
+		return
+	var is_quiet := _open_panel != &"" or is_placing() or session.get_flag(SettingsPanel.GUIDE_DISMISSED)
+	guide.show_step({} if is_quiet else UiContent.guide_step(session.simulation))
+
+
+func _dismiss_guide() -> void:
+	session.set_flag(SettingsPanel.GUIDE_DISMISSED, true)
+	_refresh_guide()
 
 
 func _on_village_opened(_simulation: VillageSimulation) -> void:
@@ -395,6 +471,7 @@ func _is_notice_due(key: String, at_ms: int) -> bool:
 
 func _on_locale_changed() -> void:
 	toasts.clear()
+	bubble.close()
 	if session.status == VillageSession.Status.NEEDS_DECISION:
 		problem_dialog.refresh()
 	if session.simulation == null:

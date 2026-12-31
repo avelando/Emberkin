@@ -5,8 +5,11 @@ signal close_requested
 
 var session: VillageSession
 var body: VBoxContainer
+var header: VBoxContainer
+var close_button: Button
+var back_button: Button
+var footer: VBoxContainer
 var _title: Label
-var _close: Button
 var _scroll: ScrollContainer
 
 
@@ -15,15 +18,19 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var layout := UiBuild.column()
 	add_child(layout)
-	var header := UiBuild.row()
-	layout.add_child(header)
+	var title_row := UiBuild.row()
+	layout.add_child(title_row)
+	back_button = UiBuild.icon_button(UiIcons.interface(&"back"))
+	back_button.visible = false
+	title_row.add_child(back_button)
 	_title = UiBuild.label(EmberTheme.TITLE, true)
 	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	header.add_child(_title)
-	_close = UiBuild.button()
-	_close.text = "✕"
-	_close.pressed.connect(func() -> void: close_requested.emit())
-	header.add_child(_close)
+	title_row.add_child(_title)
+	close_button = UiBuild.icon_button(UiIcons.interface(&"close"))
+	close_button.pressed.connect(func() -> void: close_requested.emit())
+	title_row.add_child(close_button)
+	header = UiBuild.column()
+	layout.add_child(header)
 	_scroll = ScrollContainer.new()
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -36,6 +43,9 @@ func _init() -> void:
 	_scroll.add_child(gutter)
 	body = UiBuild.column(UiMetrics.GAP + UiMetrics.SMALL_GAP)
 	gutter.add_child(body)
+	footer = UiBuild.column()
+	footer.visible = false
+	layout.add_child(footer)
 
 
 func bind(village_session: VillageSession) -> void:
@@ -43,7 +53,7 @@ func bind(village_session: VillageSession) -> void:
 
 
 func refresh() -> void:
-	_close.tooltip_text = UiText.translate("panel.close")
+	close_button.tooltip_text = UiText.translate("panel.close")
 
 
 func set_title(text: String) -> void:

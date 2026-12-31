@@ -108,7 +108,7 @@ func _on_building_focus_requested(building_id: int) -> void:
 
 func _on_villager_selected(villager_id: int) -> void:
 	director.greet(villager_id)
-	interface.open_panel(Hud.POPULATION)
+	interface.open_panel(Hud.VILLAGERS)
 
 
 func _on_ground_tapped(cell: Vector2i) -> void:

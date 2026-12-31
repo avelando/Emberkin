@@ -42,6 +42,8 @@ func _run() -> void:
 	scene.interface.cancel_placement()
 	scene.interface.open_building(3)
 	await _capture("panel")
+	scene.interface.open_panel(Hud.BUILD)
+	await _capture("build")
 	scene.interface.close_panels()
 	for index in CATALOG.seasons.size():
 		scene.map.set_season(CATALOG.seasons[index], true)

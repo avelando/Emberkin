@@ -17,6 +17,38 @@ static func button(variation: StringName = &"") -> Button:
 	node.custom_minimum_size = Vector2(UiMetrics.TOUCH_TARGET, UiMetrics.TOUCH_TARGET)
 	node.mouse_filter = Control.MOUSE_FILTER_PASS
 	node.focus_mode = Control.FOCUS_NONE
+	Motion.add_press_feedback(node)
+	return node
+
+
+static func set_icon(node: Button, icon: Texture2D, width: int = UiMetrics.ICON_ACTION, is_stacked: bool = true) -> void:
+	node.icon = icon
+	node.add_theme_constant_override(&"icon_max_width", width)
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	node.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER if is_stacked else HORIZONTAL_ALIGNMENT_LEFT
+	node.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	if is_stacked:
+		caption(node, node.text)
+
+
+static func caption(node: Button, text: String) -> void:
+	node.text = text
+	node.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER if text.is_empty() else VERTICAL_ALIGNMENT_TOP
+
+
+static func icon_button(icon: Texture2D, variation: StringName = &"", is_stacked: bool = true) -> Button:
+	var node := button(variation)
+	set_icon(node, icon, UiMetrics.ICON_ACTION, is_stacked)
+	return node
+
+
+static func picture(height: int) -> TextureRect:
+	var node := TextureRect.new()
+	node.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	node.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	node.custom_minimum_size = Vector2(height, height)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	node.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return node
 
 

@@ -7,6 +7,7 @@ signal confirm_pressed
 var cancel_button: Button
 var confirm_button: Button
 var definition_id: StringName = &""
+var _picture: TextureRect
 var _prompt: Label
 
 
@@ -15,13 +16,16 @@ func _init() -> void:
 	visible = false
 	var layout := UiBuild.row(UiMetrics.LARGE_GAP)
 	add_child(layout)
-	_prompt = UiBuild.label(EmberTheme.HEADING)
-	_prompt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_picture = UiBuild.picture(UiMetrics.TOUCH_TARGET)
+	layout.add_child(_picture)
+	_prompt = UiBuild.label(EmberTheme.HEADING, true)
+	_prompt.custom_minimum_size.x = UiMetrics.BUBBLE_WIDTH
+	_prompt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	layout.add_child(_prompt)
-	cancel_button = UiBuild.button()
+	cancel_button = UiBuild.icon_button(UiIcons.interface(&"cancel"))
 	cancel_button.pressed.connect(func() -> void: cancel_pressed.emit())
 	layout.add_child(cancel_button)
-	confirm_button = UiBuild.button(EmberTheme.PRIMARY)
+	confirm_button = UiBuild.icon_button(UiIcons.interface(&"confirm"), EmberTheme.PRIMARY)
 	confirm_button.pressed.connect(func() -> void: confirm_pressed.emit())
 	layout.add_child(confirm_button)
 
@@ -29,9 +33,11 @@ func _init() -> void:
 func refresh(catalog: GameCatalog) -> void:
 	if definition_id == &"":
 		return
+	_picture.texture = catalog.get_building(definition_id).get_level(1).texture
+	_picture.visible = _picture.texture != null
 	_prompt.text = UiText.translate("placement.prompt", {"name": UiText.building_name(catalog, definition_id)})
-	cancel_button.text = UiText.translate("placement.cancel")
-	confirm_button.text = UiText.translate("placement.confirm")
+	UiBuild.caption(cancel_button, UiText.translate("placement.cancel"))
+	UiBuild.caption(confirm_button, UiText.translate("placement.confirm"))
 
 
 func show_validity(is_valid: bool, reason: String) -> void:

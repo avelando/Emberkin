@@ -1,41 +1,35 @@
-class_name SeasonCard
-extends PanelContainer
+class_name SeasonChip
+extends IconStat
 
-var _title: Label
 var _progress: ProgressBar
-var _next: Label
-var _preview: Label
 
 
 func _init() -> void:
-	theme_type_variation = EmberTheme.HUD_CARD
-	custom_minimum_size.x = UiMetrics.SEASON_CARD_WIDTH
-	var layout := UiBuild.column(0)
-	layout.alignment = BoxContainer.ALIGNMENT_CENTER
-	add_child(layout)
-	_title = UiBuild.label(EmberTheme.HEADING)
+	super(false, UiMetrics.ICON_CHIP, EmberTheme.CHIP)
+	custom_minimum_size.x = UiMetrics.SEASON_WIDTH
 	_progress = UiBuild.progress()
-	_next = UiBuild.label(EmberTheme.SMALL)
-	_preview = UiBuild.label(EmberTheme.SMALL)
-	for node: Control in [_title, _progress, _next, _preview]:
-		layout.add_child(node)
+	_progress.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	_progress.offset_left = UiMetrics.LARGE_GAP
+	_progress.offset_right = -UiMetrics.LARGE_GAP
+	_progress.offset_top = -UiMetrics.PROGRESS_HEIGHT - UiMetrics.GAP
+	_progress.offset_bottom = -UiMetrics.GAP
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_progress)
 
 
 func refresh(simulation: VillageSimulation) -> void:
 	var season := simulation.get_season()
 	var next := simulation.get_next_season()
 	var remaining := simulation.get_season_remaining_ms()
-	_title.text = "%s · %s" % [UiText.translate(season.name_key), UiText.translate("hud.year", {"year": simulation.state.year})]
 	_progress.value = 1.0 - float(remaining) / float(season.duration_seconds * UiText.MILLISECONDS_PER_SECOND)
-	_next.text = UiText.translate("hud.next_season", {
-		"season": UiText.translate(next.name_key),
+	var values := {
+		"season": UiText.translate(season.name_key),
+		"year": simulation.state.year,
+		"next": UiText.translate(next.name_key),
 		"time": UiText.duration(remaining),
-	})
-	_preview.text = UiText.translate(_preview_key(season, next))
-
-
-func get_lines() -> PackedStringArray:
-	return [_title.text, _next.text, _preview.text]
+		"preview": UiText.translate(_preview_key(season, next)),
+	}
+	show_entry(UiEntries.make(season.id, UiIcons.interface(season.id), UiText.translate(season.name_key), "info.season", values))
 
 
 func get_progress() -> float:

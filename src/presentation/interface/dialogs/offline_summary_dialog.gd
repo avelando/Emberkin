@@ -2,8 +2,8 @@ class_name OfflineSummaryDialog
 extends ModalDialog
 
 var continue_button: Button
-var gains: AmountChips
-var losses: AmountChips
+var gains: StatStrip
+var losses: StatStrip
 var _lines: VBoxContainer
 var _resources_title: Label
 var _events: VBoxContainer
@@ -20,13 +20,14 @@ func _init() -> void:
 	var changes := UiBuild.column()
 	card.add_child(changes)
 	_resources_title = UiBuild.label(EmberTheme.HEADING, true)
-	gains = AmountChips.new()
-	losses = AmountChips.new()
+	gains = StatStrip.new()
+	losses = StatStrip.new()
 	for node: Control in [_resources_title, gains, losses]:
 		changes.add_child(node)
 	_events = UiBuild.column(UiMetrics.SMALL_GAP)
 	body.add_child(_events)
 	continue_button = add_button(EmberTheme.PRIMARY)
+	UiBuild.set_icon(continue_button, UiIcons.interface(&"confirm"), UiMetrics.ICON_STAT, false)
 	continue_button.pressed.connect(close)
 
 
@@ -55,10 +56,8 @@ func refresh(simulation: VillageSimulation) -> void:
 		else:
 			lost[resource_id] = -difference
 	_resources_title.text = UiText.translate("offline.no_changes" if gained.is_empty() and lost.is_empty() else "offline.resources")
-	gains.show_amounts(simulation.catalog, gained, {}, "+")
-	gains.visible = not gained.is_empty()
-	losses.show_amounts(simulation.catalog, lost, {}, "−")
-	losses.visible = not lost.is_empty()
+	gains.show_entries(UiEntries.amounts(simulation.catalog, gained, "+"))
+	losses.show_entries(UiEntries.amounts(simulation.catalog, lost, "−"))
 	UiBuild.set_lines(_events, _describe_events(simulation), &"")
 
 
