@@ -85,3 +85,76 @@ func test_profession_change_mid_production_keeps_progress() -> void:
 	simulation.advance(30_000)
 	assert_true(simulation.get_production_progress(farm.id) > progress, "progress resumes")
 	assert_valid(simulation, "mid production")
+
+
+func _counts(simulation: VillageSimulation, buildings: Array) -> Array:
+	return buildings.map(func(building: BuildingState) -> int: return simulation.get_workers(building.id).size())
+
+
+func _posts(simulation: VillageSimulation) -> Array:
+	return simulation.state.villagers.map(func(villager: VillagerState) -> int: return villager.workplace_id)
+
+
+func test_people_of_a_profession_spread_evenly_and_stay_put() -> void:
+	var simulation := new_simulation()
+	var farm := spawn(simulation, &"farm")
+	assert_ok(simulation.set_profession_count(&"farmer", 5), "farmers")
+	assert_equal(_counts(simulation, [farm]), [4], "one farm")
+	var orchard := spawn(simulation, &"orchard")
+	assert_equal(_counts(simulation, [farm, orchard]), [3, 2], "the new orchard receives people, ties by identifier")
+	var settled := _posts(simulation)
+	normalize(simulation)
+	normalize(simulation)
+	assert_equal(_posts(simulation), settled, "a settled village does not shuffle")
+	assert_ok(simulation.set_profession_count(&"farmer", 8), "more")
+	assert_equal(_counts(simulation, [farm, orchard]), [4, 4], "full")
+	assert_ok(simulation.set_profession_count(&"farmer", 1), "fewer")
+	assert_equal(_counts(simulation, [farm, orchard]).reduce(func(sum: int, value: int) -> int: return sum + value), 1, "one left")
+	assert_valid(simulation, "spread")
+
+
+func test_as_few_people_as_possible_move() -> void:
+	var simulation := new_simulation()
+	var first := spawn(simulation, &"farm")
+	var second := spawn(simulation, &"farm")
+	assert_ok(simulation.set_profession_count(&"farmer", 5), "farmers")
+	assert_ok(simulation.set_building_enabled(first.id, false), "pause")
+	assert_equal(_counts(simulation, [first, second]), [0, 4], "pauses win")
+	var before := _posts(simulation)
+	assert_ok(simulation.set_building_enabled(first.id, true), "resume")
+	assert_equal(_counts(simulation, [first, second]), [2, 3], "the larger share stays where it is")
+	var moved := 0
+	for index in before.size():
+		moved += int(before[index] == second.id and _posts(simulation)[index] != second.id)
+	assert_equal(moved, 1, "one of the working farmers moved")
+
+
+func test_a_resting_orchard_lends_its_people_and_takes_them_back() -> void:
+	var simulation := new_simulation()
+	var farm := spawn(simulation, &"farm")
+	var orchard := spawn(simulation, &"orchard")
+	assert_ok(simulation.set_profession_count(&"farmer", 4), "farmers")
+	simulation.advance(MINUTE / 2)
+	var recipe := orchard.active_recipe_id
+	var work := orchard.work_done
+	assert_true(recipe != &"" and work > 0, "picking")
+	simulation.state.season_index = 2
+	simulation.state.season_elapsed_ms = catalog.seasons[2].duration_seconds * 1000 - 1000
+	simulation.advance(1000)
+	assert_equal(_counts(simulation, [farm, orchard]), [4, 0], "winter")
+	var frozen := orchard.work_done
+	simulation.advance(catalog.seasons[3].duration_seconds * 1000 - 1000)
+	assert_equal([orchard.active_recipe_id, orchard.work_done], [recipe, frozen], "the job waits")
+	simulation.advance(1000)
+	assert_equal(_counts(simulation, [farm, orchard]), [2, 2], "spring")
+	assert_valid(simulation, "seasons")
+
+
+func test_surplus_people_wait_in_a_resting_building() -> void:
+	var simulation := new_simulation()
+	simulation.state.season_index = 3
+	var farm := spawn(simulation, &"farm")
+	var orchard := spawn(simulation, &"orchard")
+	assert_ok(simulation.set_profession_count(&"farmer", 6), "farmers")
+	assert_equal(_counts(simulation, [farm, orchard]), [4, 2], "no other post")
+	assert_valid(simulation, "surplus")

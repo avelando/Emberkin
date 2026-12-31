@@ -18,6 +18,7 @@ var food_ids: Array[StringName] = []
 
 var _buildings: Dictionary[StringName, BuildingDefinition] = {}
 var _recipes: Dictionary[StringName, RecipeDefinition] = {}
+var _resources: Dictionary[StringName, ResourceDefinition] = {}
 
 
 func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
@@ -27,6 +28,8 @@ func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
 		_buildings[building.id] = building
 	for recipe in catalog.recipes:
 		_recipes[recipe.id] = recipe
+	for resource in catalog.resources:
+		_resources[resource.id] = resource
 	for resource in catalog.get_resources_in(FOOD):
 		food_ids.append(resource.id)
 
@@ -45,6 +48,10 @@ func get_building_definition(definition_id: StringName) -> BuildingDefinition:
 
 func get_recipe(recipe_id: StringName) -> RecipeDefinition:
 	return _recipes.get(recipe_id)
+
+
+func get_resource(resource_id: StringName) -> ResourceDefinition:
+	return _resources.get(resource_id)
 
 
 func get_food_output(recipe: RecipeDefinition) -> StringName:

@@ -180,18 +180,6 @@ func get_service_workers(definition_id: StringName) -> int:
 	return ceili(float(get_population()) / float(per_worker))
 
 
-func pause_surplus(definition_id: StringName, workers: int) -> void:
-	var covered := 0
-	for building in find_buildings(definition_id):
-		if building.level == 0:
-			continue
-		var wanted := covered < workers
-		if building.is_enabled != wanted:
-			simulation.set_building_enabled(building.id, wanted)
-		if wanted:
-			covered += simulation.catalog.get_building(definition_id).get_level(building.level).worker_slots
-
-
 func get_need_severity(need_id: StringName) -> int:
 	for need in simulation.get_needs():
 		if need["id"] == need_id:

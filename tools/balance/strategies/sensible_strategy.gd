@@ -59,7 +59,7 @@ func _plan_construction() -> void:
 			actions.place(definition_id)
 	if actions.count_sites() >= 2 or actions.count(&"farm") == 0 or actions.count(&"lumber_hut") == 0:
 		return
-	if _decisions % 3 == 0 and actions.get_need_severity(&"food") < 1 and _upgrade_something():
+	if _decisions % 2 == 0 and actions.get_need_severity(&"food") < 1 and _upgrade_something():
 		return
 	if _needs_house():
 		actions.place(&"house")
@@ -136,7 +136,6 @@ func _upgrade_something() -> bool:
 func _staff() -> void:
 	var pickers := _pickers if actions.count(&"orchard") > 0 and not actions.simulation.get_season().requires_winter_clothes else 0
 	var targets := {actions.BUILDER: mini(actions.get_builder_demand(), 6)}
-	actions.pause_surplus(&"farm", _farmers)
 	targets[actions.FARMER] = mini(_farmers + pickers, actions.get_slots(actions.FARMER, false))
 	targets[actions.FISHER] = mini(_fishers, actions.get_slots(actions.FISHER, false))
 	targets[actions.LUMBERJACK] = mini(_lumberjacks, actions.get_slots(actions.LUMBERJACK, false))

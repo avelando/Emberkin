@@ -157,7 +157,6 @@ func _staff() -> void:
 	var grain_farmers := _count_grain_farmers_wanted()
 	if _wants_fiber_farm():
 		grain_farmers += actions.simulation.catalog.get_building(&"farm").get_level(maxi(1, actions.get_best_level(&"farm"))).worker_slots
-	actions.pause_surplus(&"farm", grain_farmers)
 	targets[actions.FARMER] = mini(grain_farmers + _count_pickers_wanted(), actions.get_slots(actions.FARMER, false))
 	targets[actions.FISHER] = mini(_count_fishers_wanted(), actions.get_slots(actions.FISHER, false))
 	for definition_id: StringName in [&"bandstand", &"healer_hut"]:

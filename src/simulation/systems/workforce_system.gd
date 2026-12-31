@@ -53,15 +53,43 @@ func set_profession_count(profession_id: StringName, count: int) -> CommandResul
 	return CommandResult.success()
 
 
+func is_productive(building: BuildingState) -> bool:
+	if building.active_recipe_id != &"":
+		return _is_in_season(building.active_recipe_id)
+	var allowed := _context.get_level_definition(building).recipe_ids
+	if building.selected_recipe_id != &"" and allowed.has(building.selected_recipe_id):
+		return _is_in_season(building.selected_recipe_id)
+	return allowed.is_empty() or allowed.any(_is_in_season)
+
+
 func reconcile() -> void:
 	var builder_id := SimulationContext.BUILDER_PROFESSION
-	var free_production: Dictionary[int, int] = {}
 	var post_professions: Dictionary[int, StringName] = {}
+	var posts: Dictionary[StringName, Array] = {}
 	for building in _context.state.buildings:
-		var slots := get_production_slots(building)
-		if slots > 0:
-			free_production[building.id] = slots
-			post_professions[building.id] = _context.get_building_definition(building.definition_id).profession_id
+		if get_production_slots(building) > 0:
+			var profession_id := _context.get_building_definition(building.definition_id).profession_id
+			post_professions[building.id] = profession_id
+			if not posts.has(profession_id):
+				posts[profession_id] = []
+			posts[profession_id].append(building)
+	var workers: Dictionary[StringName, int] = {}
+	var held: Dictionary[int, int] = {}
+	for villager in _context.state.villagers:
+		if villager.profession_id == builder_id:
+			continue
+		workers[villager.profession_id] = workers.get(villager.profession_id, 0) + 1
+		if post_professions.get(villager.workplace_id) == villager.profession_id:
+			held[villager.workplace_id] = held.get(villager.workplace_id, 0) + 1
+	var free_production: Dictionary[int, int] = {}
+	for profession_id in posts:
+		var remaining: int = workers.get(profession_id, 0)
+		var productive: Array[BuildingState] = []
+		var resting: Array[BuildingState] = []
+		for building: BuildingState in posts[profession_id]:
+			(productive if is_productive(building) else resting).append(building)
+		remaining -= _spread(productive, remaining, held, free_production)
+		_spread(resting, remaining, held, free_production)
 	var free_building: Dictionary[int, int] = {}
 	for building in _get_active_sites():
 		free_building[building.id] = get_builder_slots(building)
@@ -79,11 +107,49 @@ func reconcile() -> void:
 	for villager in waiting:
 		var builds := villager.profession_id == builder_id
 		var free := free_building if builds else free_production
-		for post: int in free:
-			if free[post] > 0 and (builds or post_professions[post] == villager.profession_id):
+		for post: int in (free_building if builds else post_professions):
+			if free.get(post, 0) > 0 and (builds or post_professions[post] == villager.profession_id):
 				free[post] -= 1
 				villager.workplace_id = post
 				break
+
+
+func _spread(buildings: Array[BuildingState], available: int, held: Dictionary[int, int], targets: Dictionary[int, int]) -> int:
+	var slots: Dictionary[int, int] = {}
+	var total := 0
+	var deepest := 0
+	for building in buildings:
+		slots[building.id] = get_production_slots(building)
+		total += slots[building.id]
+		deepest = maxi(deepest, slots[building.id])
+	var placed := mini(available, total)
+	var level := 0
+	while level < deepest and _count_up_to(slots, level + 1) <= placed:
+		level += 1
+	var remainder := placed - _count_up_to(slots, level)
+	var open: Array[int] = []
+	for id in slots:
+		targets[id] = mini(slots[id], level)
+		if slots[id] > level:
+			open.append(id)
+	open.sort_custom(func(a: int, b: int) -> bool:
+		var first: bool = held.get(a, 0) > level
+		var second: bool = held.get(b, 0) > level
+		return first if first != second else a < b)
+	for index in remainder:
+		targets[open[index]] += 1
+	return placed
+
+
+func _count_up_to(slots: Dictionary[int, int], level: int) -> int:
+	var count := 0
+	for id in slots:
+		count += mini(slots[id], level)
+	return count
+
+
+func _is_in_season(recipe_id: StringName) -> bool:
+	return _context.get_recipe(recipe_id).season_permille.get(_context.get_season().id, SimulationContext.PERMILLE) > 0
 
 
 func _get_active_sites() -> Array[BuildingState]:

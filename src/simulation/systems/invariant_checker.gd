@@ -18,6 +18,7 @@ func find_violations() -> PackedStringArray:
 	_check_resources()
 	_check_unique_ids()
 	_check_workplaces()
+	_check_distribution()
 	_check_homes()
 	_check_buildings()
 	_check_trees()
@@ -85,6 +86,33 @@ func _check_workplaces() -> void:
 	for building in _context.state.buildings:
 		_expect(producers.get(building.id, 0) <= _workforce.get_production_slots(building), "building %d exceeds worker slots" % building.id)
 		_expect(builders.get(building.id, 0) <= _workforce.get_builder_slots(building), "building %d exceeds builder slots" % building.id)
+
+
+func _check_distribution() -> void:
+	var workers: Dictionary[int, int] = {}
+	var waiting: Dictionary[StringName, bool] = {}
+	for villager in _context.state.villagers:
+		if villager.is_working():
+			workers[villager.workplace_id] = workers.get(villager.workplace_id, 0) + 1
+		elif villager.profession_id != SimulationContext.BUILDER_PROFESSION:
+			waiting[villager.profession_id] = true
+	var posts: Array[BuildingState] = []
+	for building in _context.state.buildings:
+		if _workforce.get_production_slots(building) > 0:
+			posts.append(building)
+	for building in posts:
+		var profession_id := _context.get_building_definition(building.definition_id).profession_id
+		if workers.get(building.id, 0) >= _workforce.get_production_slots(building):
+			continue
+		_expect(not waiting.has(profession_id), "building %d has a free post while %s wait" % [building.id, profession_id])
+		var productive := _workforce.is_productive(building)
+		for other in posts:
+			if _context.get_building_definition(other.definition_id).profession_id != profession_id:
+				continue
+			var crowd: int = workers.get(other.id, 0)
+			if productive:
+				var limit: int = workers.get(building.id, 0) + 1 if _workforce.is_productive(other) else 0
+				_expect(crowd <= limit, "building %d is short of people while %d is crowded" % [building.id, other.id])
 
 
 func _check_homes() -> void:

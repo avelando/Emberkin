@@ -244,11 +244,12 @@ func _advance_step(limit_ms: int) -> int:
 
 
 func _resolve_events() -> void:
+	var season_index := state.season_index
 	_seasons.resolve()
 	_needs.resolve_consumption()
 	var completed := _construction.complete_finished()
 	_production.complete_finished()
-	if completed:
+	if completed or state.season_index != season_index:
 		_refresh_assignments()
 	_evolve_households()
 	var arrived := _population.resolve_arrival(_needs.get_comfort_permille())
@@ -276,8 +277,9 @@ func _refresh_work() -> void:
 	var builders: Dictionary[int, int] = {}
 	_workforce.count_workers(producers, builders)
 	_construction.consume_due_stages(builders)
-	_production.start_cycles(producers)
-	_production.update_block_reasons(producers)
+	var capacities := _ledger.get_capacities()
+	_production.start_cycles(producers, capacities)
+	_production.update_block_reasons(producers, capacities)
 	if not _population.can_welcome(_needs.get_comfort_permille()):
 		state.arrival_elapsed_ms = 0
 

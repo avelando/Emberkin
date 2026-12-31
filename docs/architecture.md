@@ -21,7 +21,7 @@ A apresentação lê o estado e envia comandos. Ela nunca altera o estado direta
 - Eventos: fim de ciclo de produção, fim de etapa de construção, maturação de árvore, consumo periódico, chegada de habitante, aviso e troca de estação.
 - Trabalho é inteiro: `taxa = trabalhadores x permille efetivo` por ms; `necessário = segundos x 1000 x 1000`. Tempo restante = `ceil((necessário - feito) / taxa)`. O excedente do ciclo é descartado.
 - O permille efetivo combina nível, estação e conforto com divisão inteira, em ordem fixa.
-- Eventos no mesmo milissegundo são resolvidos em ordem fixa: estação, consumo, árvores, construção, produção, chegada. Dentro de cada grupo, por ID.
+- Eventos no mesmo milissegundo são resolvidos em ordem fixa: estação, consumo, árvores, construção, produção, evolução das casas, chegada. Dentro de cada grupo, por ID.
 - Consequência testável: `advance(a + b)` produz o mesmo estado que `advance(a)` seguido de `advance(b)`.
 
 ## Fachada `VillageSimulation`
@@ -41,6 +41,7 @@ func demolish_building(building_id: int) -> CommandResult
 func set_building_enabled(building_id: int, enabled: bool) -> CommandResult
 func select_recipe(building_id: int, recipe_id: StringName) -> CommandResult
 func set_protected_stock(resource_id: StringName, amount: int) -> CommandResult
+func collect_spot(spot_id: int) -> CommandResult
 
 func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult
 func check_upgrade(building_id: int) -> CommandResult
@@ -57,6 +58,13 @@ func get_next_season() -> SeasonDefinition
 func get_season_remaining_ms() -> int
 func get_comfort_permille() -> int
 func get_needs() -> Array[Dictionary]
+func get_food_report() -> Dictionary
+func get_feeding_report(building_id: int) -> Dictionary
+func get_household_report(building_id: int) -> Dictionary
+func get_service_report(service_id: StringName) -> Dictionary
+func get_gathering_spots() -> Array[Dictionary]
+func get_water_cells() -> Array[Vector2i]
+func get_mountain_cells() -> Array[Vector2i]
 func find_invariant_violations() -> PackedStringArray
 ```
 
@@ -70,26 +78,30 @@ Falhas por recursos trazem `details.missing` (`id -> quantidade`). Requisitos tr
 
 **Recursos.** `ResourceLedger` é o único que altera `amounts` e `reserved`. Disponível = saldo - reservado. O consumo informa a finalidade: sobrevivência usa todo o disponível; produção e construção respeitam `protected_stock`. Entradas acima da capacidade são descartadas.
 
-**Trabalho.** Profissão e posto são independentes. Após qualquer mudança, excedentes ficam ociosos e ociosos ocupam vagas, por ID crescente. Edificações da mesma profissão são preenchidas por ID, o que mantém postos estáveis. Reduzir uma profissão libera primeiro os ociosos. A fogueira tem postos sem profissão: habitantes sem profissão fazem coleta básica, garantindo recuperação de qualquer escassez.
+**Trabalho.** Profissão e posto são independentes. Quem tem a mesma profissão se divide por igual entre as construções em funcionamento que a usam, dentro das vagas de cada uma, movendo o mínimo de pessoas; empates vão para quem já tem mais gente e depois para o menor ID. Construções que a estação impede de produzir só recebem quem não cabe nas outras. Armazém lotado e falta de insumo não movem ninguém. Pausa do jogador sempre vale. Trocar de posto não altera o progresso do ciclo nem os insumos já consumidos. Construtores seguem a ordem das obras. Reduzir uma profissão libera primeiro os ociosos. A fogueira tem postos sem profissão: habitantes sem profissão fazem coleta básica.
 
-**Construção.** A confirmação valida mapa, sobreposição, água, acampamento, árvores, limite e recursos, e reserva o custo. Obras são ordenadas por `sequence`; as primeiras N ficam ativas (N = base + bônus da oficina de construção). Construtores ocupam `builder_slots` das obras ativas. Sem construtores, a obra espera. O custo é consumido em `construction_stages` parcelas, no início de cada etapa. Cancelar devolve todo o reservado e uma fração do consumido. Cancelar uma melhoria mantém o nível atual. Durante a melhoria, a edificação continua funcionando.
+**Construção.** A confirmação valida mapa, sobreposição, terreno vizinho exigido, água, montanha, pontos de coleta, acampamento, árvores, limite e recursos, e reserva o custo. Obras são ordenadas por `sequence`; as primeiras N ficam ativas (N = base + bônus da oficina de construção). Construtores ocupam `builder_slots` das obras ativas. Sem construtores, a obra espera. O custo é consumido em `construction_stages` parcelas, no início de cada etapa. Cancelar devolve todo o reservado e uma fração do consumido. Cancelar uma melhoria mantém o nível atual. Durante a melhoria, a edificação continua funcionando.
 
 **Produção.** Insumos são consumidos no início do ciclo. Com `selected_recipe_id` vazio, o modo automático escolhe, a cada ciclo, a receita viável cuja saída tem a menor razão saldo/capacidade, dividida por `automatic_priority` do recurso (comida tem prioridade maior). O ciclo não começa se todas as saídas estiverem lotadas. Sem trabalhadores, o progresso para, mas não se perde. `fell_timber` reserva uma árvore madura, que volta a crescer após o corte.
 
 **População.** Casas são preenchidas por ID; quem não tem casa usa o acampamento até `camp_capacity`. Uma chegada exige vaga em casa ou acampamento, comida mínima por habitante e conforto mínimo. O contador zera quando alguma condição falha.
 
-**Necessidades.** A cada intervalo, consome comida e, conforme a estação, lenha. Falta aumenta fome ou frio de modo proporcional; atendimento reduz. No inverno, habitantes sem roupa elevam o frio na proporção deles. Fome e frio reduzem a produtividade até um piso. Ninguém morre. Roupas prontas são vestidas automaticamente e parte delas se desgasta no fim do inverno.
+**Necessidades.** A cada intervalo, consome alimentos e, conforme a estação, lenha. Falta aumenta fome ou frio de modo proporcional; atendimento reduz. No inverno, habitantes sem roupa elevam o frio na proporção deles. Fome e frio reduzem a produtividade até um piso. Ninguém morre. Roupas prontas são vestidas automaticamente e parte delas se desgasta no fim do inverno.
 
 **Demolição.** Exige que não haja obra em andamento, devolve parte do custo acumulado e libera trabalhadores e moradores, sem tirar a profissão de ninguém. É recusada se os moradores não couberem em outro lugar.
 
 ## IDs
 
-- Recursos: `food`, `wood`, `firewood`, `fiber`, `cloth`, `winter_clothes`
-- Profissões: `farmer`, `lumberjack`, `builder`, `tailor`; vazio = sem profissão
-- Edificações: `campfire`, `warehouse`, `house`, `farm`, `lumber_hut`, `builder_workshop`, `textile_workshop`
-- Receitas: `gather_supplies`, `grow_grain`, `grow_flax`, `fell_timber`, `split_firewood`, `weave_cloth`, `sew_winter_clothes`
+- Alimentos: `grain`, `fish`, `fruit`
+- Materiais: `wood`, `plank`, `stone`, `iron`
+- Demais recursos: `firewood`, `fiber`, `cloth`, `winter_clothes`
+- Profissões: `farmer`, `lumberjack`, `builder`, `tailor`, `fisher`, `healer`, `entertainer`, `carpenter`, `miner`; vazio = sem profissão
+- Edificações: `campfire`, `warehouse`, `stockyard`, `house`, `farm`, `orchard`, `fishing_house`, `lumber_hut`, `sawmill`, `mine`, `builder_workshop`, `textile_workshop`, `healer_hut`, `bandstand`
+- Receitas: `gather_supplies`, `grow_grain`, `grow_flax`, `grow_fruit`, `catch_fish`, `fell_timber`, `split_firewood`, `saw_planks`, `quarry_stone`, `mine_iron`, `weave_cloth`, `sew_winter_clothes`
+- Serviços: `fun`, `health`
+- Pontos de coleta: `branches`, `loose_stone`, `ore_vein`
 - Estações: `spring`, `summer`, `autumn`, `winter`
-- Áreas ocupadas: fogueira, casa e cabana 2x2; armazém, plantação e oficinas 3x3
+- Áreas ocupadas: fogueira, casa, cabana, casa de pesca e casa de ervas 2x2; armazém, depósito, plantação, pomar, serraria, mina, oficinas e coreto 3x3
 
 ## Mapa
 
