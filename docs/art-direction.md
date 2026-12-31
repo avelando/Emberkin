@@ -133,6 +133,20 @@ Toda arte de `assets/buildings` e `assets/world` é importada com mipmaps. O con
 
 Sob os ladrilhos há um polígono da cor do chão da estação (`Underlay`), e cada ladrilho de grama preenche os cantos com 2% da cor base. Sem isso, os mipmaps escurecem a borda e aparece uma grade ao afastar.
 
+Abaixo do zoom `merge_layers_zoom` (0,35) cada camada de edificação é desenhada como uma peça só, sem as faixas de ordenação. Nessa distância o morador tem poucos pixels e a diferença não aparece.
+
+As árvores, mudas, o toco e o arbusto vivem num atlas único (`assets/world/tree_atlas.svg`), gerado por `tree_atlas.py` a partir dos SVGs de origem. A cena e os tipos de árvore apontam para os recortes em `assets/world/atlas/`, o que permite ao motor agrupar os desenhos. Os SVGs de origem continuam sendo a fonte e não são carregados pela vila.
+
+## Estradas
+
+Três pisos: terra (`path.svg`), pedra (`road_stone.svg`) e asfalto (`road_asphalt.svg`), cada um com versão nevada. O formato sai da vizinhança das células, como no rio: retas, curvas, cruzamentos e blocos se ligam sozinhos, e tipos diferentes dividem o mesmo contorno, trocando de piso na divisa. A borda da terra é a franja de grama, tingida pela estação; pedra e asfalto têm meio-fio próprio. O asfalto é cinza arroxeado claro com meio-fio creme, sem faixas pintadas, para continuar acolhedor.
+
+`VillageMap.set_roads` recebe um dicionário de célula para `&"dirt"`, `&"stone"` ou `&"asphalt"`. Os estilos ficam em `road_styles` na cena da vila. A simulação decide onde há estrada e se a célula aceita construção.
+
+## Decorações
+
+`flower_bed`, `bench` e `lamp` ocupam uma célula; `fountain` ocupa 2x2. Têm as mesmas camadas, inverno e cartão das edificações, com um só nível.
+
 ## Cercas e chão
 
 Cercas da frente são dados (`fences` em `interiors.json`) montados com o painel `stage/fence`, à frente dos moradores e sem esmaecer. Os prédios não desenham grama própria: o chão segue a cor da estação.
