@@ -57,6 +57,7 @@ func _render(size_name: String, locale: String) -> void:
 	_viewport.add_child(_scene)
 	_prefix = "%s_%s_" % [size_name, locale]
 	await _render_roads(session)
+	await _render_places(session)
 	_viewport.free()
 	session.free()
 	sandbox.remove()
@@ -99,6 +100,57 @@ func _render_roads(session: VillageSession) -> void:
 	interface.set_road_moving(true)
 	await _capture("road_07_move")
 	interface.close_road_tool()
+
+
+func _render_places(session: VillageSession) -> void:
+	var simulation := session.simulation
+	var interface := _scene.interface
+	var campfire := simulation.catalog.map.campfire_cell
+	for index in 3:
+		_stand(simulation, &"house", 1, campfire + Vector2i(-6 + index * 4, 8))
+	var farm := _stand(simulation, &"farm", 1, campfire + Vector2i(-9, -4))
+	var warehouse := _stand(simulation, &"warehouse", 1, campfire + Vector2i(8, -6))
+	var healer := _stand(simulation, &"healer_hut", 1, campfire + Vector2i(4, 9))
+	session.set_profession_count(&"healer", 1)
+	session.set_profession_count(&"farmer", 3)
+	for resource_id: StringName in [&"grain", &"wood"]:
+		var cargo := CargoState.new()
+		cargo.id = simulation.state.next_cargo_id
+		simulation.state.next_cargo_id += 1
+		cargo.from_building_id = farm.id
+		cargo.to_building_id = warehouse.id
+		cargo.resource_id = resource_id
+		cargo.amount = 7
+		cargo.departure_ms = simulation.state.elapsed_ms
+		cargo.arrival_ms = simulation.state.elapsed_ms + 40_000
+		simulation.state.cargo.append(cargo)
+	_scene.synchronize()
+	_scene.show_view(Hud.HOME)
+	interface.refresh()
+	await _capture("view_00_home")
+	interface.hud.view_buttons[Hud.ISLAND].pressed.emit()
+	await _capture("view_01_island")
+	_scene.show_view(Hud.HOME)
+	interface.begin_placement(&"healer_hut")
+	await _capture("reach_00_placing")
+	interface.cancel_placement()
+	interface.begin_placement(&"warehouse")
+	await _capture("placement_large")
+	interface.cancel_placement()
+	interface.open_building(healer.id)
+	await _capture("reach_01_selected")
+	interface.building_panel.scroll_to_end()
+	await _capture("reach_02_selected_end")
+	interface.open_building(warehouse.id)
+	await _capture("way_00_storage")
+	interface.open_building(farm.id)
+	for frame in SETTLE_FRAMES:
+		await process_frame
+	interface.building_panel._scroll.ensure_control_visible(interface.building_panel.production_section.cargo)
+	await _capture("way_01_producer")
+	interface.open_resource(&"grain")
+	await _capture("way_02_resource")
+	interface.close_panels()
 
 
 func _drag(from: Vector2i, to: Vector2i) -> void:

@@ -8,9 +8,9 @@ var cargo: CargoLine
 func _init() -> void:
 	super()
 	stats = StatStrip.new()
-	layout.add_child(stats)
 	cargo = CargoLine.new()
 	layout.add_child(cargo)
+	layout.add_child(stats)
 
 
 func refresh(simulation: VillageSimulation, storage_id: StringName) -> void:

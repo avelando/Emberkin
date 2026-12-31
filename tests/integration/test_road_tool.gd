@@ -351,3 +351,19 @@ func test_a_large_ghost_starts_whole_and_the_view_follows_it_to_the_edge() -> vo
 	var released := camera.position
 	_scene.interaction.advance_edge_pan(1.0)
 	assert_equal(camera.position, released, "stops on release")
+
+
+func test_road_preview_stays_cheap_on_a_long_line() -> void:
+	var simulation := _open()
+	var street: Array[Vector2i] = []
+	for cell in cells_near_campfire(catalog.map):
+		if street.size() < 300 and simulation.check_road(cell, &"dirt").is_ok():
+			street.append(cell)
+	assert_ok(simulation.place_road(street, &"dirt"), "roads")
+	var cells := RoadPlan.line(_origin - Vector2i(10, 0), _origin + Vector2i(19, 10), true)
+	var before := Time.get_ticks_usec()
+	for step in 40:
+		RoadPlan.make(simulation, &"dirt", cells)
+	var spent := (Time.get_ticks_usec() - before) / 40
+	print("PERF road preview of %d cells over %d road cells: %.2f ms" % [cells.size(), street.size(), spent / 1000.0])
+	assert_true(spent < 50_000, "a preview stays under 50 ms")
