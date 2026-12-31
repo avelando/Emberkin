@@ -20,7 +20,7 @@ static func current(catalog: GameCatalog = null) -> SaveMigrations:
 	var households := HouseholdMigration.new(load(VERSION_TWO_PATH) as GameCatalog)
 	var island := IslandMigration.new(usable)
 	migrations.register(1, func(village: Dictionary) -> Variant: return households.apply(village))
-	migrations.register(2, func(village: Dictionary) -> Variant: return island.apply(village))
+	migrations.register(2, func(village: Dictionary) -> Variant: return island.migrate(village))
 	return migrations
 
 

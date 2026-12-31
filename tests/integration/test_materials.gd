@@ -150,12 +150,12 @@ func test_the_village_overview_sums_the_village() -> void:
 
 func test_the_mine_needs_the_mountain() -> void:
 	var simulation := new_simulation()
-	assert_code(simulation.check_placement(&"mine", Vector2i(5, 9)), CommandResult.Code.NEEDS_MOUNTAIN, "open ground")
-	assert_code(simulation.check_placement(&"house", Vector2i(15, 2)), CommandResult.Code.BLOCKED_TERRAIN, "on the mountain")
+	assert_code(simulation.check_placement(&"mine", Vector2i(21, 28)), CommandResult.Code.NEEDS_MOUNTAIN, "open ground")
+	assert_code(simulation.check_placement(&"house", Vector2i(31, 8)), CommandResult.Code.BLOCKED_TERRAIN, "on the mountain")
 	assert_equal(simulation.get_mountain_cells(), catalog.map.mountain_cells, "exposed")
-	for cell: Vector2i in [Vector2i(14, 5), Vector2i(17, 5)]:
-		assert_ok(simulation.place_building(&"mine", cell) if simulation.check_placement(&"mine", cell).is_ok() else simulation.check_placement(&"mine", cell), "room at %s" % cell)
+	for index in 2:
 		set_amount(simulation, &"wood", 200)
+		assert_ok(simulation.place_building(&"mine", find_free_cell(simulation, &"mine")), "room for mine %d" % index)
 
 
 func test_no_terrain_or_tree_leaves_ground_unreachable() -> void:

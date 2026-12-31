@@ -25,6 +25,7 @@ static func create_state(catalog: GameCatalog, random_seed: int) -> VillageState
 		var tree := TreeState.new()
 		tree.id = index + 1
 		tree.cell = catalog.map.tree_cells[index]
+		tree.tree_kind = catalog.map.get_tree_kind(index)
 		tree.growth_required = growth
 		tree.growth_done = growth
 		state.trees.append(tree)

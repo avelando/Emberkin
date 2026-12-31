@@ -1,7 +1,7 @@
 extends TestCase
 
 const TEXT_KEYS: Array[String] = [
-	"given_name", "profession_id", "definition_id", "selected_recipe_id", "active_recipe_id",
+	"given_name", "profession_id", "definition_id", "selected_recipe_id", "active_recipe_id", "tree_kind",
 ]
 
 

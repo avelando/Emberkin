@@ -61,6 +61,6 @@ script = ExtResource("2_7o37a")
 id = &"warehouse"
 name_key = "building.warehouse"
 category = &"support"
-footprint = Vector2i(3, 3)
+footprint = Vector2i(4, 4)
 keeps_one = true
 levels = Array[ExtResource("1_qj2nf")]([SubResource("Resource_8hlgv"), SubResource("Resource_k1ra8"), SubResource("Resource_mmb14")])

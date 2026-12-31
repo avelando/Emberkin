@@ -17,6 +17,8 @@ static func validate(state: VillageState, catalog: GameCatalog) -> PackedStringA
 		_check_building(building, catalog, errors)
 	for tree in state.trees:
 		_check_cell(tree.cell, catalog, errors)
+		if not MapDefinition.TREE_KINDS.has(tree.tree_kind):
+			errors.append("unknown tree kind %s" % tree.tree_kind)
 	for spot in state.spots:
 		_check_cell(spot.cell, catalog, errors)
 		if catalog.get_spot(spot.kind) == null:

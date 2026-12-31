@@ -1,5 +1,7 @@
 extends SimulationTestCase
 
+const OPEN_GROUND := Vector2i(21, 28)
+
 
 func test_building_without_resources_reports_missing() -> void:
 	var simulation := new_simulation()
@@ -13,12 +15,12 @@ func test_building_without_resources_reports_missing() -> void:
 
 func test_placement_rules() -> void:
 	var simulation := new_simulation()
-	assert_code(simulation.check_placement(&"farm", Vector2i(26, 10)), CommandResult.Code.OUT_OF_BOUNDS, "bounds")
-	assert_code(simulation.check_placement(&"farm", Vector2i(12, 12)), CommandResult.Code.OVERLAPS_BUILDING, "overlap")
-	assert_code(simulation.check_placement(&"house", Vector2i(3, 21)), CommandResult.Code.BLOCKED_TERRAIN, "water")
+	assert_code(simulation.check_placement(&"farm", Vector2i(60, 30)), CommandResult.Code.OUT_OF_BOUNDS, "bounds")
+	assert_code(simulation.check_placement(&"farm", simulation.catalog.map.campfire_cell - Vector2i.ONE), CommandResult.Code.OVERLAPS_BUILDING, "overlap")
+	assert_code(simulation.check_placement(&"house", simulation.catalog.map.water_cells[0]), CommandResult.Code.BLOCKED_TERRAIN, "water")
 	assert_code(simulation.check_placement(&"house", simulation.catalog.map.tree_cells[0]), CommandResult.Code.BLOCKED_TERRAIN, "tree")
-	assert_code(simulation.check_placement(&"castle", Vector2i(7, 7)), CommandResult.Code.UNKNOWN_TARGET, "unknown")
-	assert_ok(simulation.check_placement(&"house", Vector2i(7, 7)), "free ground")
+	assert_code(simulation.check_placement(&"castle", OPEN_GROUND), CommandResult.Code.UNKNOWN_TARGET, "unknown")
+	assert_ok(simulation.check_placement(&"house", OPEN_GROUND), "free ground")
 
 
 func test_construction_waits_for_builders_then_progresses() -> void:

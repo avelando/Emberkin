@@ -63,6 +63,8 @@ Meta em aberto: na semente testada nenhum nível 3 aparece no primeiro ano, mas 
 
 ## Resultados
 
+A ilha e as construções maiores não mudam estes números: sem transporte, a simulação não usa distâncias, e a mata maior não era o limite da madeira.
+
 Três sementes, 4 anos.
 
 | Estratégia | População | Conforto médio / mínimo | Ociosos | Recuperação (min) |

@@ -197,7 +197,7 @@ func _find_obstacle(building: BuildingState, recipe: RecipeDefinition, capacitie
 	for resource_id in recipe.inputs:
 		if _ledger.get_spendable(resource_id, ResourceLedger.Purpose.PRODUCTION) < recipe.inputs[resource_id]:
 			return BuildingState.BlockReason.MISSING_INPUTS
-	if recipe.requires_mature_tree and _find_tree(building.cell) == null:
+	if recipe.requires_mature_tree and not _has_free_tree():
 		return BuildingState.BlockReason.NO_MATURE_TREES
 	return BuildingState.BlockReason.NONE
 
@@ -221,6 +221,13 @@ func _find_block_reason(building: BuildingState, workers: int, capacities: Dicti
 		if reason == BuildingState.BlockReason.NONE or reason == BuildingState.BlockReason.STORAGE_FULL:
 			reason = obstacle
 	return reason
+
+
+func _has_free_tree() -> bool:
+	for tree in _context.state.trees:
+		if tree.reserved_by == -1 and tree.is_mature():
+			return true
+	return false
 
 
 func _find_tree(origin: Vector2i) -> TreeState:

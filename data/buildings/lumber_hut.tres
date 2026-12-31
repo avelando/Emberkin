@@ -44,5 +44,6 @@ script = ExtResource("2_a6vae")
 id = &"lumber_hut"
 name_key = "building.lumber_hut"
 category = &"production"
+footprint = Vector2i(4, 4)
 profession_id = &"lumberjack"
 levels = Array[ExtResource("1_87llt")]([SubResource("Resource_y1h8b"), SubResource("Resource_d8pwu"), SubResource("Resource_0qgwe")])

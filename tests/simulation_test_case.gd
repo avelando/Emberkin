@@ -35,11 +35,23 @@ func find_free_cell(simulation: VillageSimulation, definition_id: StringName) ->
 		var building := probe.state.buildings[index]
 		if building.definition_id == definition_id and simulation.catalog.get_building(definition_id).max_count > 0:
 			building.definition_id = &"house"
-	for y in range(5, simulation.catalog.map.size.y):
-		for x in range(5, simulation.catalog.map.size.x):
-			if not blocked.has(probe.check_placement(definition_id, Vector2i(x, y)).code):
-				return Vector2i(x, y)
+	for cell in cells_near_campfire(simulation.catalog.map):
+		if not blocked.has(probe.check_placement(definition_id, cell).code):
+			return cell
 	return Vector2i(-1, -1)
+
+
+func cells_near_campfire(map: MapDefinition) -> Array[Vector2i]:
+	var keyed: Array[Vector3i] = []
+	for y in map.size.y:
+		for x in map.size.x:
+			var offset := Vector2i(x, y) - map.campfire_cell
+			keyed.append(Vector3i(offset.length_squared(), y, x))
+	keyed.sort()
+	var cells: Array[Vector2i] = []
+	for key in keyed:
+		cells.append(Vector2i(key.z, key.y))
+	return cells
 
 
 func building_of(simulation: VillageSimulation, definition_id: StringName) -> BuildingState:

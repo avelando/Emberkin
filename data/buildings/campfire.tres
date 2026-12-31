@@ -46,6 +46,7 @@ script = ExtResource("2_ksu8k")
 id = &"campfire"
 name_key = "building.campfire"
 category = &"core"
+footprint = Vector2i(3, 3)
 max_count = 1
 is_demolishable = false
 levels = Array[ExtResource("1_d47ti")]([SubResource("Resource_5vfap"), SubResource("Resource_34ejw"), SubResource("Resource_qnam8")])

@@ -40,7 +40,7 @@ func test_same_seed_creates_the_same_village() -> void:
 
 func test_map_has_trees_pond_and_free_camp_cells() -> void:
 	var map := catalog.map
-	assert_true(map.tree_cells.size() >= 55 and map.tree_cells.size() <= 65, "about sixty trees")
+	assert_true(map.tree_cells.size() >= 200 and map.tree_cells.size() <= 320, "woods to fell")
 	assert_false(map.water_cells.is_empty(), "pond exists")
 	assert_false(map.mountain_cells.is_empty(), "mountain exists")
 	assert_equal(MapValidator.new(catalog).find_violations(), PackedStringArray(), "cells are inside the map and do not collide")

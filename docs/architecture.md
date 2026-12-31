@@ -89,6 +89,14 @@ As consultas abaixo já existem e devolvem vazio até a mecânica chegar:
 
 `equip_style` devolve `NOT_ALLOWED` até os estilos existirem. Felicidade e saúde só entram na fachada junto com o bem-estar.
 
+## Ilha
+
+`data/map.tres` é gerado por `python tools/map/generate_island.py`, com semente fixa; não se edita à mão. A ilha tem 64x64 células: `sea_cells`, `water_cells` (rio e lagoa), `mountain_cells`, `beach_cells` e `tree_cells` com `tree_kinds` (`oak`, `pine`, `birch`, `maple`, `willow`, `palm`). Mar, água e montanha bloqueiam construção e passagem; a praia não. O mar conta como água para `required_terrain`. Cada árvore do estado guarda `tree_kind`.
+
+Os níveis de construção têm `art_path`, `door_point`, `work_points` e `rest_points` (`{point, height, feet}`), em coordenadas da área ocupada. `python tools/map/copy_interiors.py` os copia de `assets/buildings/interiors.json` para `data/buildings` e recusa área diferente da arte.
+
+A migração 2 para 3 soma `legacy_offset` às posições antigas, move para o lugar válido mais próximo o que deixou de caber, troca as árvores pelas da ilha mantendo as reservas e mantém o conteúdo dos pontos de coleta.
+
 `get_population_summary` devolve: `total`, `unassigned`, `active`, `idle`, `total_slots`, `occupied_slots`, `housing_capacity`, `housed`, `camping`, `without_winter_clothes` e `professions` (`id -> {assigned, active, idle, slots}`). `idle` conta apenas quem tem profissão e está sem posto.
 
 `get_needs` devolve itens `{id, severity, details}`, com `severity` de 0 (informativo) a 2 (crítico).
@@ -122,7 +130,7 @@ Falhas por recursos trazem `details.missing` (`id -> quantidade`). Requisitos tr
 - Serviços: `fun`, `health`
 - Pontos de coleta: `branches`, `loose_stone`, `ore_vein`
 - Estações: `spring`, `summer`, `autumn`, `winter`
-- Áreas ocupadas: fogueira, casa, cabana, casa de pesca e casa de ervas 2x2; armazém, depósito, plantação, pomar, serraria, mina, oficinas e coreto 3x3
+- Áreas ocupadas: fogueira, casa, casa de pesca e casa de ervas 3x3; armazém, depósito, cabana, serraria, mina, oficinas e coreto 4x4; plantação e pomar 6x6
 
 ## Mapa
 
