@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><clipPath id="c1"><path d="M26 60 L102 60 L102 112 Q64 118 26 112 Z"/></clipPath><clipPath id="c2"><path d="M64 10 L120 58 Q122 70 108 68 L64 40 L20 68 Q6 70 8 58 Z"/></clipPath></defs>
+<path d="M26 60 L102 60 L102 112 Q64 118 26 112 Z" fill="#FFE3A3"/>
+<g clip-path="url(#c1)">
+<path d="M64 -10 L140 -10 L140 140 L64 140 Z" fill="#E9D5B5"/>
+</g>
+<path d="M26 60 L102 60 L102 112 Q64 118 26 112 Z" fill="none" stroke="#5B3B3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M63 78 L67 78 Q78 78 78 89 L78 103 Q78 114 67 114 L63 114 Q52 114 52 103 L52 89 Q52 78 63 78 Z" fill="#A56A43" stroke="#4E2E24" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M67.5 98 A3.5 3.5 0 1 0 74.5 98 A3.5 3.5 0 1 0 67.5 98 Z" fill="#F6C445"/>
+<path d="M64 10 L120 58 Q122 70 108 68 L64 40 L20 68 Q6 70 8 58 Z" fill="#D9654F"/>
+<g clip-path="url(#c2)">
+<path d="M64 -10 L140 -10 L140 140 L64 140 Z" fill="#B14A45"/>
+</g>
+<path d="M64 10 L120 58 Q122 70 108 68 L64 40 L20 68 Q6 70 8 58 Z" fill="none" stroke="#6E2730" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>
