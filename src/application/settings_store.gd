@@ -33,3 +33,20 @@ func save_locale(locale: String) -> bool:
 	file.load(_path)
 	file.set_value(SECTION, LOCALE_KEY, locale)
 	return file.save(_path) == OK
+
+
+func load_flag(key: StringName) -> bool:
+	var file := ConfigFile.new()
+	if file.load(_path) != OK:
+		return false
+	var stored: Variant = file.get_value(SECTION, key, false)
+	return stored is bool and stored
+
+
+func save_flag(key: StringName, value: bool) -> bool:
+	if DirAccess.make_dir_recursive_absolute(_path.get_base_dir()) != OK:
+		return false
+	var file := ConfigFile.new()
+	file.load(_path)
+	file.set_value(SECTION, key, value)
+	return file.save(_path) == OK

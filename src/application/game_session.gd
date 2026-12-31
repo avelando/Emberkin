@@ -95,6 +95,16 @@ func set_locale(locale: String) -> void:
 	TranslationServer.set_locale(locale)
 
 
+func get_flag(key: StringName) -> bool:
+	_ensure_dependencies()
+	return _settings.load_flag(key)
+
+
+func set_flag(key: StringName, value: bool) -> void:
+	_ensure_dependencies()
+	_settings.save_flag(key, value)
+
+
 func tick() -> void:
 	if status == Status.CATCHING_UP:
 		_step_catch_up()
