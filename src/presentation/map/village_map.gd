@@ -107,6 +107,7 @@ var _open_cells: Array[Vector2i] = []
 @onready var _surf: RiverLayer = %Surf
 @onready var _sea_ripples: RippleLayer = %SeaRipples
 @onready var _river_water: RiverLayer = %River
+@onready var _river_banks: RiverLayer = %RiverBanks
 @onready var _river_grass: RiverLayer = %RiverGrass
 @onready var _foot_rocks: FootLayer = %FootRocks
 @onready var _foot_grass: FootLayer = %FootGrass
@@ -260,7 +261,8 @@ func set_water_cells(cells: Array[Vector2i]) -> void:
 	_show_underlay(Rect2(Vector2.ZERO, size).grow(surround_cells))
 	_open_cells = open
 	_scatter_ground()
-	_river_water.show_river(_river, water_texture, river_wall_texture, water_color)
+	_river_water.show_river(_river, water_texture, null, water_color)
+	_river_banks.show_river(_river, null, river_wall_texture)
 	_river_grass.show_river(_river, shore_fringe_texture)
 	for layer in _ripples:
 		var wet: Array[Vector2i] = []
