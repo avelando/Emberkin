@@ -130,6 +130,8 @@ func test_build_menu_highlights_what_is_missing() -> void:
 	var card := panel.cards[&"house"]
 	assert_equal(card.availability, BuildCard.Availability.MISSING, "unavailable")
 	assert_equal(card.get_status_text(), "Missing", "said in words")
+	var footprint := catalog.get_building(&"house").footprint
+	assert_equal(card.get_fact_texts(), PackedStringArray(["%d×%d" % [footprint.x, footprint.y], "4"]), "size and beds on the card")
 	assert_equal(card.get_cost_texts(), PackedStringArray(["10/30 ✗"]), "have and need, marked without colour")
 	card.pressed.emit()
 	assert_equal(panel.selected_id, &"house", "selected")
