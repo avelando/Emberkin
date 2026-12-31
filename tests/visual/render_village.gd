@@ -2,9 +2,9 @@ extends SceneTree
 
 const SCENE := preload("res://src/presentation/village/village_scene.tscn")
 const CATALOG := preload("res://data/catalog.tres")
-const WARM_UP_FRAMES := 6
+const WARM_UP_FRAMES := 24
 const PLAN: Array[Array] = [
-	[&"farm", 1], [&"orchard", 1], [&"house", 1], [&"house", 2], [&"house", 3], [&"house", 0], [&"lumber_hut", 1],
+	[&"house", 3], 	[&"farm", 1], [&"orchard", 1], [&"house", 1], [&"house", 2], [&"house", 0], [&"lumber_hut", 1],
 	[&"sawmill", 2], [&"textile_workshop", 1], [&"builder_workshop", 2], [&"fishing_house", 1], [&"mine", 1],
 ]
 const STAFF: Dictionary[StringName, int] = {
@@ -55,6 +55,15 @@ func _run() -> void:
 		scene.camera.focus_on(workplace.cell + CATALOG.get_building(definition_id).footprint / 2)
 		scene.camera.zoom = Vector2(1.1, 1.1)
 		await _capture("work_%s" % definition_id)
+	for profession_id: StringName in STAFF:
+		session.simulation.set_profession_count(profession_id, 0)
+	for villager in session.simulation.state.villagers:
+		villager.home_id = house.id
+	scene.director.settings.rest_weight = 1000.0
+	scene.director.place_everyone_again()
+	scene.camera.focus_on(house.cell)
+	scene.camera.zoom = Vector2(1.8, 1.8)
+	await _capture("beds")
 	scene.camera.zoom_at(root.get_visible_rect().size / 2.0, 0.001)
 	await _capture("island")
 	await _measure("island")

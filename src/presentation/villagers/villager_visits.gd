@@ -3,6 +3,9 @@ extends RefCounted
 
 const OUTSIDE_REACH := 2
 const OUTSIDE_MARGIN := 0.5
+const NO_SPOT := -1
+const DELIVERY_SPOTS := 100
+const DELIVERY_OFFSETS: Array[float] = [0.0, -0.8, 0.8]
 
 var _world: VillagerWorld
 var _places: VillagerPlaces
@@ -19,21 +22,34 @@ func pick_work(building: BuildingState, villager_id: int) -> VillagerVisit:
 	var level := _level_of(building)
 	if level == null:
 		return null
-	var free: Array[int] = []
-	for spot in level.work_points.size():
-		if _places.is_spot_free(building.id, spot, villager_id):
-			free.append(spot)
-	if free.is_empty():
+	var spot := _free_spot(building, level.work_points.size(), 0, villager_id)
+	return _create(building, spot, level.work_points[spot]) if spot != NO_SPOT else null
+
+
+func pick_bed(building: BuildingState, villager_id: int) -> VillagerVisit:
+	var level := _level_of(building)
+	if level == null:
 		return null
-	var chosen := free[_rng.randi_range(0, free.size() - 1)]
-	return _create(building, chosen, level.work_points[chosen])
+	var spot := _free_spot(building, level.rest_points.size(), 0, villager_id)
+	if spot == NO_SPOT:
+		return null
+	var bed := level.rest_points[spot]
+	var visit := _create(building, spot, bed["point"])
+	if visit != null:
+		visit.height = bed["height"]
+		visit.feet = Vector2(bed["feet"])
+	return visit
 
 
-func pick_delivery(building: BuildingState) -> VillagerVisit:
+func pick_delivery(building: BuildingState, villager_id: int) -> VillagerVisit:
 	var level := _level_of(building)
 	if level == null or level.door_point == Vector2.ZERO:
 		return null
-	return _create(building, VillagerPlaces.SHARED_SPOT, level.door_point)
+	var spot := _free_spot(building, DELIVERY_OFFSETS.size(), DELIVERY_SPOTS, villager_id)
+	if spot == NO_SPOT:
+		return null
+	var offset := DELIVERY_OFFSETS[spot - DELIVERY_SPOTS]
+	return _create(building, spot, level.door_point + Vector2(offset, 0.0))
 
 
 func find_outside(building: BuildingState, entrance: Vector2) -> Vector2i:
@@ -54,6 +70,14 @@ func _level_of(building: BuildingState) -> BuildingLevelDefinition:
 	if building == null or building.level == 0:
 		return null
 	return _world.catalog.get_building(building.definition_id).get_level(building.level)
+
+
+func _free_spot(building: BuildingState, count: int, first: int, villager_id: int) -> int:
+	var free: Array[int] = []
+	for spot in range(first, first + count):
+		if _places.is_spot_free(building.id, spot, villager_id):
+			free.append(spot)
+	return free[_rng.randi_range(0, free.size() - 1)] if not free.is_empty() else NO_SPOT
 
 
 func _create(building: BuildingState, spot: int, local_point: Vector2) -> VillagerVisit:

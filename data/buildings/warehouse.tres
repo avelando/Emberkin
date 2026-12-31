@@ -18,7 +18,7 @@ storage_bonus = Dictionary[StringName, int]({
 &"winter_clothes": 50
 })
 art_path = "res://assets/buildings/warehouse/level_1"
-door_point = Vector2(2, 3.7)
+door_point = Vector2(1.6, 3.7)
 work_points = Array[Vector2]([])
 rest_points = Array[Dictionary]([])
 
@@ -38,7 +38,7 @@ storage_bonus = Dictionary[StringName, int]({
 &"winter_clothes": 125
 })
 art_path = "res://assets/buildings/warehouse/level_2"
-door_point = Vector2(2, 3.7)
+door_point = Vector2(1.6, 3.7)
 work_points = Array[Vector2]([])
 rest_points = Array[Dictionary]([])
 
@@ -60,7 +60,7 @@ storage_bonus = Dictionary[StringName, int]({
 &"winter_clothes": 250
 })
 art_path = "res://assets/buildings/warehouse/level_3"
-door_point = Vector2(2, 3.7)
+door_point = Vector2(1.6, 3.7)
 work_points = Array[Vector2]([])
 rest_points = Array[Dictionary]([])
 

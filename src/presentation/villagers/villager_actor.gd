@@ -15,7 +15,7 @@ var is_queued := false
 var profession_id: StringName = &""
 var workplace_id := VillagerState.UNASSIGNED
 var is_producing := false
-var pending_cargo: Texture2D
+var pending_cargo: StringName = &""
 var load_to_hut := false
 var is_arriving := false
 var visit: VillagerVisit
@@ -57,16 +57,18 @@ func face(grid_direction: Vector2) -> void:
 
 
 func show_walking() -> void:
-	var is_loaded := task != null and task.cargo != null
+	var load_id: StringName = task.cargo if task != null else &""
 	visual.set_tool(&"")
-	visual.set_carried(task.cargo if is_loaded else null)
-	var animation: StringName = &"carry" if is_loaded else &"walk"
+	visual.set_load(load_id)
+	visual.position = Vector2.ZERO
+	var animation: StringName = &"carry" if load_id != &"" else &"walk"
 	if visual.animation != animation:
 		visual.play(animation)
 
 
 func show_standing(animation: StringName = &"idle", tool_id: StringName = &"") -> void:
-	visual.set_carried(null)
+	visual.set_load(&"")
+	visual.position = Vector2.ZERO
 	visual.set_tool(tool_id)
 	if visual.animation != animation:
 		visual.play(animation)
@@ -83,6 +85,12 @@ func place_for(next: VillagerTask) -> void:
 	if next.visit != null:
 		visit = next.visit
 		motor.position = visit.point
+
+
+func lie_down(blanket_colors: Array[Color]) -> void:
+	show_standing()
+	visual.position = Vector2(0.0, -visit.height)
+	visual.lie_down(visit.feet, blanket_colors[visit.spot % blanket_colors.size()])
 
 
 func sync_screen_position() -> void:

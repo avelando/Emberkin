@@ -19,7 +19,7 @@ var focus := Vector2.ZERO
 var has_focus := false
 var animation: StringName = &"idle"
 var tool_id: StringName = &""
-var cargo: Texture2D
+var cargo: StringName = &""
 var duration := 1.0
 var partner_id := -1
 var companion: VillagerTask

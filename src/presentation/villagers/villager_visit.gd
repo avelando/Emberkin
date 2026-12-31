@@ -6,6 +6,8 @@ var spot := 0
 var point := Vector2.ZERO
 var entrance := Vector2.ZERO
 var outside := Vector2i.ZERO
+var height := 0.0
+var feet := Vector2.ZERO
 
 
 func way_in() -> PackedVector2Array:

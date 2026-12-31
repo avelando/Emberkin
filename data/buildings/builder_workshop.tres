@@ -13,7 +13,7 @@ concurrent_construction_bonus = 1
 construction_speed_bonus_permille = 150
 art_path = "res://assets/buildings/builder_workshop/level_1"
 door_point = Vector2(2, 3.7)
-work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9)])
+work_points = Array[Vector2]([Vector2(1.1, 2.5), Vector2(2.6, 2.5), Vector2(1, 3.4)])
 rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_hedsp"]
@@ -27,7 +27,7 @@ concurrent_construction_bonus = 1
 construction_speed_bonus_permille = 300
 art_path = "res://assets/buildings/builder_workshop/level_2"
 door_point = Vector2(2, 3.7)
-work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9), Vector2(2.45, 2.9)])
+work_points = Array[Vector2]([Vector2(1.1, 2.5), Vector2(2.6, 2.5), Vector2(1, 3.4), Vector2(2.4, 3.4)])
 rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_jqadi"]
@@ -42,7 +42,7 @@ concurrent_construction_bonus = 2
 construction_speed_bonus_permille = 500
 art_path = "res://assets/buildings/builder_workshop/level_3"
 door_point = Vector2(2, 3.7)
-work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9), Vector2(2.45, 2.9), Vector2(1.75, 2.3)])
+work_points = Array[Vector2]([Vector2(1.1, 2.5), Vector2(2.6, 2.5), Vector2(1, 3.4), Vector2(2.4, 3.4), Vector2(1.8, 2.95)])
 rest_points = Array[Dictionary]([])
 
 [resource]

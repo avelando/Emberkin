@@ -60,6 +60,32 @@ func test_every_station_is_reached_through_the_open_side() -> void:
 			assert_true(visit.outside.x >= rect.end.x or visit.outside.y >= rect.end.y, "%s is entered from the front" % definition.id)
 
 
+func test_every_resident_has_a_bed() -> void:
+	var simulation := new_simulation()
+	var home := simulation.state.buildings.filter(func(entry: BuildingState) -> bool: return entry.definition_id == &"house")
+	if home.is_empty():
+		simulation.state.trees.clear()
+		home = [_add_building(simulation, &"house", Vector2i(23, 27))]
+	var visits := _open(simulation)
+	var house: BuildingState = home[0]
+	var definition := catalog.get_building(&"house")
+	for number in range(1, definition.levels.size() + 1):
+		house.level = number
+		var level := definition.get_level(number)
+		assert_equal(level.rest_points.size(), level.housing_capacity, "beds at level %d" % number)
+		var bed := visits.pick_bed(house, 1)
+		assert_true(bed != null and bed.height > 0.0 and bed.feet != Vector2.ZERO, "bed at level %d" % number)
+
+
+func test_goods_go_to_their_own_storage() -> void:
+	var simulation := new_simulation()
+	_open(simulation)
+	var world := VillagerWorld.new(catalog)
+	world.refresh(simulation.state, simulation.get_season())
+	assert_equal(world.storage_of(&"wood").definition_id, &"stockyard", "wood")
+	assert_equal(world.storage_of(&"grain").definition_id, &"warehouse", "grain")
+
+
 func test_fields_are_entered_through_the_gate() -> void:
 	for id: StringName in [&"farm", &"orchard"]:
 		var gate := BuildingArt.gate_of(id, 1, catalog.get_building(id).footprint)

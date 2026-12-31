@@ -2,7 +2,6 @@ class_name VillagerPlaces
 extends RefCounted
 
 const NOWHERE := Vector2i(-1, -1)
-const SHARED_SPOT := -1
 const RANDOM_ATTEMPTS := 24
 const HIDDEN_SIDE_PENALTY := 1000
 const SIDE_PENALTY := 400
@@ -39,8 +38,7 @@ func claim_task(villager_id: int, task: VillagerTask) -> void:
 		claim(villager_id, task.goal)
 		return
 	release(villager_id)
-	if task.visit.spot != SHARED_SPOT:
-		_spots[villager_id] = Vector2i(task.visit.building_id, task.visit.spot)
+	_spots[villager_id] = Vector2i(task.visit.building_id, task.visit.spot)
 
 
 func is_spot_free(building_id: int, spot: int, villager_id: int) -> bool:

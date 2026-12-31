@@ -4,6 +4,9 @@ extends Resource
 @export_group("Appearance")
 @export var villager_scale := 0.7
 @export var headwear_level := 2
+@export var blanket_colors: Array[Color] = [
+	Color("#8fb8d8"), Color("#e59aa6"), Color("#a7cf8c"), Color("#c3a6e0"), Color("#f0c27a"),
+]
 
 @export_group("Movement")
 @export var walk_speed := 1.2
@@ -46,6 +49,7 @@ extends Resource
 @export var fire_reach := 3
 @export var leisure_seconds := Vector2(7.0, 14.0)
 @export var rest_seconds := Vector2(12.0, 24.0)
+@export var sleep_seconds := Vector2(25.0, 50.0)
 @export var chat_seconds := Vector2(6.0, 11.0)
 @export var chat_wait_seconds := 12.0
 @export var chat_partner_radius := 8

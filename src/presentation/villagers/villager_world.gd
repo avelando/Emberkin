@@ -4,7 +4,19 @@ extends RefCounted
 const NONE := -1
 const WAREHOUSE := &"warehouse"
 const CAMPFIRE := &"campfire"
-const ICON_PATH := "res://assets/icons/%s.svg"
+const DEFAULT_LOAD := &"crate"
+const LOADS: Dictionary[StringName, StringName] = {
+	&"wood": &"log",
+	&"firewood": &"log",
+	&"plank": &"planks",
+	&"stone": &"stone",
+	&"iron": &"stone",
+	&"grain": &"sack",
+	&"fiber": &"sack",
+	&"fruit": &"basket",
+	&"food": &"basket",
+	&"fish": &"fish",
+}
 
 var catalog: GameCatalog
 var state: VillageState
@@ -86,9 +98,14 @@ func is_freezing() -> bool:
 	return season != null and season.requires_winter_clothes
 
 
-func resource_icon(resource_id: StringName) -> Texture2D:
+func storage_of(resource_id: StringName) -> BuildingState:
 	var definition := catalog.get_resource(resource_id)
-	if definition != null and definition.icon != null:
-		return definition.icon
-	var path := ICON_PATH % resource_id
-	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+	if definition != null:
+		for id in _buildings:
+			if _buildings[id].definition_id == definition.storage_id and _buildings[id].level > 0:
+				return _buildings[id]
+	return building(warehouse_id)
+
+
+func load_of(resource_id: StringName) -> StringName:
+	return LOADS.get(resource_id, DEFAULT_LOAD)

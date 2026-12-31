@@ -177,7 +177,7 @@ func test_production_sends_a_worker_to_the_warehouse() -> void:
 	var haulers := _village.actors().filter(func(actor: VillagerActor) -> bool: return actor.task != null and actor.task.kind == VillagerTask.Kind.HAUL)
 	assert_equal(haulers.size(), _village.director.settings.haulers_per_delivery, "haulers")
 	for hauler: VillagerActor in haulers:
-		assert_true(hauler.task.cargo != null, "carries the icon")
+		assert_true(hauler.task.cargo != &"", "carries a load")
 	_village.run(30.0, false)
 	assert_equal(_village.actors().filter(func(actor: VillagerActor) -> bool: return actor.visual.get_carried() != null).size(), 0, "delivered")
 
