@@ -18,6 +18,8 @@ var is_producing := false
 var pending_cargo: Texture2D
 var load_to_hut := false
 var is_arriving := false
+var visit: VillagerVisit
+var is_leaving := false
 var stall_time := 0.0
 var replans := 0
 var relocations := 0
@@ -68,6 +70,19 @@ func show_standing(animation: StringName = &"idle", tool_id: StringName = &"") -
 	visual.set_tool(tool_id)
 	if visual.animation != animation:
 		visual.play(animation)
+
+
+func step_outside() -> void:
+	visit = null
+	is_leaving = false
+
+
+func place_for(next: VillagerTask) -> void:
+	step_outside()
+	motor.place(next.goal)
+	if next.visit != null:
+		visit = next.visit
+		motor.position = visit.point
 
 
 func sync_screen_position() -> void:

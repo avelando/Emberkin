@@ -12,6 +12,7 @@ var heading := Vector2(1.0, 0.0)
 
 var _route := PackedVector2Array()
 var _next := 0
+var _is_guided := false
 
 
 static func cell_point(cell: Vector2i) -> Vector2:
@@ -30,6 +31,7 @@ func place(at: Vector2i) -> void:
 func stop() -> void:
 	_route.clear()
 	_next = 0
+	_is_guided = false
 
 
 func is_moving() -> bool:
@@ -50,7 +52,17 @@ func follow(path: Array[Vector2i], navigation: VillageNavigation, corner_radius:
 	_next = 1
 
 
+func follow_points(points: PackedVector2Array) -> void:
+	stop()
+	_route = PackedVector2Array([position])
+	_route.append_array(points)
+	_next = 1
+	_is_guided = true
+
+
 func route_is_open(navigation: VillageNavigation) -> bool:
+	if _is_guided:
+		return true
 	for index in range(_next, _route.size()):
 		if not navigation.is_walkable(Vector2i(_route[index].floor())):
 			return false
@@ -67,7 +79,7 @@ func advance(distance: float, navigation: VillageNavigation) -> Step:
 		var length := offset.length()
 		var candidate := target if length <= remaining else position + offset * (remaining / length)
 		var candidate_cell := Vector2i(candidate.floor())
-		if candidate_cell != cell() and not navigation.is_walkable(candidate_cell):
+		if not _is_guided and candidate_cell != cell() and not navigation.is_walkable(candidate_cell):
 			stop()
 			return Step.BLOCKED
 		if length > EPSILON:

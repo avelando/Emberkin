@@ -24,6 +24,7 @@ var duration := 1.0
 var partner_id := -1
 var companion: VillagerTask
 var tree_id := -1
+var visit: VillagerVisit
 
 
 static func create(task_kind: Kind, goal_cell: Vector2i, seconds: float, animation_name: StringName = &"idle") -> VillagerTask:
@@ -38,6 +39,11 @@ static func create(task_kind: Kind, goal_cell: Vector2i, seconds: float, animati
 func look_at(grid_point: Vector2) -> VillagerTask:
 	focus = grid_point
 	has_focus = true
+	return self
+
+
+func inside(destination: VillagerVisit) -> VillagerTask:
+	visit = destination
 	return self
 
 

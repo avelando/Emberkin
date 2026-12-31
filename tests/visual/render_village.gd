@@ -7,6 +7,10 @@ const PLAN: Array[Array] = [
 	[&"farm", 1], [&"orchard", 1], [&"house", 1], [&"house", 2], [&"house", 3], [&"house", 0], [&"lumber_hut", 1],
 	[&"sawmill", 2], [&"textile_workshop", 1], [&"builder_workshop", 2], [&"fishing_house", 1], [&"mine", 1],
 ]
+const STAFF: Dictionary[StringName, int] = {
+	&"farmer": 4, &"builder": 2, &"lumberjack": 2, &"weaver": 2, &"carpenter": 2, &"fisher": 2,
+}
+const SETTLING_MS := 5_000
 const TIMED_FRAMES := 120
 const FREE_CODES: Array[CommandResult.Code] = [
 	CommandResult.Code.INSUFFICIENT_RESOURCES, CommandResult.Code.REQUIREMENT_NOT_MET, CommandResult.Code.MAX_COUNT_REACHED,
@@ -36,14 +40,21 @@ func _run() -> void:
 	root.add_child(scene)
 	await _capture("start")
 	_populate(session.simulation)
-	session.simulation.set_profession_count(&"farmer", 4)
-	session.simulation.set_profession_count(&"builder", 2)
+	for profession_id: StringName in STAFF:
+		session.simulation.set_profession_count(profession_id, STAFF[profession_id])
+	session.simulation.advance(SETTLING_MS)
 	scene.synchronize()
+	scene.director.place_everyone_again()
 	await _capture("village")
 	var house := _find_building(session.simulation.state, &"house")
 	scene.camera.focus_on(house.cell)
 	scene.camera.zoom_at(root.get_visible_rect().size / 2.0, 2.0)
 	await _capture("inside")
+	for definition_id: StringName in [&"farm", &"textile_workshop", &"sawmill", &"fishing_house"]:
+		var workplace := _find_building(session.simulation.state, definition_id)
+		scene.camera.focus_on(workplace.cell + CATALOG.get_building(definition_id).footprint / 2)
+		scene.camera.zoom = Vector2(1.1, 1.1)
+		await _capture("work_%s" % definition_id)
 	scene.camera.zoom_at(root.get_visible_rect().size / 2.0, 0.001)
 	await _capture("island")
 	await _measure("island")

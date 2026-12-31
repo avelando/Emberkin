@@ -61,6 +61,12 @@ func illegal_positions() -> PackedStringArray:
 				solid[building.cell + Vector2i(x, y)] = str(building.definition_id)
 	for actor in actors():
 		var cell := actor.motor.cell()
+		if actor.visit != null:
+			var visited := simulation.state.find_building(actor.visit.building_id)
+			var footprint := catalog.get_building(visited.definition_id).footprint
+			if not Rect2i(visited.cell, footprint).grow(1).has_point(cell):
+				problems.append("villager %d visits %s from %s" % [actor.villager_id, visited.definition_id, cell])
+			continue
 		if not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell):
 			problems.append("villager %d is outside the map at %s" % [actor.villager_id, cell])
 		elif solid.has(cell):

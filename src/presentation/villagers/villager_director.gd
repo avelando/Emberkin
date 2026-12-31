@@ -13,6 +13,7 @@ var _map: VillageMap
 var _rng := RandomNumberGenerator.new()
 var _world: VillagerWorld
 var _places: VillagerPlaces
+var _visits: VillagerVisits
 var _paths: VillagerPaths
 var _brain := VillagerBrain.new()
 var _actors: Dictionary[int, VillagerActor] = {}
@@ -44,6 +45,8 @@ func setup(simulation: VillageSimulation, map: VillageMap, random_seed: int = 0)
 	_paths = VillagerPaths.new(navigation, settings.path_cache_limit)
 	_brain.world = _world
 	_brain.places = _places
+	_visits = VillagerVisits.new(_world, _places, _rng)
+	_brain.visits = _visits
 	_brain.settings = settings
 	_brain.appearance = appearance
 	_brain.rng = _rng
@@ -86,7 +89,7 @@ func get_actor_count() -> int:
 
 func greet(villager_id: int) -> void:
 	var actor := get_actor(villager_id)
-	if actor == null or actor.is_producing or actor.motor.is_moving():
+	if actor == null or actor.is_producing or actor.visit != null or actor.motor.is_moving():
 		return
 	_start_task(actor, _brain.wave(actor))
 
@@ -135,6 +138,10 @@ func _refresh_world() -> void:
 
 
 func _adapt_to_layout(actor: VillagerActor) -> void:
+	if actor.visit != null:
+		if _world.building(actor.visit.building_id) == null:
+			_relocate(actor)
+		return
 	if not navigation.is_walkable(actor.motor.cell()):
 		_relocate(actor)
 		return
@@ -233,13 +240,14 @@ func _place_everyone() -> void:
 
 func _place(actor: VillagerActor) -> void:
 	var villager := _simulation.state.find_villager(actor.villager_id)
+	actor.step_outside()
 	actor.motor.place(_places.random_near(_world.village_centre(), settings.stroll_radius, actor.villager_id))
 	var task := _brain.decide(actor, villager)
 	if task.kind == VillagerTask.Kind.CHAT:
 		_places.release(actor.villager_id)
 		task = VillagerTask.create(VillagerTask.Kind.STAND, actor.motor.cell(), settings.retry_seconds)
 		_places.claim(actor.villager_id, task.goal)
-	actor.motor.place(task.goal)
+	actor.place_for(task)
 	actor.sync_screen_position()
 	actor.task = task
 	_perform(actor)
@@ -279,7 +287,7 @@ func _advance_travel(actor: VillagerActor, delta: float) -> void:
 		actor.face(actor.motor.heading)
 		actor.show_walking()
 	if step == VillagerMotor.Step.ARRIVED or (step == VillagerMotor.Step.IDLE and actor.motor.cell() == actor.task.goal):
-		_perform(actor)
+		_finish_route(actor)
 		return
 	if actor.motor.position.distance_to(before) < settings.walk_speed * delta * 0.25:
 		actor.stall_time += delta
@@ -287,6 +295,17 @@ func _advance_travel(actor: VillagerActor, delta: float) -> void:
 		actor.stall_time = 0.0
 	if actor.stall_time >= settings.stall_seconds:
 		_replan(actor)
+
+
+func _finish_route(actor: VillagerActor) -> void:
+	if actor.is_leaving:
+		actor.step_outside()
+		_request_route(actor)
+	elif actor.task.visit != null and actor.visit != actor.task.visit:
+		actor.visit = actor.task.visit
+		actor.motor.follow_points(actor.visit.way_in())
+	else:
+		_perform(actor)
 
 
 func _replan(actor: VillagerActor) -> void:
@@ -302,6 +321,7 @@ func _replan(actor: VillagerActor) -> void:
 
 func _relocate(actor: VillagerActor) -> void:
 	_places.release(actor.villager_id)
+	actor.step_outside()
 	var cell := _places.nearest_free(actor.motor.cell(), actor.villager_id)
 	actor.motor.place(cell)
 	actor.sync_screen_position()
@@ -391,7 +411,7 @@ func _start_task(actor: VillagerActor, task: VillagerTask) -> void:
 	actor.is_performing = false
 	actor.stall_time = 0.0
 	actor.replans = 0
-	_places.claim(actor.villager_id, task.goal)
+	_places.claim_task(actor.villager_id, task)
 	_request_route(actor)
 
 
@@ -399,6 +419,7 @@ func _drop_task(actor: VillagerActor) -> void:
 	actor.task = null
 	actor.is_performing = false
 	actor.is_waiting_for_route = false
+	actor.is_leaving = false
 	actor.motor.stop()
 	actor.show_standing()
 	_queue_decision(actor)
@@ -443,12 +464,29 @@ func _run_routes() -> void:
 		if actor.task == null or not actor.is_waiting_for_route:
 			continue
 		actor.is_waiting_for_route = false
+		if actor.visit != null:
+			_route_from_inside(actor)
+			continue
 		budget -= 1
 		var path := _paths.find(actor.motor.cell(), actor.task.goal)
 		if path.is_empty():
 			_relocate(actor)
 			continue
 		actor.motor.follow(path, navigation, settings.corner_radius, settings.path_clearance)
+
+
+func _route_from_inside(actor: VillagerActor) -> void:
+	var next := actor.task.visit
+	if next != null and next.building_id == actor.visit.building_id:
+		actor.motor.follow_points(actor.visit.way_across(next))
+		actor.visit = next
+		return
+	var cell := _visits.find_outside(_world.building(actor.visit.building_id), actor.visit.entrance)
+	if cell == VillagerPlaces.NOWHERE:
+		_relocate(actor)
+		return
+	actor.motor.follow_points(actor.visit.way_out(actor.motor.position, cell))
+	actor.is_leaving = true
 
 
 func _pause_hidden_animation() -> void:

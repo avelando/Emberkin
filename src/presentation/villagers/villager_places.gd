@@ -2,6 +2,7 @@ class_name VillagerPlaces
 extends RefCounted
 
 const NOWHERE := Vector2i(-1, -1)
+const SHARED_SPOT := -1
 const RANDOM_ATTEMPTS := 24
 const HIDDEN_SIDE_PENALTY := 1000
 const SIDE_PENALTY := 400
@@ -14,6 +15,7 @@ var _rng: RandomNumberGenerator
 var _arrivals: Array[Vector2i] = []
 var _claims: Dictionary[Vector2i, int] = {}
 var _claimed_by: Dictionary[int, Vector2i] = {}
+var _spots: Dictionary[int, Vector2i] = {}
 
 
 func _init(village_navigation: VillageNavigation, map_size: Vector2i, rng: RandomNumberGenerator) -> void:
@@ -29,6 +31,21 @@ func set_arrival_cells(cells: Array[Vector2i]) -> void:
 func clear() -> void:
 	_claims.clear()
 	_claimed_by.clear()
+	_spots.clear()
+
+
+func claim_task(villager_id: int, task: VillagerTask) -> void:
+	if task.visit == null:
+		claim(villager_id, task.goal)
+		return
+	release(villager_id)
+	if task.visit.spot != SHARED_SPOT:
+		_spots[villager_id] = Vector2i(task.visit.building_id, task.visit.spot)
+
+
+func is_spot_free(building_id: int, spot: int, villager_id: int) -> bool:
+	var holder: Variant = _spots.find_key(Vector2i(building_id, spot))
+	return holder == null or holder == villager_id
 
 
 func claim(villager_id: int, cell: Vector2i) -> void:
@@ -38,6 +55,7 @@ func claim(villager_id: int, cell: Vector2i) -> void:
 
 
 func release(villager_id: int) -> void:
+	_spots.erase(villager_id)
 	if not _claimed_by.has(villager_id):
 		return
 	var cell := _claimed_by[villager_id]

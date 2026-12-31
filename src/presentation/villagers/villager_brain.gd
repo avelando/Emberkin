@@ -8,6 +8,7 @@ const CHAT_SPREAD := 3
 
 var world: VillagerWorld
 var places: VillagerPlaces
+var visits: VillagerVisits
 var settings: VillagerSettings
 var appearance: VillagerAppearance
 var rng: RandomNumberGenerator
@@ -26,7 +27,7 @@ func decide(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 		task = _arrive(actor)
 	if task == null:
 		task = _leisure(actor, villager)
-	places.claim(actor.villager_id, task.goal)
+	places.claim_task(actor.villager_id, task)
 	return task
 
 
@@ -49,6 +50,11 @@ func _haul(actor: VillagerActor) -> VillagerTask:
 	actor.load_to_hut = false
 	if target == null:
 		return null
+	var visit := visits.pick_delivery(target)
+	if visit != null:
+		var delivery := VillagerTask.create(VillagerTask.Kind.HAUL, visit.outside, settings.deposit_seconds)
+		delivery.cargo = cargo
+		return delivery.look_at(world.centre_of(target)).inside(visit)
 	var cell := places.pick_beside(world.rect_of(target), actor.villager_id, actor.motor.cell(), 1, 2, 2)
 	if cell == VillagerPlaces.NOWHERE:
 		return null
@@ -67,6 +73,11 @@ func _work(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 	var seconds := settings.work_seconds
 	var tree_id := VillagerWorld.NONE
 	var tree := world.tree(post.target_tree_id)
+	var visit := _find_station(actor, villager, post)
+	if visit != null:
+		var chore := VillagerTask.create(VillagerTask.Kind.WORK, visit.outside, _pick(seconds), &"work")
+		chore.tool_id = tool_id
+		return chore.look_at(visit.point + _towards_viewer()).inside(visit)
 	if villager.profession_id == LUMBERJACK and tree != null:
 		tree_id = tree.id
 		focus = VillagerMotor.cell_point(tree.cell)
@@ -87,6 +98,17 @@ func _work(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 	task.tool_id = tool_id
 	task.tree_id = tree_id
 	return task
+
+
+func _find_station(actor: VillagerActor, villager: VillagerState, post: BuildingState) -> VillagerVisit:
+	var works_outdoors := villager.profession_id == LUMBERJACK and world.tree(post.target_tree_id) != null
+	if works_outdoors or post.id == world.campfire_id or world.is_builder(villager):
+		return null
+	return visits.pick_work(post, actor.villager_id)
+
+
+func _towards_viewer() -> Vector2:
+	return Vector2.RIGHT if rng.randf() < 0.5 else Vector2.DOWN
 
 
 func _random_corner(rect: Rect2i) -> Vector2i:

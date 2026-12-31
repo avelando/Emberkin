@@ -110,6 +110,16 @@ static func fences_of(
 	return runs
 
 
+static func gate_of(building_id: StringName, number: int, footprint: Vector2i) -> Vector2:
+	var fences := fences_of(building_id, number, footprint)
+	for first in fences:
+		for second in fences:
+			var is_front := is_equal_approx(first.w, second.y) and is_equal_approx(first.y, first.w)
+			if first != second and is_front and first.z > second.x:
+				return Vector2((first.z + second.x) / 2.0, first.w)
+	return Vector2.ZERO
+
+
 static func _entry_of(building_id: StringName, number: int, footprint: Vector2i) -> Dictionary:
 	if _data.is_empty() and FileAccess.file_exists(DATA_PATH):
 		_data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
