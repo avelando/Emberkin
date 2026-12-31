@@ -24,6 +24,7 @@ const CLOTHES := &"clothes"
 @export var winter_scarves: Dictionary[StringName, Color] = {}
 @export var winter_hats: Dictionary[StringName, Color] = {}
 @export var body_scales: PackedFloat32Array = []
+@export var styles: VillagerStyleCatalog
 
 @export_group("Rules")
 @export var expressions: Array[VillagerExpression] = []
@@ -161,4 +162,8 @@ func _index(appearance: Dictionary[StringName, int], feature: StringName, count:
 		return posmod(appearance[feature], count)
 	if seed_value == 0:
 		return 0
-	return posmod(("%s:%d" % [feature, seed_value]).hash(), count)
+	var roll := ("%s:%d" % [feature, seed_value]).hash()
+	var basic := styles.basic_of(feature) if styles != null else PackedInt32Array()
+	if basic.is_empty():
+		return posmod(roll, count)
+	return posmod(basic[posmod(roll, basic.size())], count)

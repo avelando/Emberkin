@@ -170,7 +170,7 @@ func _reconcile(place_directly: bool) -> void:
 
 func _create_actor(villager: VillagerState) -> VillagerActor:
 	var actor := VillagerActor.new(villager.id)
-	actor.look_like(villager, appearance)
+	actor.look_like(villager, appearance, settings.villager_scale)
 	actor.mood_time = _rng.randf() * settings.mood_period_seconds
 	actor.visual.set_phase(_rng.randf() * settings.mood_period_seconds)
 	_actors[villager.id] = actor
@@ -190,7 +190,9 @@ func _remove_actor(id: int) -> void:
 func _read_villager(actor: VillagerActor, villager: VillagerState) -> void:
 	var producing := _world.is_producing(villager)
 	var profession := _world.catalog.get_profession(villager.profession_id)
-	actor.dress(villager, appearance, profession.outfit_id if profession != null else &"", _world.needs_winter_layer(villager))
+	var workplace := _world.building(villager.workplace_id)
+	var headwear := workplace != null and workplace.level >= settings.headwear_level
+	actor.dress(villager, appearance, profession.outfit_id if profession != null else &"", _world.needs_winter_layer(villager), headwear)
 	var changed_post := actor.profession_id != villager.profession_id or actor.workplace_id != villager.workplace_id
 	var changed := changed_post or actor.is_producing != producing
 	actor.profession_id = villager.profession_id

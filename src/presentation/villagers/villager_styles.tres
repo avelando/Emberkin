@@ -1,0 +1,222 @@
+[gd_resource type="Resource" script_class="VillagerStyleCatalog" format=3]
+
+[ext_resource type="Script" path="res://src/presentation/villagers/villager_style_catalog.gd" id="1"]
+[ext_resource type="Script" path="res://src/presentation/villagers/villager_style_item.gd" id="2"]
+
+[sub_resource type="Resource" id="accessory_round_glasses"]
+script = ExtResource("2")
+id = &"accessory_round_glasses"
+key = &"accessory"
+index = 1
+service = &"vision"
+rarity = 1
+
+[sub_resource type="Resource" id="accessory_square_glasses"]
+script = ExtResource("2")
+id = &"accessory_square_glasses"
+key = &"accessory"
+index = 10
+service = &"vision"
+rarity = 2
+
+[sub_resource type="Resource" id="accessory_hair_pins"]
+script = ExtResource("2")
+id = &"accessory_hair_pins"
+key = &"accessory"
+index = 14
+service = &"grooming"
+rarity = 1
+
+[sub_resource type="Resource" id="accessory_flower_clip"]
+script = ExtResource("2")
+id = &"accessory_flower_clip"
+key = &"accessory"
+index = 2
+service = &"grooming"
+rarity = 1
+
+[sub_resource type="Resource" id="accessory_freckles"]
+script = ExtResource("2")
+id = &"accessory_freckles"
+key = &"accessory"
+index = 4
+service = &"grooming"
+rarity = 1
+
+[sub_resource type="Resource" id="accessory_bow"]
+script = ExtResource("2")
+id = &"accessory_bow"
+key = &"accessory"
+index = 3
+service = &"grooming"
+rarity = 2
+
+[sub_resource type="Resource" id="accessory_headband"]
+script = ExtResource("2")
+id = &"accessory_headband"
+key = &"accessory"
+index = 5
+service = &"grooming"
+rarity = 2
+
+[sub_resource type="Resource" id="accessory_sprig"]
+script = ExtResource("2")
+id = &"accessory_sprig"
+key = &"accessory"
+index = 12
+service = &"grooming"
+rarity = 2
+
+[sub_resource type="Resource" id="accessory_flower_crown"]
+script = ExtResource("2")
+id = &"accessory_flower_crown"
+key = &"accessory"
+index = 7
+service = &"grooming"
+rarity = 3
+
+[sub_resource type="Resource" id="hair_braids"]
+script = ExtResource("2")
+id = &"hair_braids"
+key = &"hair"
+index = 8
+service = &"grooming"
+rarity = 1
+
+[sub_resource type="Resource" id="hair_bun"]
+script = ExtResource("2")
+id = &"hair_bun"
+key = &"hair"
+index = 6
+service = &"grooming"
+rarity = 1
+
+[sub_resource type="Resource" id="hair_space_buns"]
+script = ExtResource("2")
+id = &"hair_space_buns"
+key = &"hair"
+index = 7
+service = &"grooming"
+rarity = 2
+
+[sub_resource type="Resource" id="hair_color_crimson"]
+script = ExtResource("2")
+id = &"hair_color_crimson"
+key = &"hair_color"
+index = 11
+service = &"grooming"
+rarity = 1
+
+[sub_resource type="Resource" id="hair_color_pink"]
+script = ExtResource("2")
+id = &"hair_color_pink"
+key = &"hair_color"
+index = 7
+service = &"grooming"
+rarity = 2
+
+[sub_resource type="Resource" id="hair_color_purple"]
+script = ExtResource("2")
+id = &"hair_color_purple"
+key = &"hair_color"
+index = 8
+service = &"grooming"
+rarity = 2
+
+[sub_resource type="Resource" id="hair_color_blue"]
+script = ExtResource("2")
+id = &"hair_color_blue"
+key = &"hair_color"
+index = 9
+service = &"grooming"
+rarity = 3
+
+[sub_resource type="Resource" id="hair_color_green"]
+script = ExtResource("2")
+id = &"hair_color_green"
+key = &"hair_color"
+index = 10
+service = &"grooming"
+rarity = 3
+
+[sub_resource type="Resource" id="clothes_pinafore"]
+script = ExtResource("2")
+id = &"clothes_pinafore"
+key = &"clothes"
+index = 2
+service = &"fashion"
+rarity = 1
+
+[sub_resource type="Resource" id="clothes_vest"]
+script = ExtResource("2")
+id = &"clothes_vest"
+key = &"clothes"
+index = 3
+service = &"fashion"
+rarity = 1
+
+[sub_resource type="Resource" id="accessory_neckerchief"]
+script = ExtResource("2")
+id = &"accessory_neckerchief"
+key = &"accessory"
+index = 6
+service = &"fashion"
+rarity = 1
+
+[sub_resource type="Resource" id="accessory_bandage"]
+script = ExtResource("2")
+id = &"accessory_bandage"
+key = &"accessory"
+index = 13
+service = &"fashion"
+rarity = 1
+
+[sub_resource type="Resource" id="clothes_smock"]
+script = ExtResource("2")
+id = &"clothes_smock"
+key = &"clothes"
+index = 4
+service = &"fashion"
+rarity = 2
+
+[sub_resource type="Resource" id="accessory_beads"]
+script = ExtResource("2")
+id = &"accessory_beads"
+key = &"accessory"
+index = 11
+service = &"fashion"
+rarity = 2
+
+[sub_resource type="Resource" id="accessory_beret"]
+script = ExtResource("2")
+id = &"accessory_beret"
+key = &"accessory"
+index = 9
+service = &"fashion"
+rarity = 2
+
+[sub_resource type="Resource" id="clothes_cape"]
+script = ExtResource("2")
+id = &"clothes_cape"
+key = &"clothes"
+index = 6
+service = &"fashion"
+rarity = 3
+
+[sub_resource type="Resource" id="accessory_earrings"]
+script = ExtResource("2")
+id = &"accessory_earrings"
+key = &"accessory"
+index = 8
+service = &"fashion"
+rarity = 3
+
+[resource]
+script = ExtResource("1")
+basic = Dictionary[StringName, PackedInt32Array]({
+&"clothes": PackedInt32Array(0, 1, 5),
+&"hair_color": PackedInt32Array(0, 1, 2, 3, 4, 5, 6),
+&"hair": PackedInt32Array(0, 1, 2, 3, 4, 5, 9, 10, 11, 12, 13, 14, 15),
+&"accessory": PackedInt32Array(0)
+})
+earned = Array[ExtResource("2")]([SubResource("accessory_round_glasses"), SubResource("accessory_square_glasses"), SubResource("accessory_hair_pins"), SubResource("accessory_flower_clip"), SubResource("accessory_freckles"), SubResource("accessory_bow"), SubResource("accessory_headband"), SubResource("accessory_sprig"), SubResource("accessory_flower_crown"), SubResource("hair_braids"), SubResource("hair_bun"), SubResource("hair_space_buns"), SubResource("hair_color_crimson"), SubResource("hair_color_pink"), SubResource("hair_color_purple"), SubResource("hair_color_blue"), SubResource("hair_color_green"), SubResource("clothes_pinafore"), SubResource("clothes_vest"), SubResource("accessory_neckerchief"), SubResource("accessory_bandage"), SubResource("clothes_smock"), SubResource("accessory_beads"), SubResource("accessory_beret"), SubResource("clothes_cape"), SubResource("accessory_earrings")])
