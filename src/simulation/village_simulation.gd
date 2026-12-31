@@ -226,17 +226,11 @@ func get_village_overview() -> Dictionary:
 		"professions": population["professions"],
 		"households_by_level": levels,
 		"comfort": _needs.get_comfort_permille(),
-		"happiness": get_happiness_permille(),
-		"health": 0,
 		"people_fed": food["people_fed"],
 		"stock_minutes": food["stock_minutes"],
 		"foods": food["foods"],
 		"needs": get_needs(),
 	}
-
-
-func get_happiness_permille() -> int:
-	return 0
 
 
 func get_build_preview(definition_id: StringName) -> Dictionary:
