@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_output)
-	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail"]:
+	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability"]:
 		if _only.is_empty() or _only.has(sheet):
 			await call("_sheet_" + sheet)
 	get_tree().quit()
@@ -301,3 +301,26 @@ func _sheet_hair_detail() -> void:
 				shadow.modulate = Color.BLACK
 			_label(root, styles[row], Vector2(10, y - 30), 24)
 		await _capture(root, size, "hair_detail_%d.png" % (page + 1))
+
+
+func _sheet_readability() -> void:
+	var rows: Array[Array] = [
+		[&"neutral", 0, 0], [&"neutral", 2, 0], [&"neutral", 4, 0], [&"closed", 1, 0], [&"happy", 0, 0],
+		[&"sleeping", 0, 0], [&"cold", 0, 0], [&"surprised", 0, 0], [&"neutral", 0, 1], [&"neutral", 3, 10],
+	]
+	var cell := Vector2(190, 200)
+	var size := Vector2i(int(cell.x) * DATA.skin_tones.size() + 120, int(cell.y) * rows.size() + 520)
+	var root := _page(size)
+	for column in DATA.skin_tones.size():
+		_label(root, str(column), Vector2(200 + column * cell.x, 4))
+		for row in rows.size():
+			var values := [column, 0, 0, 0, 0, rows[row][1], rows[row][2]]
+			_head(root, values, Vector2(215 + column * cell.x, 170 + row * cell.y), 2.0).set_expression(rows[row][0])
+		for row in 3:
+			var values := [column, 0, 0, 0, 0, row * 2, [0, 1, 10][row]]
+			var at := Vector2(180 + column * cell.x, int(cell.y) * rows.size() + 200 + row * 130)
+			_add(root, values, at, 1.0)
+			_add(root, values, at + Vector2(80, 0), 0.75).set_expression([&"neutral", &"closed", &"happy"][row])
+	for row in rows.size():
+		_label(root, rows[row][0], Vector2(8, 120 + row * cell.y), 16)
+	await _capture(root, size, "readability.png")

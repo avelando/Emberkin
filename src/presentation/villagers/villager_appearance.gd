@@ -28,6 +28,11 @@ const CLOTHES := &"clothes"
 @export var brow_shade := 0.5
 @export var brow_lift := 0.3
 @export var brow_dark_limit := 0.06
+@export var brow_opacity := 0.75
+@export var lip_accent := Color(1.0, 0.68, 0.64)
+@export var lid_accent_lift := 0.6
+@export var accent_fade_from := 0.62
+@export var accent_full_at := 0.34
 @export var slots_hidden_by_hat: Array[StringName] = []
 @export var slots_hidden_by_winter: Array[StringName] = []
 @export var tool_aliases: Dictionary[StringName, StringName] = {}
@@ -91,9 +96,22 @@ func accessory_of(appearance: Dictionary[StringName, int], seed_value: int = 0) 
 
 
 func brow_color_of(hair_color: Color) -> Color:
+	var color := hair_color.darkened(brow_shade)
 	if hair_color.get_luminance() < brow_dark_limit * 4.0:
-		return hair_color.lightened(brow_lift)
-	return hair_color.darkened(brow_shade)
+		color = hair_color.lightened(brow_lift)
+	return Color(color, brow_opacity)
+
+
+func lip_accent_of(skin: Color) -> Color:
+	return Color(lip_accent, _accent_strength(skin))
+
+
+func lid_accent_of(skin: Color) -> Color:
+	return Color(skin.lightened(lid_accent_lift), _accent_strength(skin))
+
+
+func _accent_strength(skin: Color) -> float:
+	return clampf(inverse_lerp(accent_fade_from, accent_full_at, skin.get_luminance()), 0.0, 1.0)
 
 
 func body_scale_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> float:

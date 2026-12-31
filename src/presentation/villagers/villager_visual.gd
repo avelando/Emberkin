@@ -206,7 +206,7 @@ func _build_rig() -> void:
 	_add_joint(&"arm_near", [&"arm_near_skin", &"arm_near_outfit", &"arm_near_winter"])
 	_add_joint(&"neck", [&"neck_accessory", &"scarf"])
 	_add_joint(&"head", [
-		&"head_skin", &"blush", &"eye_iris", &"eye_lines", &"mouth",
+		&"head_skin", &"blush", &"eye_accent", &"eye_iris", &"eye_lines", &"mouth_accent", &"mouth",
 		&"hair_front", &"hair_top", &"brows", &"accessory", &"hat", &"effect",
 	])
 	_tool_joint = Node2D.new()
@@ -347,7 +347,7 @@ func _set_accessory(view: String) -> void:
 
 
 func _clear_face() -> void:
-	for sprite_name: StringName in [&"blush", &"eye_iris", &"eye_lines", &"mouth", &"brows", &"effect"]:
+	for sprite_name: StringName in [&"blush", &"eye_accent", &"eye_iris", &"eye_lines", &"mouth_accent", &"mouth", &"brows", &"effect"]:
 		_set_part(sprite_name, "")
 
 
@@ -364,7 +364,10 @@ func _set_face(expression_id: StringName, blinking: bool) -> void:
 		eyes = &"closed"
 	_set_part(&"eye_iris", "faces/eyes/%s_iris" % eyes, _look.eye_color)
 	_set_part(&"eye_lines", "faces/eyes/%s_lines" % eyes)
-	_set_part(&"mouth", "faces/mouths/%s" % (_look.mouth if expression.mouth == &"" else expression.mouth))
+	_set_part(&"eye_accent", "faces/eyes/%s_accent" % eyes, DATA.lid_accent_of(_look.skin))
+	var mouth := _look.mouth if expression.mouth == &"" else expression.mouth
+	_set_part(&"mouth_accent", "faces/mouths/%s_accent" % mouth, DATA.lip_accent_of(_look.skin))
+	_set_part(&"mouth", "faces/mouths/%s" % mouth)
 	_set_part(&"blush", "faces/blush/%s" % expression.blush)
 	_set_part(&"brows", "faces/brows/%s" % expression.brows if expression.brows != &"" else "", DATA.brow_color_of(_look.hair_color))
 	_set_part(&"effect", "faces/effects/%s" % expression.effect if expression.effect != &"" else "")

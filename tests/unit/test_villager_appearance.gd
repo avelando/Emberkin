@@ -42,8 +42,10 @@ func test_every_variant_has_art() -> void:
 	for eyes in DATA.eye_styles:
 		_expect(missing, "faces/eyes/%s_iris" % eyes)
 		_expect(missing, "faces/eyes/%s_lines" % eyes)
+		_expect(missing, "faces/eyes/%s_accent" % eyes)
 	for mouth in DATA.mouth_styles:
 		_expect(missing, "faces/mouths/%s" % mouth)
+		_expect(missing, "faces/mouths/%s_accent" % mouth)
 	for accessory in DATA.accessories:
 		_expect(missing, "front/accessories/%s" % accessory.id)
 	for expression in DATA.expressions:
@@ -148,6 +150,15 @@ func test_blinking_closes_only_the_villagers_own_eyes() -> void:
 	_visual.set_phase(VillagerVisual.BLINK_PERIOD - VillagerVisual.BLINK_LENGTH * 0.5)
 	assert_true(open != null, "open eyes have an iris")
 	assert_true(_visual.get_part_texture(&"eye_iris") == null, "blink")
+
+
+func test_face_accents_appear_only_where_the_skin_needs_them() -> void:
+	var lightest := DATA.skin_tones[0]
+	var darkest := DATA.skin_tones[DATA.skin_tones.size() - 1]
+	assert_equal(DATA.lip_accent_of(lightest).a, 0.0, "lightest skin")
+	assert_equal(DATA.lip_accent_of(darkest).a, 1.0, "darkest lips")
+	assert_equal(DATA.lid_accent_of(darkest).a, 1.0, "darkest lids")
+	assert_true(DATA.lid_accent_of(darkest).get_luminance() > darkest.get_luminance(), "lid accent is lighter")
 
 
 func test_no_character_art_reaches_the_canvas_edge() -> void:
