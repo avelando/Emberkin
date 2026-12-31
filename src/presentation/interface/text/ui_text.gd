@@ -13,13 +13,10 @@ static func translate(key: String, values: Dictionary = {}) -> String:
 
 
 static func resource_name(catalog: GameCatalog, resource_id: StringName) -> String:
+	if resource_id == SimulationContext.FOOD:
+		return translate("resource.food")
 	var definition := catalog.get_resource(resource_id)
 	return translate(definition.name_key) if definition != null else String(resource_id)
-
-
-static func short_resource_name(catalog: GameCatalog, resource_id: StringName) -> String:
-	var definition := catalog.get_resource(resource_id)
-	return translate(definition.name_key + ".short") if definition != null else String(resource_id)
 
 
 static func building_name(catalog: GameCatalog, definition_id: StringName) -> String:
@@ -114,21 +111,3 @@ static func need(catalog: GameCatalog, entry: Dictionary) -> String:
 
 static func percent(permille: int) -> int:
 	return permille / PERMILLE_PER_PERCENT
-
-
-static func effects(catalog: GameCatalog, level: BuildingLevelDefinition) -> PackedStringArray:
-	var lines: PackedStringArray = []
-	if level.housing_capacity > 0:
-		lines.append(translate("effect.housing", {"value": level.housing_capacity}))
-	if level.worker_slots > 0:
-		lines.append(translate("effect.workers", {"value": level.worker_slots}))
-		lines.append(translate("effect.productivity", {"value": percent(level.productivity_permille)}))
-	if not level.storage_bonus.is_empty():
-		lines.append(translate("effect.storage", {"list": amounts(catalog, level.storage_bonus)}))
-	if level.firewood_saving_permille > 0:
-		lines.append(translate("effect.firewood_saving", {"value": percent(level.firewood_saving_permille)}))
-	if level.concurrent_construction_bonus > 0:
-		lines.append(translate("effect.concurrent", {"value": level.concurrent_construction_bonus}))
-	if level.construction_speed_bonus_permille > 0:
-		lines.append(translate("effect.construction_speed", {"value": percent(level.construction_speed_bonus_permille)}))
-	return lines

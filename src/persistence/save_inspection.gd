@@ -11,6 +11,7 @@ enum Status {
 var status: Status = Status.VALID
 var reason: String = ""
 var state: VillageState
+var schema_version: int = 0
 var saved_at_unix: int
 var last_trusted_unix: int
 

@@ -54,5 +54,5 @@ func is_healthy() -> bool:
 	return (
 		simulation.state.hunger_permille == 0
 		and simulation.state.cold_permille <= 100
-		and simulation.get_available(&"food") >= population
+		and metrics.get_available_food() >= population
 	)

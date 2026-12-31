@@ -1,37 +1,38 @@
 class_name Hud
 extends Control
 
-signal resource_selected(resource_id: StringName)
 signal panel_requested(panel: StringName)
 
-const POPULATION := &"population"
+const VILLAGERS := &"villagers"
+const VILLAGE := &"village"
 const BUILD := &"build"
-const WORKS := &"works"
+const ROADS := &"roads"
 const SETTINGS := &"settings"
-const TOOLBAR: Dictionary[StringName, String] = {
-	BUILD: "hud.build",
-	POPULATION: "hud.villagers",
-	WORKS: "hud.works",
-	SETTINGS: "hud.settings",
+const TOOLBAR: Array[StringName] = [BUILD, ROADS, VILLAGERS, VILLAGE, SETTINGS]
+const TOOLBAR_ICONS: Dictionary[StringName, StringName] = {
+	BUILD: &"build",
+	ROADS: &"roads",
+	VILLAGERS: &"villagers",
+	VILLAGE: &"campfire",
+	SETTINGS: &"settings",
 }
+const HAPPINESS := &"happiness"
+const POPULATION := &"villagers"
 
 var session: VillageSession
-var chips: Array[ResourceChip] = []
-var season_card: SeasonCard
-var needs_list: NeedsList
-var population_button: Button
+var stats: Dictionary[StringName, IconStat] = {}
+var season_chip: SeasonChip
+var alerts: AlertColumn
 var toolbar: HBoxContainer
 var toolbar_buttons: Dictionary[StringName, Button] = {}
-var _top_bar: HBoxContainer
-var _population_title: Label
-var _population_detail: Label
+var top_bar: HBoxContainer
 
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top_bar()
-	_build_side_column()
+	_build_alerts()
 	_build_toolbar()
 
 
@@ -43,54 +44,96 @@ func refresh() -> void:
 	if session == null or session.simulation == null:
 		return
 	var simulation := session.simulation
-	_ensure_chips(simulation.catalog.resources.size())
-	for index in chips.size():
-		chips[index].refresh(simulation, index)
-	season_card.refresh(simulation)
-	needs_list.refresh(simulation)
-	var summary := simulation.get_population_summary()
-	_population_title.text = UiText.translate("hud.population", {"total": summary["total"]})
-	_population_detail.text = UiText.translate("hud.population_detail", summary)
+	_refresh_food(simulation)
+	for resource_id in UiContent.MAIN_RESOURCES:
+		_refresh_resource(simulation, resource_id)
+	_refresh_people(simulation)
+	_refresh_happiness(simulation)
+	season_chip.refresh(simulation)
+	alerts.refresh(simulation)
+	toolbar_buttons[ROADS].visible = simulation.has_method(UiContent.ROAD_COMMAND)
 	for panel: StringName in toolbar_buttons:
-		toolbar_buttons[panel].text = UiText.translate(TOOLBAR[panel])
+		UiBuild.caption(toolbar_buttons[panel], UiText.translate("hud." + String(panel)))
 
 
-func get_population_lines() -> PackedStringArray:
-	return [_population_title.text, _population_detail.text]
+func get_stat_text(id: StringName) -> String:
+	return stats[id].get_value_text() if stats.has(id) and stats[id].visible else ""
+
+
+func _refresh_food(simulation: VillageSimulation) -> void:
+	var total := 0
+	var limit := 0
+	var lines: PackedStringArray = []
+	for definition in simulation.catalog.get_resources_in(UiContent.FOOD):
+		var amount := simulation.get_amount(definition.id)
+		total += amount
+		limit += simulation.get_capacity(definition.id)
+		lines.append(UiText.translate("list.item", {"name": UiText.translate(definition.name_key), "amount": amount}))
+	var entry := UiEntries.make(UiContent.FOOD, UiIcons.resource(UiContent.FOOD), str(total), "info.food", {"amount": total, "capacity": limit, "list": ", ".join(lines)})
+	entry["number"] = total
+	entry["state"] = IconStat.State.FULL if total >= limit else IconStat.State.NONE
+	entry["route"] = UiContent.building_route(UiContent.WAREHOUSE)
+	stats[UiContent.FOOD].show_entry(entry)
+
+
+func _refresh_resource(simulation: VillageSimulation, resource_id: StringName) -> void:
+	var amount := simulation.get_amount(resource_id)
+	var limit := simulation.get_capacity(resource_id)
+	var reserved: int = simulation.state.reserved.get(resource_id, 0)
+	var entry := UiEntries.resource(simulation.catalog, resource_id, str(amount))
+	var values := {"amount": amount, "capacity": limit, "reserved": reserved}
+	entry["hint"] = "%s\n%s" % [entry["hint"], UiText.translate("info.stock.reserved" if reserved > 0 else "info.stock", values)]
+	entry["number"] = amount
+	entry["state"] = IconStat.State.FULL if amount >= limit else IconStat.State.NONE
+	entry["route"] = UiContent.building_route(UiContent.storage_of(simulation.catalog, resource_id))
+	stats[resource_id].show_entry(entry)
+
+
+func _refresh_people(simulation: VillageSimulation) -> void:
+	var summary := simulation.get_population_summary()
+	var entry := UiEntries.make(POPULATION, UiIcons.interface(&"villagers"), str(summary["total"]), "info.villagers", summary)
+	entry["number"] = summary["total"]
+	entry["state"] = IconStat.State.INFO if summary["idle"] > 0 else IconStat.State.NONE
+	entry["route"] = UiContent.jobs_route()
+	stats[POPULATION].show_entry(entry)
+
+
+func _refresh_happiness(simulation: VillageSimulation) -> void:
+	var is_offered := simulation.has_method(UiContent.HAPPINESS_QUERY)
+	stats[HAPPINESS].visible = is_offered
+	if not is_offered:
+		return
+	var percent := UiText.percent(simulation.call(UiContent.HAPPINESS_QUERY))
+	stats[HAPPINESS].show_entry(UiEntries.make(HAPPINESS, UiIcons.interface(&"happiness"), "%d%%" % percent, "info.happiness", {"value": percent}))
 
 
 func _build_top_bar() -> void:
-	_top_bar = UiBuild.row()
-	_top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	_top_bar.offset_bottom = UiMetrics.TOP_BAR_HEIGHT
-	add_child(_top_bar)
-	season_card = SeasonCard.new()
-	_top_bar.add_child(season_card)
+	top_bar = UiBuild.row(UiMetrics.GAP)
+	top_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top_bar.offset_bottom = UiMetrics.TOP_BAR_HEIGHT
+	add_child(top_bar)
+	var ids: Array[StringName] = [UiContent.FOOD]
+	ids.append_array(UiContent.MAIN_RESOURCES)
+	ids.append_array([POPULATION, HAPPINESS])
+	for id in ids:
+		var chip := IconStat.new(false, UiMetrics.ICON_CHIP, EmberTheme.CHIP)
+		chip.custom_minimum_size.x = UiMetrics.CHIP_WIDTH
+		chip.add_theme_font_size_override(&"font_size", EmberTheme.VALUE_SIZE)
+		top_bar.add_child(chip)
+		stats[id] = chip
+	stats[HAPPINESS].visible = false
+	var spacer := Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_bar.add_child(UiBuild.expand(spacer))
+	season_chip = SeasonChip.new()
+	top_bar.add_child(season_chip)
 
 
-func _build_side_column() -> void:
-	var column := UiBuild.column()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.position.y = UiMetrics.TOP_BAR_HEIGHT + UiMetrics.SCREEN_MARGIN
-	column.custom_minimum_size.x = UiMetrics.SIDE_COLUMN_WIDTH
-	add_child(column)
-	population_button = UiBuild.button()
-	population_button.custom_minimum_size = Vector2(UiMetrics.SIDE_COLUMN_WIDTH, UiMetrics.TOUCH_TARGET)
-	population_button.pressed.connect(func() -> void: panel_requested.emit(POPULATION))
-	column.add_child(population_button)
-	var text := UiBuild.column(0)
-	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	population_button.add_child(text)
-	_population_title = UiBuild.label(EmberTheme.HEADING)
-	_population_detail = UiBuild.label(EmberTheme.SMALL)
-	for label: Label in [_population_title, _population_detail]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		text.add_child(label)
-	needs_list = NeedsList.new()
-	column.add_child(needs_list)
+func _build_alerts() -> void:
+	alerts = AlertColumn.new()
+	alerts.position.y = UiMetrics.TOP_BAR_HEIGHT + UiMetrics.SCREEN_MARGIN
+	add_child(alerts)
 
 
 func _build_toolbar() -> void:
@@ -99,19 +142,9 @@ func _build_toolbar() -> void:
 	toolbar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	toolbar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	add_child(toolbar)
-	for panel: StringName in TOOLBAR:
-		var button := UiBuild.button(EmberTheme.PRIMARY if panel == BUILD else &"")
-		button.custom_minimum_size.x = UiMetrics.TOOLBAR_BUTTON_WIDTH
+	for panel in TOOLBAR:
+		var button := UiBuild.icon_button(UiIcons.interface(TOOLBAR_ICONS[panel]), EmberTheme.PRIMARY if panel == BUILD else &"")
+		button.custom_minimum_size.x = UiMetrics.ACTION_WIDTH
 		button.pressed.connect(func() -> void: panel_requested.emit(panel))
 		toolbar.add_child(button)
 		toolbar_buttons[panel] = button
-
-
-func _ensure_chips(count: int) -> void:
-	while chips.size() < count:
-		var chip := ResourceChip.new()
-		var index := chips.size()
-		chip.pressed.connect(func() -> void: resource_selected.emit(chips[index].resource_id))
-		_top_bar.add_child(chip)
-		_top_bar.move_child(chip, index)
-		chips.append(chip)

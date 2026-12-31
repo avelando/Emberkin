@@ -7,5 +7,6 @@
 script = ExtResource("1_biba6")
 id = &"cloth"
 name_key = "resource.cloth"
+storage_id = &"warehouse"
 base_capacity = 100
 icon = ExtResource("icon")

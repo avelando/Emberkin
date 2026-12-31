@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="BuildingDefinition" format=3]
+
+[ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_lvl"]
+[ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_bld"]
+
+[sub_resource type="Resource" id="level_1"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"wood": 40
+})
+construction_work_seconds = 90
+storage_bonus = Dictionary[StringName, int]({
+&"firewood": 100,
+&"iron": 40,
+&"plank": 60,
+&"stone": 60,
+&"wood": 150
+})
+art_path = "res://assets/buildings/stockyard/level_1"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
+
+[sub_resource type="Resource" id="level_2"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"plank": 40,
+&"stone": 30
+})
+construction_work_seconds = 240
+storage_bonus = Dictionary[StringName, int]({
+&"firewood": 250,
+&"iron": 110,
+&"plank": 180,
+&"stone": 180,
+&"wood": 300
+})
+art_path = "res://assets/buildings/stockyard/level_2"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
+
+[sub_resource type="Resource" id="level_3"]
+script = ExtResource("1_lvl")
+cost = Dictionary[StringName, int]({
+&"iron": 25,
+&"plank": 100,
+&"stone": 80
+})
+construction_work_seconds = 420
+storage_bonus = Dictionary[StringName, int]({
+&"firewood": 500,
+&"iron": 240,
+&"plank": 380,
+&"stone": 380,
+&"wood": 600
+})
+art_path = "res://assets/buildings/stockyard/level_3"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
+
+[resource]
+script = ExtResource("2_bld")
+id = &"stockyard"
+name_key = "building.stockyard"
+category = &"support"
+footprint = Vector2i(4, 4)
+keeps_one = true
+levels = Array[ExtResource("1_lvl")]([SubResource("level_1"), SubResource("level_2"), SubResource("level_3")])

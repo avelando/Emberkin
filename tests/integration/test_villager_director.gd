@@ -28,7 +28,7 @@ func test_initial_villagers_do_not_share_a_standing_cell() -> void:
 	assert_equal(cells.size(), _village.director.get_actor_count(), "distinct cells")
 
 
-func test_a_newcomer_walks_in_from_the_edge() -> void:
+func test_a_newcomer_walks_in_from_the_beach() -> void:
 	var simulation := new_simulation()
 	_village = VillagerVillage.new(simulation)
 	var before := simulation.state.villagers.size()
@@ -36,8 +36,7 @@ func test_a_newcomer_walks_in_from_the_edge() -> void:
 	_village.step(1, false)
 	var newcomer := _village.director.get_actor(simulation.state.villagers[before].id)
 	var cell := newcomer.motor.cell()
-	var size := catalog.map.size
-	assert_true(cell.x == 0 or cell.y == 0 or cell.x == size.x - 1 or cell.y == size.y - 1, "starts on the edge, got %s" % cell)
+	assert_true(catalog.map.beach_cells.has(cell), "starts on the beach, got %s" % cell)
 	_village.run(3.0, false)
 	assert_true(newcomer.motor.is_moving(), "walks")
 	assert_true([&"walk", &"carry"].has(newcomer.visual.animation), "walk animation")
@@ -107,13 +106,13 @@ func test_changing_profession_changes_clothes_but_keeps_identity() -> void:
 func test_demolishing_and_upgrading_keep_one_consistent_actor_per_villager() -> void:
 	var simulation := new_simulation()
 	var farm := spawn(simulation, &"farm")
-	var house := spawn(simulation, &"house")
-	stock_up(simulation, [&"wood", &"food", &"firewood", &"cloth"])
+	var hut := spawn(simulation, &"lumber_hut")
+	stock_up(simulation, [&"wood", &"grain", &"firewood", &"cloth", &"plank", &"stone"])
 	_village = VillagerVillage.new(simulation)
 	assert_ok(simulation.set_profession_count(&"farmer", 3), "farmers")
 	assert_ok(simulation.set_profession_count(&"builder", 2), "builders")
 	_village.run(20.0)
-	assert_ok(simulation.upgrade_building(house.id), "upgrade")
+	assert_ok(simulation.upgrade_building(hut.id), "upgrade")
 	_village.run(30.0)
 	var builders_working := 0
 	for actor in _village.actors():
@@ -152,7 +151,7 @@ func test_lumberjacks_chop_the_target_tree_and_carry_wood() -> void:
 	var chopped := false
 	var carried := false
 	for second in 240:
-		stock_up(simulation, [&"food", &"firewood"])
+		stock_up(simulation, [&"grain", &"firewood"])
 		simulation.state.amounts[&"wood"] = 0
 		_village.run(1.0)
 		for actor in _village.actors():
@@ -173,12 +172,12 @@ func test_production_sends_a_worker_to_the_warehouse() -> void:
 	_village = VillagerVillage.new(simulation)
 	assert_ok(simulation.set_profession_count(&"farmer", 4), "assign")
 	_village.run(20.0, false)
-	simulation.event_raised.emit(SimulationEvent.create(SimulationEvent.Kind.RESOURCE_PRODUCED, 0, {"building_id": farm.id, "resources": {&"food": 5}}))
+	simulation.event_raised.emit(SimulationEvent.create(SimulationEvent.Kind.RESOURCE_PRODUCED, 0, {"building_id": farm.id, "resources": {&"grain": 5}}))
 	_village.run(1.0, false)
 	var haulers := _village.actors().filter(func(actor: VillagerActor) -> bool: return actor.task != null and actor.task.kind == VillagerTask.Kind.HAUL)
 	assert_equal(haulers.size(), _village.director.settings.haulers_per_delivery, "haulers")
 	for hauler: VillagerActor in haulers:
-		assert_true(hauler.task.cargo != null, "carries the icon")
+		assert_true(hauler.task.cargo != &"", "carries a load")
 	_village.run(30.0, false)
 	assert_equal(_village.actors().filter(func(actor: VillagerActor) -> bool: return actor.visual.get_carried() != null).size(), 0, "delivered")
 
@@ -194,6 +193,14 @@ func test_tapping_a_villager_finds_it_and_greeting_makes_it_wave() -> void:
 	_village.step(2, false)
 	assert_equal(idle.visual.animation, &"wave", "waves")
 	assert_true(_village.map.find_villager_at(idle.position + Vector2(0.0, -30.0)) != VillageMap.NOTHING, "can be tapped")
+
+
+func test_villagers_pose_less_often_when_the_camera_is_far() -> void:
+	var director := VillagerDirector.new()
+	director.settings = VillagerSettings.new()
+	assert_equal(director.pose_interval_for(0.156), director.settings.far_pose_interval, "island view")
+	assert_equal(director.pose_interval_for(0.5), VillagerVisual.POSE_INTERVAL, "close view")
+	director.free()
 
 
 func test_appearance_tolerates_more_variants_than_art() -> void:

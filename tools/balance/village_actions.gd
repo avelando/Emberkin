@@ -5,10 +5,19 @@ const BUILDER: StringName = &"builder"
 const FARMER: StringName = &"farmer"
 const LUMBERJACK: StringName = &"lumberjack"
 const TAILOR: StringName = &"tailor"
+const FISHER: StringName = &"fisher"
+const HEALER: StringName = &"healer"
+const ENTERTAINER: StringName = &"entertainer"
+const CARPENTER: StringName = &"carpenter"
+const MINER: StringName = &"miner"
+const MATERIALS: Array[StringName] = [&"plank", &"stone", &"iron"]
+const FOODS: Array[StringName] = [&"grain", &"fish", &"fruit"]
 const TERRAIN_FAILURES: Array[CommandResult.Code] = [
 	CommandResult.Code.OUT_OF_BOUNDS,
 	CommandResult.Code.OVERLAPS_BUILDING,
 	CommandResult.Code.BLOCKED_TERRAIN,
+	CommandResult.Code.NEEDS_WATER,
+	CommandResult.Code.NEEDS_MOUNTAIN,
 ]
 
 var simulation: VillageSimulation
@@ -79,14 +88,11 @@ func get_builder_demand() -> int:
 	return demand
 
 
-func get_shelter() -> int:
-	var shelter := simulation.catalog.balance.camp_capacity
-	for building in simulation.state.buildings:
-		if building.definition_id != &"house":
-			continue
-		var level := building.construction.target_level if building.construction != null else building.level
-		shelter += simulation.catalog.get_building(&"house").get_level(maxi(1, level)).housing_capacity
-	return shelter
+func get_house_capacity() -> int:
+	var capacity := 0
+	for building in find_buildings(&"house"):
+		capacity += simulation.catalog.get_building(&"house").get_level(maxi(1, building.level)).housing_capacity
+	return capacity
 
 
 func place(definition_id: StringName) -> CommandResult:
@@ -144,6 +150,36 @@ func get_fill(resource_id: StringName) -> float:
 	return float(simulation.get_amount(resource_id)) / float(maxi(1, simulation.get_capacity(resource_id)))
 
 
+func get_food_fill() -> float:
+	var amount := 0
+	var capacity := 0
+	for food_id in FOODS:
+		amount += simulation.get_amount(food_id)
+		capacity += simulation.get_capacity(food_id)
+	return float(amount) / float(maxi(1, capacity))
+
+
+func count_evolved(level: int) -> int:
+	var found := 0
+	for building in find_buildings(&"house"):
+		found += int(building.level >= level)
+	return found
+
+
+func count_full_houses() -> int:
+	var found := 0
+	for building in find_buildings(&"house"):
+		var report := simulation.get_household_report(building.id)
+		found += int(not report.is_empty() and report["residents"] >= report["capacity"])
+	return found
+
+
+func get_service_workers(definition_id: StringName) -> int:
+	var definition := simulation.catalog.get_building(definition_id)
+	var per_worker := definition.get_level(maxi(1, get_best_level(definition_id))).service_capacity_per_worker
+	return ceili(float(get_population()) / float(per_worker))
+
+
 func get_need_severity(need_id: StringName) -> int:
 	for need in simulation.get_needs():
 		if need["id"] == need_id:
@@ -151,20 +187,67 @@ func get_need_severity(need_id: StringName) -> int:
 	return -1
 
 
-func get_rate_per_worker(recipe_id: StringName, resource_id: StringName, season: SeasonDefinition, level: int) -> float:
+func get_rate_per_worker(definition_id: StringName, recipe_id: StringName, resource_id: StringName, season: SeasonDefinition) -> float:
 	var recipe := simulation.catalog.get_recipe(recipe_id)
-	var definition_id: StringName = &"farm"
-	if recipe_id == &"fell_timber" or recipe_id == &"split_firewood":
-		definition_id = &"lumber_hut"
+	var level := get_best_level(definition_id)
 	var productivity := simulation.catalog.get_building(definition_id).get_level(maxi(1, level)).productivity_permille
 	var seasonal: int = recipe.season_permille.get(season.id, 1000)
 	return recipe.outputs[resource_id] * 60.0 / recipe.work_seconds * productivity / 1000.0 * seasonal / 1000.0
 
 
+func gather() -> void:
+	for spot in simulation.get_gathering_spots():
+		if spot["amount"] > 0:
+			simulation.collect_spot(spot["id"])
+
+
+func find_missing_materials() -> Dictionary[StringName, bool]:
+	var missing: Dictionary[StringName, bool] = {}
+	for building in simulation.state.buildings:
+		var report := simulation.get_household_report(building.id)
+		if report.is_empty():
+			continue
+		for resource_id: StringName in report["materials"]:
+			var material: Dictionary = report["materials"][resource_id]
+			if material["available"] < material["required"]:
+				missing[resource_id] = true
+	return missing
+
+
+func build_material_chain() -> bool:
+	if count(&"house") == 0:
+		return false
+	for definition_id: StringName in [&"sawmill", &"mine"]:
+		if count(definition_id) == 0 and place(definition_id).is_ok():
+			return true
+	if _outgrows_storage() and upgrade(&"stockyard"):
+		return true
+	if count(&"sawmill") == 1 and get_population() >= 30 and get_fill(&"plank") < 0.2:
+		return place(&"sawmill").is_ok()
+	return false
+
+
+func add_material_targets(targets: Dictionary) -> void:
+	var limit := maxi(2, get_population() / 7)
+	var planks := get_fill(&"plank") < 0.9 and get_fill(&"wood") > 0.15
+	var minerals := get_fill(&"stone") < 0.9 or (get_best_level(&"mine") >= 2 and get_fill(&"iron") < 0.9)
+	targets[CARPENTER] = mini(limit, get_slots(CARPENTER, false)) if planks else 0
+	targets[MINER] = mini(limit, get_slots(MINER, false)) if minerals else 0
+
+
+func _outgrows_storage() -> bool:
+	for building in simulation.state.buildings:
+		var next := simulation.catalog.get_building(building.definition_id).get_level(building.level + 1)
+		if next == null:
+			continue
+		for resource_id in next.cost:
+			if MATERIALS.has(resource_id) and next.cost[resource_id] > simulation.get_capacity(resource_id):
+				return true
+	return false
+
+
 func get_food_demand_per_minute() -> float:
-	var balance := simulation.catalog.balance
-	var per_interval := (get_population() * balance.food_per_ten_villagers + 9) / 10
-	return per_interval * 60.0 / balance.consumption_interval_seconds
+	return get_population() * 60.0 / simulation.catalog.balance.consumption_interval_seconds
 
 
 func get_firewood_demand_per_minute(season: SeasonDefinition) -> float:

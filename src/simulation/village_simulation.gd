@@ -19,6 +19,13 @@ var _production: ProductionSystem
 var _population: PopulationSystem
 var _seasons: SeasonSystem
 var _needs: NeedsSystem
+var _meals: MealSystem
+var _households: HouseholdSystem
+var _food_reports: FoodReportSystem
+var _gathering: GatheringSystem
+var _reports: StorageReportSystem
+var _producers: Dictionary[int, int] = {}
+var _builders: Dictionary[int, int] = {}
 
 
 func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
@@ -28,9 +35,14 @@ func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
 	_validator = PlacementValidator.new(_context, _ledger)
 	_construction = ConstructionSystem.new(_context, _ledger, _validator)
 	_production = ProductionSystem.new(_context, _ledger)
+	_meals = MealSystem.new(_context, _ledger)
 	_population = PopulationSystem.new(_context, _ledger)
 	_seasons = SeasonSystem.new(_context)
-	_needs = NeedsSystem.new(_context, _ledger)
+	_needs = NeedsSystem.new(_context, _ledger, _meals)
+	_households = HouseholdSystem.new(_context, _population, ServiceSystem.new(_context, _workforce), _workforce, _ledger)
+	_food_reports = FoodReportSystem.new(_context, _ledger, _workforce, _production)
+	_gathering = GatheringSystem.new(_context, _ledger, _production)
+	_reports = StorageReportSystem.new(_context, _ledger)
 
 
 static func create_new(game_catalog: GameCatalog, random_seed: int) -> VillageSimulation:
@@ -46,6 +58,8 @@ static func restore(game_catalog: GameCatalog, village_state: VillageState) -> V
 
 func advance(delta_ms: int) -> void:
 	var remaining := delta_ms
+	_count_workers()
+	_production.track_growing_trees()
 	while remaining > 0:
 		remaining -= _advance_step(remaining)
 
@@ -89,6 +103,14 @@ func set_protected_stock(resource_id: StringName, amount: int) -> CommandResult:
 		return CommandResult.failure(CommandResult.Code.INVALID_VALUE)
 	state.protected_stock[resource_id] = amount
 	return _finish_command(CommandResult.success())
+
+
+func collect_spot(spot_id: int) -> CommandResult:
+	return _finish_command(_gathering.collect(spot_id))
+
+
+func equip_style(_villager_id: int, _slot: StringName, _value: int) -> CommandResult:
+	return CommandResult.failure(CommandResult.Code.NOT_ALLOWED)
 
 
 func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult:
@@ -164,6 +186,77 @@ func get_needs() -> Array[Dictionary]:
 	return _needs.get_needs(_population, _seasons.get_remaining_ms())
 
 
+func get_food_report() -> Dictionary:
+	return _food_reports.get_food_report()
+
+
+func get_feeding_report(building_id: int) -> Dictionary:
+	return _food_reports.get_feeding_report(building_id)
+
+
+func get_household_report(building_id: int) -> Dictionary:
+	return _households.get_report(building_id)
+
+
+func get_service_report(service_id: StringName) -> Dictionary:
+	return _households.get_service_report(service_id)
+
+
+func get_water_cells() -> Array[Vector2i]:
+	return catalog.map.water_cells.duplicate()
+
+
+func get_mountain_cells() -> Array[Vector2i]:
+	return catalog.map.mountain_cells.duplicate()
+
+
+func get_gathering_spots() -> Array[Dictionary]:
+	return _gathering.get_spots()
+
+
+func get_storage_report(building_id: int) -> Dictionary:
+	return _reports.get_storage_report(building_id)
+
+
+func get_village_overview() -> Dictionary:
+	var population := _population.get_summary(_workforce)
+	var levels := {}
+	for household in _population.get_households():
+		levels[household.level] = levels.get(household.level, 0) + 1
+	var food := _food_reports.get_food_report()
+	return {
+		"population": population["total"],
+		"housing_capacity": population["housing_capacity"],
+		"professions": population["professions"],
+		"households_by_level": levels,
+		"comfort": _needs.get_comfort_permille(),
+		"people_fed": food["people_fed"],
+		"stock_minutes": food["stock_minutes"],
+		"foods": food["foods"],
+		"needs": get_needs(),
+	}
+
+
+func get_build_preview(definition_id: StringName) -> Dictionary:
+	return _food_reports.get_build_preview(definition_id)
+
+
+func get_cargo_in_transit() -> Array[Dictionary]:
+	return []
+
+
+func get_reach_preview(_definition_id: StringName, _cell: Vector2i) -> Dictionary:
+	return {}
+
+
+func get_style_options(_villager_id: int) -> Dictionary:
+	return {}
+
+
+func get_requests() -> Array[Dictionary]:
+	return []
+
+
 func find_invariant_violations() -> PackedStringArray:
 	return InvariantChecker.new(_context, _ledger, _workforce).find_violations()
 
@@ -177,12 +270,10 @@ func _finish_command(result: CommandResult) -> CommandResult:
 
 func _advance_step(limit_ms: int) -> int:
 	var comfort := _needs.get_comfort_permille()
-	var producers: Dictionary[int, int] = {}
-	var builders: Dictionary[int, int] = {}
-	_workforce.count_workers(producers, builders)
 	var jobs := _production.collect_tree_jobs()
-	jobs.append_array(_construction.collect_jobs(builders, comfort))
-	jobs.append_array(_production.collect_jobs(producers, comfort))
+	jobs.append_array(_construction.collect_jobs(_builders, comfort))
+	jobs.append_array(_production.collect_jobs(_producers, comfort))
+	jobs.append_array(_households.collect_jobs(_producers, comfort))
 	var welcoming := _population.can_welcome(comfort)
 	var next_event := mini(_seasons.get_time_to_next_event(), _needs.get_time_to_consumption())
 	if welcoming:
@@ -203,12 +294,16 @@ func _advance_step(limit_ms: int) -> int:
 
 
 func _resolve_events() -> void:
+	var season_index := state.season_index
 	_seasons.resolve()
 	_needs.resolve_consumption()
 	var completed := _construction.complete_finished()
 	_production.complete_finished()
+	if completed or state.season_index != season_index:
+		_refresh_assignments()
+	_evolve_households()
 	var arrived := _population.resolve_arrival(_needs.get_comfort_permille())
-	if completed or arrived:
+	if arrived:
 		_refresh_assignments()
 	_refresh_work()
 	_flush_events()
@@ -227,14 +322,25 @@ func _refresh_assignments() -> void:
 
 func _refresh_work() -> void:
 	_needs.dress_villagers()
-	var producers: Dictionary[int, int] = {}
-	var builders: Dictionary[int, int] = {}
-	_workforce.count_workers(producers, builders)
-	_construction.consume_due_stages(builders)
-	_production.start_cycles(producers)
-	_production.update_block_reasons(producers)
+	_evolve_households()
+	_count_workers()
+	_construction.consume_due_stages(_builders)
+	var capacities := _ledger.get_capacities()
+	_production.start_cycles(_producers, capacities)
+	_production.update_block_reasons(_producers, capacities)
 	if not _population.can_welcome(_needs.get_comfort_permille()):
 		state.arrival_elapsed_ms = 0
+
+
+func _count_workers() -> void:
+	_producers.clear()
+	_builders.clear()
+	_workforce.count_workers(_producers, _builders)
+
+
+func _evolve_households() -> void:
+	while _households.evolve_next():
+		_refresh_assignments()
 
 
 func _flush_events() -> void:

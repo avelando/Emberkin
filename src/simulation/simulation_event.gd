@@ -14,6 +14,7 @@ enum Kind {
 	SEASON_CHANGED,
 	SEASON_WARNING,
 	CLOTHES_WORN_OUT,
+	HOUSE_EVOLVED,
 }
 
 var kind: Kind

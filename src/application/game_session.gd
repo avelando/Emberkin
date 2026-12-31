@@ -95,6 +95,16 @@ func set_locale(locale: String) -> void:
 	TranslationServer.set_locale(locale)
 
 
+func get_flag(key: StringName) -> bool:
+	_ensure_dependencies()
+	return _settings.load_flag(key)
+
+
+func set_flag(key: StringName, value: bool) -> void:
+	_ensure_dependencies()
+	_settings.save_flag(key, value)
+
+
 func tick() -> void:
 	if status == Status.CATCHING_UP:
 		_step_catch_up()
@@ -182,6 +192,16 @@ func demolish_building(building_id: int) -> CommandResult:
 func set_building_enabled(building_id: int, enabled: bool) -> CommandResult:
 	return _run_command(&"set_building_enabled", false, func() -> CommandResult:
 		return simulation.set_building_enabled(building_id, enabled))
+
+
+func collect_spot(spot_id: int) -> CommandResult:
+	return _run_command(&"collect_spot", false, func() -> CommandResult:
+		return simulation.collect_spot(spot_id))
+
+
+func equip_style(villager_id: int, slot: StringName, value: int) -> CommandResult:
+	return _run_command(&"equip_style", false, func() -> CommandResult:
+		return simulation.equip_style(villager_id, slot, value))
 
 
 func select_recipe(building_id: int, recipe_id: StringName) -> CommandResult:

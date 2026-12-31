@@ -2,45 +2,56 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_87llt"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_a6vae"]
-[ext_resource type="Texture2D" path="res://assets/buildings/lumber_hut/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="Resource_y1h8b"]
 script = ExtResource("1_87llt")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 25
 })
 construction_work_seconds = 90
 worker_slots = 3
 recipe_ids = Array[StringName]([&"fell_timber", &"split_firewood"])
+art_path = "res://assets/buildings/lumber_hut/level_1"
+door_point = Vector2(1.18, 3.7)
+work_points = Array[Vector2]([Vector2(1.1, 2.5), Vector2(2.6, 2.5), Vector2(1, 3.4)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_d8pwu"]
 script = ExtResource("1_87llt")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"wood": 60
+&"plank": 30,
+&"stone": 15
 })
 construction_work_seconds = 210
 worker_slots = 4
 productivity_permille = 1150
 recipe_ids = Array[StringName]([&"fell_timber", &"split_firewood"])
+art_path = "res://assets/buildings/lumber_hut/level_2"
+door_point = Vector2(1.18, 3.7)
+work_points = Array[Vector2]([Vector2(1.1, 2.5), Vector2(2.6, 2.5), Vector2(1, 3.4), Vector2(2.4, 3.4)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_0qgwe"]
 script = ExtResource("1_87llt")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 30,
-&"wood": 110
+&"iron": 15,
+&"plank": 60,
+&"stone": 40
 })
 construction_work_seconds = 360
 worker_slots = 5
 productivity_permille = 1300
 recipe_ids = Array[StringName]([&"fell_timber", &"split_firewood"])
+art_path = "res://assets/buildings/lumber_hut/level_3"
+door_point = Vector2(1.18, 3.7)
+work_points = Array[Vector2]([Vector2(1.1, 2.5), Vector2(2.6, 2.5), Vector2(1, 3.4), Vector2(2.4, 3.4), Vector2(1.8, 2.95)])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_a6vae")
 id = &"lumber_hut"
 name_key = "building.lumber_hut"
 category = &"production"
+footprint = Vector2i(4, 4)
 profession_id = &"lumberjack"
 levels = Array[ExtResource("1_87llt")]([SubResource("Resource_y1h8b"), SubResource("Resource_d8pwu"), SubResource("Resource_0qgwe")])

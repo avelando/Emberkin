@@ -1,14 +1,295 @@
 [gd_resource type="Resource" script_class="VillagerAppearance" format=3]
 
 [ext_resource type="Script" path="res://src/presentation/villagers/villager_appearance.gd" id="1"]
+[ext_resource type="Script" path="res://src/presentation/villagers/villager_accessory.gd" id="2"]
+[ext_resource type="Script" path="res://src/presentation/villagers/villager_expression.gd" id="3"]
+[ext_resource type="Resource" path="res://src/presentation/villagers/villager_styles.tres" id="4"]
+
+[sub_resource type="Resource" id="accessory_round_glasses"]
+script = ExtResource("2")
+id = &"round_glasses"
+slot = &"face"
+
+[sub_resource type="Resource" id="accessory_flower_clip"]
+script = ExtResource("2")
+id = &"flower_clip"
+slot = &"head"
+
+[sub_resource type="Resource" id="accessory_bow"]
+script = ExtResource("2")
+id = &"bow"
+slot = &"head"
+excluded_hair = Array[StringName]([&"space_buns", &"puffs"])
+
+[sub_resource type="Resource" id="accessory_freckles"]
+script = ExtResource("2")
+id = &"freckles"
+slot = &"face"
+
+[sub_resource type="Resource" id="accessory_headband"]
+script = ExtResource("2")
+id = &"headband"
+slot = &"head"
+excluded_hair = Array[StringName]([&"space_buns", &"puffs", &"bun"])
+
+[sub_resource type="Resource" id="accessory_neckerchief"]
+script = ExtResource("2")
+id = &"neckerchief"
+slot = &"neck"
+
+[sub_resource type="Resource" id="accessory_flower_crown"]
+script = ExtResource("2")
+id = &"flower_crown"
+slot = &"head"
+excluded_hair = Array[StringName]([&"space_buns", &"puffs", &"bun"])
+
+[sub_resource type="Resource" id="accessory_earrings"]
+script = ExtResource("2")
+id = &"earrings"
+slot = &"ears"
+excluded_hair = Array[StringName]([&"bob", &"tails", &"long_wavy", &"long", &"ponytail", &"braids", &"plait", &"afro", &"curls", &"locs", &"pixie"])
+
+[sub_resource type="Resource" id="accessory_beret"]
+script = ExtResource("2")
+id = &"beret"
+slot = &"head"
+excluded_hair = Array[StringName]([&"bun", &"space_buns", &"puffs", &"afro", &"curls"])
+
+[sub_resource type="Resource" id="accessory_square_glasses"]
+script = ExtResource("2")
+id = &"square_glasses"
+slot = &"face"
+
+[sub_resource type="Resource" id="accessory_beads"]
+script = ExtResource("2")
+id = &"beads"
+slot = &"neck"
+
+[sub_resource type="Resource" id="accessory_sprig"]
+script = ExtResource("2")
+id = &"sprig"
+slot = &"head"
+
+[sub_resource type="Resource" id="accessory_bandage"]
+script = ExtResource("2")
+id = &"bandage"
+slot = &"face"
+
+[sub_resource type="Resource" id="accessory_hair_pins"]
+script = ExtResource("2")
+id = &"hair_pins"
+slot = &"head"
+excluded_hair = Array[StringName]([&"afro"])
+
+[sub_resource type="Resource" id="expression_neutral"]
+script = ExtResource("3")
+id = &"neutral"
+eyes = &""
+mouth = &""
+brows = &""
+blush = &"warm"
+effect = &""
+
+[sub_resource type="Resource" id="expression_closed"]
+script = ExtResource("3")
+id = &"closed"
+eyes = &"closed"
+mouth = &""
+brows = &""
+blush = &"warm"
+effect = &""
+
+[sub_resource type="Resource" id="expression_happy"]
+script = ExtResource("3")
+id = &"happy"
+eyes = &"joy"
+mouth = &"beam"
+brows = &"raised"
+blush = &"warm"
+effect = &""
+
+[sub_resource type="Resource" id="expression_sad"]
+script = ExtResource("3")
+id = &"sad"
+eyes = &"teary"
+mouth = &"frown"
+brows = &"worried"
+blush = &"warm"
+effect = &"tear"
+
+[sub_resource type="Resource" id="expression_tired"]
+script = ExtResource("3")
+id = &"tired"
+eyes = &"half"
+mouth = &"wavy"
+brows = &"soft"
+blush = &"warm"
+effect = &"gloom"
+
+[sub_resource type="Resource" id="expression_hungry"]
+script = ExtResource("3")
+id = &"hungry"
+eyes = &""
+mouth = &"drool"
+brows = &"worried"
+blush = &"warm"
+effect = &""
+
+[sub_resource type="Resource" id="expression_cold"]
+script = ExtResource("3")
+id = &"cold"
+eyes = &"squeeze"
+mouth = &"chatter"
+brows = &"worried"
+blush = &"cold"
+effect = &"shiver"
+
+[sub_resource type="Resource" id="expression_surprised"]
+script = ExtResource("3")
+id = &"surprised"
+eyes = &"wide"
+mouth = &"gasp"
+brows = &"raised"
+blush = &"warm"
+effect = &"surprise"
+
+[sub_resource type="Resource" id="expression_sleeping"]
+script = ExtResource("3")
+id = &"sleeping"
+eyes = &"closed"
+mouth = &"snore"
+brows = &"soft"
+blush = &"warm"
+effect = &"zzz"
+
+[sub_resource type="Resource" id="expression_effort"]
+script = ExtResource("3")
+id = &"effort"
+eyes = &""
+mouth = &"tongue"
+brows = &"keen"
+blush = &"warm"
+effect = &"sweat"
 
 [resource]
 script = ExtResource("1")
-skin_tones = PackedColorArray(1, 0.851, 0.741, 1, 0.941, 0.749, 0.592, 1, 0.725, 0.502, 0.361, 1, 0.561, 0.369, 0.267, 1)
-hair_colors = PackedColorArray(0.643, 0.431, 0.282, 1, 1, 0.78, 0.361, 1, 0.439, 0.337, 0.518, 1, 0.957, 0.463, 0.361, 1, 0.353, 0.263, 0.29, 1)
-hair_styles = Array[StringName]([&"short", &"bob", &"tails"])
-body_scales = PackedFloat32Array(1, 0.94)
+skin_tones = PackedColorArray(1, 0.902, 0.839, 1, 1, 0.851, 0.741, 1, 0.965, 0.788, 0.635, 1, 0.918, 0.71, 0.549, 1, 0.851, 0.616, 0.447, 1, 0.769, 0.529, 0.361, 1, 0.671, 0.443, 0.29, 1, 0.569, 0.361, 0.239, 1, 0.478, 0.294, 0.208, 1, 0.4, 0.251, 0.184, 1)
+hair_colors = PackedColorArray(0.541, 0.353, 0.251, 1, 0.29, 0.227, 0.243, 1, 0.184, 0.165, 0.2, 1, 0.71, 0.443, 0.29, 1, 0.878, 0.541, 0.298, 1, 1, 0.816, 0.478, 1, 0.914, 0.886, 0.855, 1, 0.949, 0.573, 0.604, 1, 0.49, 0.408, 0.659, 1, 0.373, 0.561, 0.706, 1, 0.463, 0.659, 0.471, 1, 0.769, 0.322, 0.29, 1)
+eye_colors = PackedColorArray(0.753, 0.478, 0.271, 1, 0.604, 0.361, 0.282, 1, 0.31, 0.604, 0.91, 1, 0.275, 0.741, 0.573, 1, 0.604, 0.494, 0.902, 1, 0.929, 0.635, 0.235, 1, 0.851, 0.341, 0.498, 1, 0.518, 0.592, 0.741, 1)
+hair_styles = Array[StringName]([&"short", &"bob", &"tails", &"long_wavy", &"long", &"ponytail", &"bun", &"space_buns", &"braids", &"plait", &"afro", &"curls", &"puffs", &"locs", &"coils", &"pixie"])
+eye_styles = Array[StringName]([&"round", &"tall", &"almond", &"droopy", &"sharp", &"calm", &"lashed", &"starry", &"button"])
+mouth_styles = Array[StringName]([&"smile", &"cat", &"dot", &"parted", &"pout", &"smirk", &"grin", &"tongue", &"tooth", &"wavy"])
+accessories = Array[ExtResource("2")]([SubResource("accessory_round_glasses"), SubResource("accessory_flower_clip"), SubResource("accessory_bow"), SubResource("accessory_freckles"), SubResource("accessory_headband"), SubResource("accessory_neckerchief"), SubResource("accessory_flower_crown"), SubResource("accessory_earrings"), SubResource("accessory_beret"), SubResource("accessory_square_glasses"), SubResource("accessory_beads"), SubResource("accessory_sprig"), SubResource("accessory_bandage"), SubResource("accessory_hair_pins")])
+clothes = Array[StringName]([&"everyday", &"sweater", &"pinafore", &"vest", &"smock", &"stripes", &"cape"])
+winter_coats = Dictionary[StringName, Color]({
+&"everyday": Color(0.333, 0.380, 0.561, 1),
+&"farmer": Color(0.455, 0.682, 0.804, 1),
+&"lumberjack": Color(0.851, 0.376, 0.298, 1),
+&"builder": Color(1.000, 0.737, 0.329, 1),
+&"tailor": Color(0.933, 0.604, 0.635, 1),
+&"fisher": Color(0.310, 0.655, 0.627, 1),
+&"healer": Color(0.718, 0.827, 0.659, 1),
+&"entertainer": Color(0.659, 0.424, 0.659, 1),
+&"carpenter": Color(0.306, 0.541, 0.361, 1),
+&"miner": Color(0.486, 0.549, 0.643, 1),
+&"sweater": Color(0.400, 0.651, 0.384, 1),
+&"pinafore": Color(0.314, 0.537, 0.682, 1),
+&"vest": Color(0.671, 0.435, 0.278, 1),
+&"smock": Color(0.949, 0.780, 0.420, 1),
+&"stripes": Color(0.220, 0.529, 0.506, 1),
+&"cape": Color(0.522, 0.314, 0.541, 1),
+&"herder": Color(0.541, 0.561, 0.298, 1),
+&"optometrist": Color(0.749, 0.890, 0.949, 1),
+&"hairdresser": Color(0.765, 0.651, 0.878, 1),
+&"stylist": Color(0.898, 0.392, 0.604, 1)
+})
+winter_scarves = Dictionary[StringName, Color]({
+&"everyday": Color(0.957, 0.467, 0.247, 1),
+&"farmer": Color(1.000, 0.863, 0.541, 1),
+&"lumberjack": Color(0.310, 0.498, 0.659, 1),
+&"builder": Color(0.663, 0.439, 0.290, 1),
+&"tailor": Color(0.549, 0.796, 0.878, 1),
+&"fisher": Color(0.957, 0.773, 0.259, 1),
+&"healer": Color(1.000, 1.000, 1.000, 1),
+&"entertainer": Color(1.000, 0.737, 0.329, 1),
+&"carpenter": Color(0.914, 0.698, 0.247, 1),
+&"miner": Color(0.788, 0.376, 0.353, 1),
+&"sweater": Color(1.000, 0.863, 0.541, 1),
+&"pinafore": Color(1.000, 0.953, 0.863, 1),
+&"vest": Color(0.878, 0.416, 0.322, 1),
+&"smock": Color(0.957, 0.467, 0.247, 1),
+&"stripes": Color(0.957, 0.467, 0.247, 1),
+&"cape": Color(0.914, 0.698, 0.247, 1),
+&"herder": Color(0.914, 0.835, 0.710, 1),
+&"optometrist": Color(0.333, 0.380, 0.561, 1),
+&"hairdresser": Color(0.898, 0.392, 0.604, 1),
+&"stylist": Color(0.345, 0.333, 0.400, 1)
+})
+winter_hats = Dictionary[StringName, Color]({
+&"everyday": Color(0.957, 0.467, 0.247, 1),
+&"farmer": Color(0.910, 0.718, 0.361, 1),
+&"lumberjack": Color(0.851, 0.376, 0.298, 1),
+&"builder": Color(1.000, 0.737, 0.329, 1),
+&"tailor": Color(0.933, 0.604, 0.635, 1),
+&"fisher": Color(0.310, 0.655, 0.627, 1),
+&"healer": Color(0.718, 0.827, 0.659, 1),
+&"entertainer": Color(0.659, 0.424, 0.659, 1),
+&"carpenter": Color(0.306, 0.541, 0.361, 1),
+&"miner": Color(0.435, 0.502, 0.596, 1),
+&"sweater": Color(0.576, 0.796, 0.439, 1),
+&"pinafore": Color(0.455, 0.682, 0.804, 1),
+&"vest": Color(0.808, 0.569, 0.373, 1),
+&"smock": Color(0.898, 0.584, 0.220, 1),
+&"stripes": Color(0.310, 0.655, 0.627, 1),
+&"cape": Color(0.659, 0.424, 0.659, 1),
+&"herder": Color(0.663, 0.439, 0.290, 1),
+&"optometrist": Color(0.580, 0.765, 0.855, 1),
+&"hairdresser": Color(0.624, 0.510, 0.761, 1),
+&"stylist": Color(0.737, 0.275, 0.471, 1)
+})
+body_scales = PackedFloat32Array(1, 0.94, 1.04)
+styles = ExtResource("4")
+expressions = Array[ExtResource("3")]([SubResource("expression_neutral"), SubResource("expression_closed"), SubResource("expression_happy"), SubResource("expression_sad"), SubResource("expression_tired"), SubResource("expression_hungry"), SubResource("expression_cold"), SubResource("expression_surprised"), SubResource("expression_sleeping"), SubResource("expression_effort")])
 default_outfit = &"everyday"
+brow_shade = 0.5
+brow_lift = 0.3
+brow_dark_limit = 0.06
+slots_hidden_by_hat = Array[StringName]([&"head"])
+slots_hidden_by_winter = Array[StringName]([&"neck"])
 tool_aliases = Dictionary[StringName, StringName]({
-&"needle": &"scissors"
+&"needle": &"scissors",
+&"fishing_rod": &"rod",
+&"fishing_pole": &"rod",
+&"basket": &"herbs",
+&"herb_basket": &"herbs",
+&"mortar": &"herbs",
+&"pestle": &"herbs",
+&"flute": &"lute",
+&"tambourine": &"lute",
+&"drum": &"lute",
+&"instrument": &"lute",
+&"hand_saw": &"saw",
+&"handsaw": &"saw",
+&"pick": &"pickaxe",
+&"miner_pick": &"pickaxe",
+&"shepherd_staff": &"crook",
+&"staff": &"crook",
+&"magnifier": &"lens",
+&"hairbrush": &"comb",
+&"clothes_hanger": &"hanger"
+})
+work_styles = Dictionary[StringName, StringName]({
+&"hoe": &"till",
+&"axe": &"chop",
+&"hammer": &"hammer",
+&"pickaxe": &"mine",
+&"saw": &"saw",
+&"scissors": &"stitch",
+&"rod": &"fish",
+&"herbs": &"grind",
+&"lute": &"play",
+&"crook": &"herd",
+&"lens": &"inspect",
+&"comb": &"groom",
+&"hanger": &"present"
 })

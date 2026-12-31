@@ -19,11 +19,12 @@ var focus := Vector2.ZERO
 var has_focus := false
 var animation: StringName = &"idle"
 var tool_id: StringName = &""
-var cargo: Texture2D
+var cargo: StringName = &""
 var duration := 1.0
 var partner_id := -1
 var companion: VillagerTask
 var tree_id := -1
+var visit: VillagerVisit
 
 
 static func create(task_kind: Kind, goal_cell: Vector2i, seconds: float, animation_name: StringName = &"idle") -> VillagerTask:
@@ -38,6 +39,11 @@ static func create(task_kind: Kind, goal_cell: Vector2i, seconds: float, animati
 func look_at(grid_point: Vector2) -> VillagerTask:
 	focus = grid_point
 	has_focus = true
+	return self
+
+
+func inside(destination: VillagerVisit) -> VillagerTask:
+	visit = destination
 	return self
 
 

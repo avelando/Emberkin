@@ -41,6 +41,7 @@ func _describe(run: BalanceRun) -> Dictionary:
 		stocks[id] = run.simulation.get_amount(id)
 	return {
 		"population": state.villagers.size(),
+		"house_levels": _count_house_levels(state),
 		"peak_population": metrics.peak_population,
 		"stocks": stocks,
 		"mean_comfort": metrics.comfort_total / maxi(1, metrics.minutes),
@@ -55,6 +56,15 @@ func _describe(run: BalanceRun) -> Dictionary:
 		"quiet_minutes_first_hour": metrics.longest_quiet_minutes_first_hour,
 		"command_gain": run.strategy.command_gain,
 	}
+
+
+func _count_house_levels(state: VillageState) -> Dictionary:
+	var levels := {}
+	for building in state.buildings:
+		if building.definition_id == &"house" and building.level > 0:
+			var key := str(building.level)
+			levels[key] = levels.get(key, 0) + 1
+	return levels
 
 
 func _get_year_minutes(catalog: GameCatalog) -> int:

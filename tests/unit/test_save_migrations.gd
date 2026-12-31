@@ -9,8 +9,8 @@ func _append_step(label: String) -> Callable:
 
 func test_current_version_needs_no_step() -> void:
 	var migrations := SaveMigrations.new()
-	var result := migrations.migrate({"a": 1}, 1)
-	assert_equal(migrations.target_version, 1, "current schema version")
+	var result := migrations.migrate({"a": 1}, SaveMigrations.CURRENT_SCHEMA_VERSION)
+	assert_equal(migrations.target_version, 3, "current schema version")
 	assert_true(result.is_ok(), "identity migration")
 	assert_equal(result.village, {"a": 1}, "data is unchanged")
 
@@ -28,8 +28,9 @@ func test_steps_run_in_version_order() -> void:
 
 func test_newer_versions_are_refused() -> void:
 	var migrations := SaveMigrations.new()
-	assert_false(migrations.can_migrate(2), "newer version cannot migrate")
-	assert_false(migrations.migrate({}, 2).is_ok(), "newer version fails")
+	var newer := SaveMigrations.CURRENT_SCHEMA_VERSION + 1
+	assert_false(migrations.can_migrate(newer), "newer version cannot migrate")
+	assert_false(migrations.migrate({}, newer).is_ok(), "newer version fails")
 
 
 func test_gaps_and_invalid_versions_fail() -> void:

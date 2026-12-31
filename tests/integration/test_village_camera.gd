@@ -192,3 +192,13 @@ func test_desktop_mouse_drag_pans_once_through_touch_emulation() -> void:
 		camera.position.is_equal_approx(start - Vector2(4, 0) / scale_factor),
 		"panned by the mouse movement, got %s from %s" % [camera.position, start]
 	)
+
+
+func test_the_farthest_zoom_shows_the_whole_island() -> void:
+	var island := Vector2i(64, 64)
+	camera.set_map_size(island)
+	camera.zoom_at(Vector2.ZERO, 0.001)
+	var view := camera.get_viewport_rect()
+	for corner: Vector2 in [Vector2.ZERO, Vector2(island.x, 0), Vector2(island), Vector2(0, island.y)]:
+		var shown := camera.world_to_screen(GridProjection.grid_to_screen(corner))
+		assert_true(view.grow(1.0).has_point(shown), "corner %s is shown at %s" % [corner, shown])

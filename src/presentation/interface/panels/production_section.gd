@@ -1,41 +1,47 @@
 class_name ProductionSection
-extends PanelContainer
+extends PanelSection
 
 signal recipe_chosen(recipe_id: StringName)
 
 const AUTOMATIC := &""
 
 var recipe_buttons: Array[Button] = []
-var _title: Label
+var flow_stats: StatStrip
 var _current: Label
 var _progress: ProgressBar
 var _choice_title: Label
-var _choices: VBoxContainer
+var _choices: HFlowContainer
 var _recipe_ids: Array[StringName] = []
 
 
 func _init() -> void:
-	theme_type_variation = EmberTheme.CARD
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	var layout := UiBuild.column()
-	add_child(layout)
-	_title = UiBuild.label(EmberTheme.HEADING)
+	super()
 	_current = UiBuild.label(EmberTheme.SMALL, true)
+	layout.add_child(_current)
+	flow_stats = StatStrip.new()
+	layout.add_child(flow_stats)
 	_progress = UiBuild.progress()
+	layout.add_child(_progress)
 	_choice_title = UiBuild.label(EmberTheme.SMALL)
-	_choices = UiBuild.column()
-	for node: Control in [_title, _current, _progress, _choice_title, _choices]:
-		layout.add_child(node)
+	layout.add_child(_choice_title)
+	_choices = UiBuild.flow()
+	layout.add_child(_choices)
 
 
 func refresh(simulation: VillageSimulation, building: BuildingState, level: BuildingLevelDefinition) -> void:
 	var catalog := simulation.catalog
-	_title.text = UiText.translate("building.production")
-	if building.active_recipe_id == &"":
-		_current.text = UiText.translate("building.idle_production")
-	else:
-		var recipe := catalog.get_recipe(building.active_recipe_id)
-		_current.text = UiText.translate("building.producing", {"recipe": UiText.translate(recipe.name_key)})
+	set_heading(&"cat_materials", UiText.translate("building.production"))
+	var active := catalog.get_recipe(building.active_recipe_id) if building.active_recipe_id != &"" else null
+	_current.text = UiText.translate("building.idle_production") if active == null else UiText.translate("building.producing", {"recipe": UiText.translate(active.name_key)})
+	var entries: Array[Dictionary] = []
+	if active != null:
+		for resource_id in active.inputs:
+			var entry := UiEntries.resource(catalog, resource_id, "−%d" % active.inputs[resource_id])
+			entry["id"] = StringName("in_" + String(resource_id))
+			entries.append(entry)
+		for resource_id in active.outputs:
+			entries.append(UiEntries.resource(catalog, resource_id, "+%d" % active.outputs[resource_id]))
+	flow_stats.show_entries(entries)
 	_progress.value = simulation.get_production_progress(building.id)
 	var is_choosable := level.recipe_ids.size() > 1
 	_choice_title.visible = is_choosable
@@ -53,11 +59,17 @@ func refresh(simulation: VillageSimulation, building: BuildingState, level: Buil
 		if not button.visible:
 			continue
 		var recipe_id := _recipe_ids[index]
-		var key := "recipe.automatic" if recipe_id == AUTOMATIC else catalog.get_recipe(recipe_id).name_key
+		var icon := UiIcons.interface(&"automatic")
+		var key := "recipe.automatic"
+		if recipe_id != AUTOMATIC:
+			var recipe := catalog.get_recipe(recipe_id)
+			key = recipe.name_key
+			icon = UiIcons.resource(recipe.outputs.keys()[0])
+		if button.icon != icon:
+			UiBuild.set_icon(button, icon, UiMetrics.ICON_STAT)
 		var is_selected := building.selected_recipe_id == recipe_id
-		button.set_pressed_no_signal(is_selected)
-		button.text = ("✓ " if is_selected else "") + UiText.translate(key)
-		button.theme_type_variation = EmberTheme.PRIMARY if is_selected else &""
+		UiBuild.caption(button, ("✓ " if is_selected else "") + UiText.translate(key))
+		button.theme_type_variation = EmberTheme.TAB_SELECTED if is_selected else EmberTheme.TAB
 
 
 func get_current_text() -> String:
@@ -74,8 +86,8 @@ func get_recipe_button(recipe_id: StringName) -> Button:
 
 
 func _add_recipe_button() -> void:
-	var button := UiBuild.button()
-	button.toggle_mode = true
+	var button := UiBuild.button(EmberTheme.TAB)
+	button.custom_minimum_size.x = UiMetrics.CARD_WIDTH - UiMetrics.LARGE_GAP * 2
 	var index := recipe_buttons.size()
 	button.pressed.connect(func() -> void: recipe_chosen.emit(_recipe_ids[index]))
 	_choices.add_child(button)

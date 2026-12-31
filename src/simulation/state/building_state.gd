@@ -23,6 +23,8 @@ var work_done: int
 var target_tree_id: int = -1
 var block_reason: BlockReason = BlockReason.NONE
 var construction: ConstructionState
+var last_meal: Dictionary[StringName, int] = {}
+var evolution_ms: int
 
 
 func is_operational() -> bool:

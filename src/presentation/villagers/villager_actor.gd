@@ -15,9 +15,11 @@ var is_queued := false
 var profession_id: StringName = &""
 var workplace_id := VillagerState.UNASSIGNED
 var is_producing := false
-var pending_cargo: Texture2D
+var pending_cargo: StringName = &""
 var load_to_hut := false
 var is_arriving := false
+var visit: VillagerVisit
+var is_leaving := false
 var stall_time := 0.0
 var replans := 0
 var relocations := 0
@@ -34,18 +36,15 @@ func _init(id: int = 0) -> void:
 	add_child(visual)
 
 
-func dress(villager: VillagerState, appearance: VillagerAppearance, outfit_id: StringName, winter: bool) -> void:
-	visual.set_outfit(outfit_id if outfit_id != &"" else appearance.default_outfit)
+func dress(villager: VillagerState, appearance: VillagerAppearance, outfit_id: StringName, winter: bool, headwear: bool) -> void:
+	visual.set_outfit(outfit_id if outfit_id != &"" else appearance.clothes_of(villager.appearance, villager.id))
 	visual.set_winter_layer(winter)
+	visual.set_profession_headwear(headwear)
 
 
-func look_like(villager: VillagerState, appearance: VillagerAppearance) -> void:
-	visual.set_appearance(
-		appearance.skin_of(villager.appearance),
-		appearance.hair_style_of(villager.appearance),
-		appearance.hair_color_of(villager.appearance)
-	)
-	visual.scale = Vector2.ONE * appearance.body_scale_of(villager.appearance)
+func look_like(villager: VillagerState, appearance: VillagerAppearance, world_scale: float) -> void:
+	visual.set_look(appearance.look_of(villager.appearance, villager.id))
+	visual.scale = Vector2.ONE * world_scale * appearance.body_scale_of(villager.appearance, villager.id)
 
 
 func face(grid_direction: Vector2) -> void:
@@ -58,19 +57,40 @@ func face(grid_direction: Vector2) -> void:
 
 
 func show_walking() -> void:
-	var is_loaded := task != null and task.cargo != null
+	var load_id: StringName = task.cargo if task != null else &""
 	visual.set_tool(&"")
-	visual.set_carried(task.cargo if is_loaded else null)
-	var animation: StringName = &"carry" if is_loaded else &"walk"
+	visual.set_load(load_id)
+	visual.position = Vector2.ZERO
+	var animation: StringName = &"carry" if load_id != &"" else &"walk"
 	if visual.animation != animation:
 		visual.play(animation)
 
 
 func show_standing(animation: StringName = &"idle", tool_id: StringName = &"") -> void:
-	visual.set_carried(null)
+	visual.set_load(&"")
+	visual.position = Vector2.ZERO
 	visual.set_tool(tool_id)
 	if visual.animation != animation:
 		visual.play(animation)
+
+
+func step_outside() -> void:
+	visit = null
+	is_leaving = false
+
+
+func place_for(next: VillagerTask) -> void:
+	step_outside()
+	motor.place(next.goal)
+	if next.visit != null:
+		visit = next.visit
+		motor.position = visit.point
+
+
+func lie_down(blanket_colors: Array[Color]) -> void:
+	show_standing()
+	visual.position = Vector2(0.0, -visit.height)
+	visual.lie_down(visit.feet, blanket_colors[visit.spot % blanket_colors.size()])
 
 
 func sync_screen_position() -> void:

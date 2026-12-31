@@ -21,6 +21,7 @@ const VILLAGER := &"VillagerState"
 const BUILDING := &"BuildingState"
 const CONSTRUCTION := &"ConstructionState"
 const TREE := &"TreeState"
+const SPOT := &"SpotState"
 
 const NATURAL := [Kind.INTEGER, 0, MAXIMUM_EXACT_INTEGER]
 const POSITIVE := [Kind.INTEGER, 1, MAXIMUM_EXACT_INTEGER]
@@ -45,9 +46,11 @@ const FIELDS := {
 		&"reserved": [Kind.COUNTS],
 		&"protected_stock": [Kind.COUNTS],
 		&"overflow_allowance": [Kind.COUNTS],
+		&"last_meal": [Kind.COUNTS],
 		&"villagers": [Kind.ENTITY_LIST, VILLAGER],
 		&"buildings": [Kind.ENTITY_LIST, BUILDING],
 		&"trees": [Kind.ENTITY_LIST, TREE],
+		&"spots": [Kind.ENTITY_LIST, SPOT],
 	},
 	VILLAGER: {
 		&"id": POSITIVE,
@@ -70,6 +73,8 @@ const FIELDS := {
 		&"target_tree_id": OPTIONAL_REFERENCE,
 		&"block_reason": [Kind.INTEGER, 0, BuildingState.BlockReason.OUT_OF_SEASON],
 		&"construction": [Kind.OPTIONAL_ENTITY, CONSTRUCTION],
+		&"last_meal": [Kind.COUNTS],
+		&"evolution_ms": NATURAL,
 	},
 	CONSTRUCTION: {
 		&"sequence": POSITIVE,
@@ -81,9 +86,17 @@ const FIELDS := {
 		&"reserved": [Kind.COUNTS],
 		&"is_active": [Kind.FLAG],
 	},
+	SPOT: {
+		&"id": POSITIVE,
+		&"kind": [Kind.NAME],
+		&"cell": [Kind.CELL],
+		&"amount": NATURAL,
+		&"updated_ms": NATURAL,
+	},
 	TREE: {
 		&"id": NATURAL,
 		&"cell": [Kind.CELL],
+		&"tree_kind": [Kind.NAME],
 		&"growth_done": NATURAL,
 		&"growth_required": NATURAL,
 		&"reserved_by": OPTIONAL_REFERENCE,
@@ -103,4 +116,6 @@ static func create_entity(entity: StringName) -> RefCounted:
 			return ConstructionState.new()
 		TREE:
 			return TreeState.new()
+		SPOT:
+			return SpotState.new()
 	return null

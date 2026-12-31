@@ -3,6 +3,7 @@ extends RefCounted
 
 var _context: SimulationContext
 var _ledger: ResourceLedger
+var _terrain: Dictionary[StringName, Dictionary] = {}
 
 
 func _init(context: SimulationContext, ledger: ResourceLedger) -> void:
@@ -22,6 +23,8 @@ func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult
 	var terrain := _check_area(area)
 	if not terrain.is_ok():
 		return terrain
+	if definition.required_terrain != &"" and not _touches(area, definition.required_terrain):
+		return CommandResult.failure(CommandResult.Code["NEEDS_%s" % String(definition.required_terrain).to_upper()])
 	return _check_level(definition.get_level(1))
 
 
@@ -29,9 +32,11 @@ func check_upgrade(building_id: int) -> CommandResult:
 	var building := _context.state.find_building(building_id)
 	if building == null:
 		return CommandResult.failure(CommandResult.Code.UNKNOWN_TARGET)
+	var definition := _context.get_building_definition(building.definition_id)
+	if definition.evolves_automatically:
+		return CommandResult.failure(CommandResult.Code.NOT_ALLOWED, {"reason": "automatic_evolution"})
 	if building.is_under_construction():
 		return CommandResult.failure(CommandResult.Code.ALREADY_UNDER_CONSTRUCTION)
-	var definition := _context.get_building_definition(building.definition_id)
 	if building.level >= definition.get_max_level():
 		return CommandResult.failure(CommandResult.Code.MAX_LEVEL_REACHED)
 	return _check_level(definition.get_level(building.level + 1))
@@ -47,9 +52,15 @@ func _check_area(area: Rect2i) -> CommandResult:
 	for building in _context.state.buildings:
 		if get_area(building).intersects(area):
 			return CommandResult.failure(CommandResult.Code.OVERLAPS_BUILDING, {"building_id": building.id})
-	for water_cell in _context.catalog.map.water_cells:
-		if area.has_point(water_cell):
-			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)
+	for terrain in MapDefinition.IMPASSABLE:
+		var blocked := _get_cells(terrain)
+		for x in range(area.position.x, area.end.x):
+			for y in range(area.position.y, area.end.y):
+				if blocked.has(Vector2i(x, y)):
+					return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)
+	for spot in _context.state.spots:
+		if area.has_point(spot.cell):
+			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "gathering_spot"})
 	for camp_cell in _context.catalog.map.camp_cells:
 		if area.has_point(camp_cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN, {"reason": "camp"})
@@ -57,6 +68,35 @@ func _check_area(area: Rect2i) -> CommandResult:
 		if area.has_point(tree.cell):
 			return CommandResult.failure(CommandResult.Code.BLOCKED_TERRAIN)
 	return CommandResult.success()
+
+
+func _touches(area: Rect2i, terrain: StringName) -> bool:
+	var cells := _get_bordering(terrain)
+	for x in range(area.position.x, area.end.x):
+		if cells.has(Vector2i(x, area.position.y - 1)) or cells.has(Vector2i(x, area.end.y)):
+			return true
+	for y in range(area.position.y, area.end.y):
+		if cells.has(Vector2i(area.position.x - 1, y)) or cells.has(Vector2i(area.end.x, y)):
+			return true
+	return false
+
+
+func _get_cells(terrain: StringName) -> Dictionary:
+	return _remember(terrain, _context.catalog.map.get_terrain_cells(terrain))
+
+
+func _get_bordering(terrain: StringName) -> Dictionary:
+	var key := StringName("%s_border" % terrain)
+	return _terrain[key] if _terrain.has(key) else _remember(key, _context.catalog.map.get_bordering_cells(terrain))
+
+
+func _remember(key: StringName, cells: Array[Vector2i]) -> Dictionary:
+	if not _terrain.has(key):
+		var lookup: Dictionary[Vector2i, bool] = {}
+		for cell in cells:
+			lookup[cell] = true
+		_terrain[key] = lookup
+	return _terrain[key]
 
 
 func _check_level(level: BuildingLevelDefinition) -> CommandResult:

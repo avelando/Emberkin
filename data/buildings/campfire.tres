@@ -2,47 +2,59 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_d47ti"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_ksu8k"]
-[ext_resource type="Texture2D" path="res://assets/buildings/campfire/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="Resource_5vfap"]
 script = ExtResource("1_d47ti")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 20
 })
 worker_slots = 4
 recipe_ids = Array[StringName]([&"gather_supplies"])
+art_path = "res://assets/buildings/campfire/level_1"
+door_point = Vector2(1.5, 2.65)
+work_points = Array[Vector2]([Vector2(0.7, 1.5), Vector2(1.5, 0.7), Vector2(2.25, 1.5), Vector2(1.5, 2.25)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_34ejw"]
 script = ExtResource("1_d47ti")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"wood": 60
+&"plank": 20,
+&"stone": 20
 })
 construction_work_seconds = 180
 worker_slots = 5
 productivity_permille = 1100
 recipe_ids = Array[StringName]([&"gather_supplies"])
 firewood_saving_permille = 100
+art_path = "res://assets/buildings/campfire/level_2"
+door_point = Vector2(1.5, 2.65)
+work_points = Array[Vector2]([Vector2(0.7, 1.5), Vector2(1.5, 0.7), Vector2(2.25, 1.5), Vector2(1.5, 2.25), Vector2(0.8, 2.2)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_qnam8"]
 script = ExtResource("1_d47ti")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 25,
-&"wood": 120
+&"cloth": 15,
+&"iron": 10,
+&"plank": 50,
+&"stone": 40
 })
 construction_work_seconds = 360
 worker_slots = 6
 productivity_permille = 1250
 recipe_ids = Array[StringName]([&"gather_supplies"])
 firewood_saving_permille = 200
+art_path = "res://assets/buildings/campfire/level_3"
+door_point = Vector2(1.5, 2.65)
+work_points = Array[Vector2]([Vector2(0.7, 1.5), Vector2(1.5, 0.7), Vector2(2.25, 1.5), Vector2(1.5, 2.25), Vector2(0.8, 2.2), Vector2(2.2, 0.8)])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_ksu8k")
 id = &"campfire"
 name_key = "building.campfire"
 category = &"core"
+footprint = Vector2i(3, 3)
 max_count = 1
 is_demolishable = false
 levels = Array[ExtResource("1_d47ti")]([SubResource("Resource_5vfap"), SubResource("Resource_34ejw"), SubResource("Resource_qnam8")])

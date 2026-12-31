@@ -50,9 +50,25 @@ func can_welcome(comfort_permille: int) -> bool:
 	var population := _context.state.villagers.size()
 	if population >= balance.max_population or comfort_permille < balance.arrival_minimum_comfort_permille:
 		return false
-	if _ledger.get_available(SimulationContext.FOOD) < balance.arrival_minimum_food_per_villager * population:
+	if _ledger.get_available_total(_context.food_ids) < balance.arrival_minimum_food_per_villager * population:
 		return false
-	return population < get_housing_capacity() + balance.camp_capacity
+	return population < get_housing_capacity()
+
+
+func count_residents() -> Dictionary[int, int]:
+	var residents: Dictionary[int, int] = {}
+	for villager in _context.state.villagers:
+		if villager.has_home():
+			residents[villager.home_id] = residents.get(villager.home_id, 0) + 1
+	return residents
+
+
+func get_households() -> Array[BuildingState]:
+	var households: Array[BuildingState] = []
+	for building in _context.state.buildings:
+		if building.level > 0 and _context.get_level_definition(building).housing_capacity > 0:
+			households.append(building)
+	return households
 
 
 func get_time_to_arrival() -> int:
@@ -128,8 +144,12 @@ func get_summary(workforce: WorkforceSystem) -> Dictionary:
 	}
 
 
+static func next_state(value: int) -> int:
+	return (value * RANDOM_MULTIPLIER + RANDOM_INCREMENT) & RANDOM_MASK
+
+
 func _next_random(bound: int) -> int:
-	_context.state.random_state = (_context.state.random_state * RANDOM_MULTIPLIER + RANDOM_INCREMENT) & RANDOM_MASK
+	_context.state.random_state = next_state(_context.state.random_state)
 	return (_context.state.random_state >> 16) % maxi(1, bound)
 
 

@@ -40,6 +40,7 @@ func synchronize() -> void:
 	if session.simulation == null or map.catalog == null:
 		return
 	map.sync(session.simulation.state)
+	map.show_spots(session.simulation.get_gathering_spots())
 	interaction.refresh_placement()
 	var season := session.simulation.get_season()
 	if season.id != _season_id:
@@ -108,8 +109,12 @@ func _on_building_focus_requested(building_id: int) -> void:
 
 func _on_villager_selected(villager_id: int) -> void:
 	director.greet(villager_id)
-	interface.open_panel(Hud.POPULATION)
+	interface.open_panel(Hud.VILLAGERS)
 
 
-func _on_ground_tapped(_cell: Vector2i) -> void:
+func _on_ground_tapped(cell: Vector2i) -> void:
 	interface.close_panels()
+	for spot in session.simulation.get_gathering_spots():
+		if spot["cell"] == cell:
+			interface.show_collection(session.collect_spot(spot["id"]))
+			return

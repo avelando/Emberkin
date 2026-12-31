@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><clipPath id="c1"><path d="M8 88 L60 88 L52 112 L16 112 Z"/></clipPath><clipPath id="c2"><path d="M68 88 L120 88 L112 112 L76 112 Z"/></clipPath><clipPath id="c3"><path d="M38 44 L90 44 L82 68 L46 68 Z"/></clipPath></defs>
+<path d="M8 88 L60 88 L52 112 L16 112 Z" fill="#7C8AA0"/>
+<g clip-path="url(#c1)">
+<path d="M38 -10 L140 -10 L140 140 L38 140 Z" fill="#5F6B82"/>
+</g>
+<path d="M8 88 L60 88 L52 112 L16 112 Z" fill="none" stroke="#2A3F5E" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M18 68 L52 68 L60 88 L8 88 Z" fill="#B9C6D8"/>
+<path d="M18 68 L52 68 L60 88 L8 88 Z" fill="none" stroke="#2A3F5E" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24 76 L38 76" fill="none" stroke="#FFF3DC" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M68 88 L120 88 L112 112 L76 112 Z" fill="#7C8AA0"/>
+<g clip-path="url(#c2)">
+<path d="M98 -10 L140 -10 L140 140 L98 140 Z" fill="#5F6B82"/>
+</g>
+<path d="M68 88 L120 88 L112 112 L76 112 Z" fill="none" stroke="#2A3F5E" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M78 68 L112 68 L120 88 L68 88 Z" fill="#B9C6D8"/>
+<path d="M78 68 L112 68 L120 88 L68 88 Z" fill="none" stroke="#2A3F5E" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M84 76 L98 76" fill="none" stroke="#FFF3DC" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M38 44 L90 44 L82 68 L46 68 Z" fill="#7C8AA0"/>
+<g clip-path="url(#c3)">
+<path d="M68 -10 L140 -10 L140 140 L68 140 Z" fill="#5F6B82"/>
+</g>
+<path d="M38 44 L90 44 L82 68 L46 68 Z" fill="none" stroke="#2A3F5E" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M48 24 L82 24 L90 44 L38 44 Z" fill="#B9C6D8"/>
+<path d="M48 24 L82 24 L90 44 L38 44 Z" fill="none" stroke="#2A3F5E" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M54 32 L68 32" fill="none" stroke="#FFF3DC" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

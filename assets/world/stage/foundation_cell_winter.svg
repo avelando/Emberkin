@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="108" viewBox="-68 -84 136 72">
+<path d="M0 -13.72 L-66.56 -47 L0 -80.28 L66.56 -47 Z" fill="#9A8468"/>
+<path d="M-58.24 -50.52 L7.04 -17.88 L7.04 -23.88 L-58.24 -56.52 Z" fill="#CC9867" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7.04 -17.88 L13.44 -21.08 L13.44 -27.08 L7.04 -23.88 Z" fill="#A77754" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M7.04 -23.88 L-58.24 -56.52 L-51.84 -59.72 L13.44 -27.08 Z" fill="#D9B188" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-37.12 -61.08 L28.16 -28.44 L28.16 -34.44 L-37.12 -67.08 Z" fill="#CC9867" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M28.16 -28.44 L34.56 -31.64 L34.56 -37.64 L28.16 -34.44 Z" fill="#A77754" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M28.16 -34.44 L-37.12 -67.08 L-30.72 -70.28 L34.56 -37.64 Z" fill="#D9B188" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-16 -71.64 L49.28 -39 L49.28 -45 L-16 -77.64 Z" fill="#CC9867" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M49.28 -39 L55.68 -42.2 L55.68 -48.2 L49.28 -45 Z" fill="#A77754" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M49.28 -45 L-16 -77.64 L-9.6 -80.84 L55.68 -48.2 Z" fill="#D9B188" stroke="#5B3B3A" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-20.77 -64.86 A15.04 6.32 0 1 0 9.31 -64.86 A15.04 6.32 0 1 0 -20.77 -64.86 Z" fill="#F4F8FF" opacity="0.9"/>
+<path d="M-11 -63.35 A8.27 3.01 0 1 0 5.55 -63.35 A8.27 3.01 0 1 0 -11 -63.35 Z" fill="#DCE8F6" opacity="0.8"/>
+<path d="M-46.14 -52.88 A11.12 4.67 0 1 0 -23.91 -52.88 A11.12 4.67 0 1 0 -46.14 -52.88 Z" fill="#F4F8FF" opacity="0.9"/>
+<path d="M-38.92 -51.77 A6.11 2.22 0 1 0 -26.69 -51.77 A6.11 2.22 0 1 0 -38.92 -51.77 Z" fill="#DCE8F6" opacity="0.8"/>
+</svg>

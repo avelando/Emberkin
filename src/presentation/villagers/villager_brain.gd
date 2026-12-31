@@ -8,6 +8,7 @@ const CHAT_SPREAD := 3
 
 var world: VillagerWorld
 var places: VillagerPlaces
+var visits: VillagerVisits
 var settings: VillagerSettings
 var appearance: VillagerAppearance
 var rng: RandomNumberGenerator
@@ -16,7 +17,7 @@ var actors: Dictionary[int, VillagerActor]
 
 func decide(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 	var task: VillagerTask = null
-	if actor.pending_cargo != null:
+	if actor.pending_cargo != &"":
 		task = _haul(actor)
 	if task == null and actor.is_producing:
 		task = _work(actor, villager)
@@ -26,7 +27,7 @@ func decide(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 		task = _arrive(actor)
 	if task == null:
 		task = _leisure(actor, villager)
-	places.claim(actor.villager_id, task.goal)
+	places.claim_task(actor.villager_id, task)
 	return task
 
 
@@ -44,16 +45,21 @@ func _stand(actor: VillagerActor, seconds: float) -> VillagerTask:
 
 func _haul(actor: VillagerActor) -> VillagerTask:
 	var cargo := actor.pending_cargo
-	actor.pending_cargo = null
-	var target := world.building(actor.workplace_id if actor.load_to_hut else world.warehouse_id)
+	actor.pending_cargo = &""
+	var target := world.building(actor.workplace_id) if actor.load_to_hut else world.storage_of(cargo)
 	actor.load_to_hut = false
 	if target == null:
 		return null
+	var visit := visits.pick_delivery(target, actor.villager_id)
+	if visit != null:
+		var delivery := VillagerTask.create(VillagerTask.Kind.HAUL, visit.outside, settings.deposit_seconds)
+		delivery.cargo = world.load_of(cargo)
+		return delivery.look_at(world.centre_of(target)).inside(visit)
 	var cell := places.pick_beside(world.rect_of(target), actor.villager_id, actor.motor.cell(), 1, 2, 2)
 	if cell == VillagerPlaces.NOWHERE:
 		return null
 	var task := VillagerTask.create(VillagerTask.Kind.HAUL, cell, settings.deposit_seconds).look_at(world.centre_of(target))
-	task.cargo = cargo
+	task.cargo = world.load_of(cargo)
 	return task
 
 
@@ -67,6 +73,11 @@ func _work(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 	var seconds := settings.work_seconds
 	var tree_id := VillagerWorld.NONE
 	var tree := world.tree(post.target_tree_id)
+	var visit := _find_station(actor, villager, post)
+	if visit != null:
+		var chore := VillagerTask.create(VillagerTask.Kind.WORK, visit.outside, _pick(seconds), &"work")
+		chore.tool_id = tool_id
+		return chore.look_at(visit.point + _towards_viewer()).inside(visit)
 	if villager.profession_id == LUMBERJACK and tree != null:
 		tree_id = tree.id
 		focus = VillagerMotor.cell_point(tree.cell)
@@ -87,6 +98,17 @@ func _work(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 	task.tool_id = tool_id
 	task.tree_id = tree_id
 	return task
+
+
+func _find_station(actor: VillagerActor, villager: VillagerState, post: BuildingState) -> VillagerVisit:
+	var works_outdoors := villager.profession_id == LUMBERJACK and world.tree(post.target_tree_id) != null
+	if works_outdoors or post.id == world.campfire_id or world.is_builder(villager):
+		return null
+	return visits.pick_work(post, actor.villager_id)
+
+
+func _towards_viewer() -> Vector2:
+	return Vector2.RIGHT if rng.randf() < 0.5 else Vector2.DOWN
 
 
 func _random_corner(rect: Rect2i) -> Vector2i:
@@ -137,6 +159,9 @@ func _at_fire(actor: VillagerActor, kind: VillagerTask.Kind, animation: StringNa
 
 func _rest(actor: VillagerActor, villager: VillagerState) -> VillagerTask:
 	var home := world.building(villager.home_id)
+	var bed := visits.pick_bed(home, actor.villager_id)
+	if bed != null:
+		return VillagerTask.create(VillagerTask.Kind.REST, bed.outside, _pick(settings.sleep_seconds), &"sleep").inside(bed)
 	var cell := VillagerPlaces.NOWHERE
 	if home != null:
 		cell = places.pick_beside(world.rect_of(home), actor.villager_id, actor.motor.cell(), 1, 2, 2)

@@ -12,8 +12,10 @@ func _init() -> void:
 	_lines = UiBuild.column()
 	body.add_child(_lines)
 	keep_button = add_button()
+	UiBuild.set_icon(keep_button, UiIcons.interface(&"back"), UiMetrics.ICON_STAT, false)
 	keep_button.pressed.connect(close)
 	accept_button = add_button(EmberTheme.DANGER)
+	UiBuild.set_icon(accept_button, UiIcons.interface(&"confirm"), UiMetrics.ICON_STAT, false)
 	accept_button.pressed.connect(_accept)
 
 

@@ -1,0 +1,1802 @@
+{
+	"res://assets/buildings/bandstand/level_1_back.svg": [
+		45,
+		430,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_1_back_winter.svg": [
+		45,
+		430,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_1_front.svg": [
+		205,
+		365,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_1_front_winter.svg": [
+		205,
+		365,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_1_walls.svg": [
+		220,
+		530,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_1_walls_winter.svg": [
+		220,
+		530,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_2_back.svg": [
+		60,
+		405,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_2_back_winter.svg": [
+		60,
+		405,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_2_front.svg": [
+		190,
+		280,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_2_front_winter.svg": [
+		190,
+		280,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_2_walls.svg": [
+		205,
+		525,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_2_walls_winter.svg": [
+		205,
+		525,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_3_back.svg": [
+		45,
+		385,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_3_back_winter.svg": [
+		45,
+		385,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_3_front.svg": [
+		180,
+		205,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_3_front_winter.svg": [
+		180,
+		205,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_3_walls.svg": [
+		195,
+		520,
+		660,
+		900
+	],
+	"res://assets/buildings/bandstand/level_3_walls_winter.svg": [
+		195,
+		520,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_1_back.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_1_back_winter.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_1_front.svg": [
+		190,
+		370,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_1_front_winter.svg": [
+		190,
+		370,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_1_walls.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_1_walls_winter.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_2_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_2_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_2_front.svg": [
+		190,
+		320,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_2_front_winter.svg": [
+		190,
+		320,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_2_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_2_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_3_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_3_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_3_front.svg": [
+		190,
+		270,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_3_front_winter.svg": [
+		190,
+		270,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_3_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/builder_workshop/level_3_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/campfire/level_1_back.svg": [
+		55,
+		535,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_1_back_winter.svg": [
+		55,
+		535,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_1_front.svg": [
+		175,
+		525,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_1_front_winter.svg": [
+		175,
+		525,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_1_walls.svg": [
+		60,
+		470,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_1_walls_winter.svg": [
+		60,
+		470,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_2_back.svg": [
+		30,
+		535,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_2_back_winter.svg": [
+		30,
+		525,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_2_front.svg": [
+		175,
+		325,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_2_front_winter.svg": [
+		175,
+		325,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_2_walls.svg": [
+		60,
+		445,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_2_walls_winter.svg": [
+		60,
+		445,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_3_back.svg": [
+		30,
+		535,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_3_back_winter.svg": [
+		30,
+		510,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_3_front.svg": [
+		15,
+		265,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_3_front_winter.svg": [
+		15,
+		265,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_3_walls.svg": [
+		60,
+		420,
+		500,
+		800
+	],
+	"res://assets/buildings/campfire/level_3_walls_winter.svg": [
+		60,
+		420,
+		500,
+		800
+	],
+	"res://assets/buildings/farm/level_1_back.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_1_back_spring.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_1_back_summer.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_1_back_winter.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_1_front.svg": [
+		305,
+		200,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_1_front_winter.svg": [
+		305,
+		200,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_1_walls.svg": [
+		330,
+		355,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_1_walls_winter.svg": [
+		330,
+		355,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_back.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_back_spring.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_back_summer.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_back_winter.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_front.svg": [
+		305,
+		200,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_front_winter.svg": [
+		305,
+		200,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_walls.svg": [
+		330,
+		355,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_2_walls_winter.svg": [
+		330,
+		355,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_back.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_back_spring.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_back_summer.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_back_winter.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_front.svg": [
+		175,
+		155,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_front_winter.svg": [
+		175,
+		155,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_walls.svg": [
+		330,
+		355,
+		980,
+		900
+	],
+	"res://assets/buildings/farm/level_3_walls_winter.svg": [
+		330,
+		355,
+		980,
+		900
+	],
+	"res://assets/buildings/fishing_house/level_1_back.svg": [
+		35,
+		415,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_1_back_winter.svg": [
+		35,
+		415,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_1_front.svg": [
+		120,
+		330,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_1_front_winter.svg": [
+		120,
+		330,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_1_walls.svg": [
+		135,
+		460,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_1_walls_winter.svg": [
+		135,
+		460,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_2_back.svg": [
+		35,
+		415,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_2_back_winter.svg": [
+		35,
+		415,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_2_front.svg": [
+		105,
+		295,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_2_front_winter.svg": [
+		105,
+		295,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_2_walls.svg": [
+		120,
+		455,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_2_walls_winter.svg": [
+		120,
+		455,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_3_back.svg": [
+		35,
+		415,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_3_back_winter.svg": [
+		35,
+		415,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_3_front.svg": [
+		100,
+		195,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_3_front_winter.svg": [
+		100,
+		195,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_3_walls.svg": [
+		115,
+		450,
+		500,
+		800
+	],
+	"res://assets/buildings/fishing_house/level_3_walls_winter.svg": [
+		115,
+		450,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_1_back.svg": [
+		40,
+		450,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_1_back_winter.svg": [
+		40,
+		450,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_1_front.svg": [
+		75,
+		350,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_1_front_winter.svg": [
+		75,
+		350,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_1_walls.svg": [
+		155,
+		495,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_1_walls_winter.svg": [
+		155,
+		495,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_2_back.svg": [
+		35,
+		435,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_2_back_winter.svg": [
+		35,
+		435,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_2_front.svg": [
+		70,
+		325,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_2_front_winter.svg": [
+		70,
+		325,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_2_walls.svg": [
+		150,
+		480,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_2_walls_winter.svg": [
+		150,
+		480,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_3_back.svg": [
+		40,
+		405,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_3_back_winter.svg": [
+		40,
+		405,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_3_front.svg": [
+		65,
+		230,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_3_front_winter.svg": [
+		65,
+		230,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_3_walls.svg": [
+		145,
+		455,
+		500,
+		800
+	],
+	"res://assets/buildings/healer_hut/level_3_walls_winter.svg": [
+		145,
+		455,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_1_back.svg": [
+		45,
+		420,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_1_back_winter.svg": [
+		45,
+		420,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_1_front.svg": [
+		35,
+		335,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_1_front_winter.svg": [
+		35,
+		335,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_1_walls.svg": [
+		50,
+		515,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_1_walls_winter.svg": [
+		50,
+		515,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_2_back.svg": [
+		45,
+		400,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_2_back_winter.svg": [
+		45,
+		400,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_2_front.svg": [
+		35,
+		315,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_2_front_winter.svg": [
+		35,
+		315,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_2_walls.svg": [
+		30,
+		495,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_2_walls_winter.svg": [
+		30,
+		495,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_3_back.svg": [
+		20,
+		375,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_3_back_winter.svg": [
+		20,
+		375,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_3_front.svg": [
+		0,
+		245,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_3_front_winter.svg": [
+		0,
+		245,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_3_walls.svg": [
+		0,
+		435,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_3_walls_winter.svg": [
+		0,
+		435,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_4_back.svg": [
+		20,
+		375,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_4_back_winter.svg": [
+		20,
+		375,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_4_front.svg": [
+		0,
+		210,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_4_front_winter.svg": [
+		0,
+		210,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_4_walls.svg": [
+		0,
+		420,
+		500,
+		800
+	],
+	"res://assets/buildings/house/level_4_walls_winter.svg": [
+		0,
+		420,
+		500,
+		800
+	],
+	"res://assets/buildings/lumber_hut/level_1_back.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_1_back_winter.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_1_front.svg": [
+		180,
+		340,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_1_front_winter.svg": [
+		180,
+		340,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_1_walls.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_1_walls_winter.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_2_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_2_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_2_front.svg": [
+		180,
+		315,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_2_front_winter.svg": [
+		180,
+		315,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_2_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_2_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_3_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_3_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_3_front.svg": [
+		180,
+		285,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_3_front_winter.svg": [
+		180,
+		285,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_3_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/lumber_hut/level_3_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_1_back.svg": [
+		75,
+		465,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_1_back_winter.svg": [
+		75,
+		465,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_1_front.svg": [
+		190,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_1_front_winter.svg": [
+		190,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_1_walls.svg": [
+		95,
+		540,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_1_walls_winter.svg": [
+		95,
+		540,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_2_back.svg": [
+		65,
+		465,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_2_back_winter.svg": [
+		65,
+		465,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_2_front.svg": [
+		190,
+		325,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_2_front_winter.svg": [
+		190,
+		325,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_2_walls.svg": [
+		90,
+		540,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_2_walls_winter.svg": [
+		90,
+		540,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_3_back.svg": [
+		75,
+		465,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_3_back_winter.svg": [
+		75,
+		465,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_3_front.svg": [
+		190,
+		250,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_3_front_winter.svg": [
+		190,
+		250,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_3_walls.svg": [
+		90,
+		540,
+		660,
+		900
+	],
+	"res://assets/buildings/mine/level_3_walls_winter.svg": [
+		90,
+		540,
+		660,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_back.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_back_spring.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_back_summer.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_back_winter.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_front.svg": [
+		315,
+		195,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_front_winter.svg": [
+		315,
+		195,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_walls.svg": [
+		340,
+		340,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_1_walls_winter.svg": [
+		340,
+		340,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_back.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_back_spring.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_back_summer.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_back_winter.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_front.svg": [
+		315,
+		175,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_front_winter.svg": [
+		315,
+		175,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_walls.svg": [
+		340,
+		330,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_2_walls_winter.svg": [
+		340,
+		330,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_back.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_back_spring.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_back_summer.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_back_winter.svg": [
+		20,
+		280,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_front.svg": [
+		315,
+		100,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_front_winter.svg": [
+		315,
+		100,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_walls.svg": [
+		340,
+		320,
+		980,
+		900
+	],
+	"res://assets/buildings/orchard/level_3_walls_winter.svg": [
+		340,
+		320,
+		980,
+		900
+	],
+	"res://assets/buildings/sawmill/level_1_back.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_1_back_winter.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_1_front.svg": [
+		190,
+		340,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_1_front_winter.svg": [
+		190,
+		340,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_1_walls.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_1_walls_winter.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_2_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_2_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_2_front.svg": [
+		190,
+		200,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_2_front_winter.svg": [
+		190,
+		200,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_2_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_2_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_3_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_3_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_3_front.svg": [
+		190,
+		135,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_3_front_winter.svg": [
+		190,
+		135,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_3_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/sawmill/level_3_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_1_back.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_1_back_winter.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_1_front.svg": [
+		185,
+		405,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_1_front_winter.svg": [
+		185,
+		405,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_1_walls.svg": [
+		85,
+		495,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_1_walls_winter.svg": [
+		85,
+		495,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_2_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_2_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_2_front.svg": [
+		185,
+		370,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_2_front_winter.svg": [
+		185,
+		370,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_2_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_2_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_3_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_3_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_3_front.svg": [
+		185,
+		320,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_3_front_winter.svg": [
+		185,
+		320,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_3_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/stockyard/level_3_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_1_back.svg": [
+		35,
+		440,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_1_back_winter.svg": [
+		35,
+		440,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_1_front.svg": [
+		180,
+		345,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_1_front_winter.svg": [
+		180,
+		345,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_1_walls.svg": [
+		85,
+		495,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_1_walls_winter.svg": [
+		85,
+		495,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_2_back.svg": [
+		30,
+		425,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_2_back_winter.svg": [
+		30,
+		425,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_2_front.svg": [
+		180,
+		315,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_2_front_winter.svg": [
+		180,
+		315,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_2_walls.svg": [
+		85,
+		480,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_2_walls_winter.svg": [
+		85,
+		480,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_3_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_3_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_3_front.svg": [
+		180,
+		285,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_3_front_winter.svg": [
+		180,
+		285,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_3_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/textile_workshop/level_3_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_1_back.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_1_back_winter.svg": [
+		35,
+		435,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_1_front.svg": [
+		170,
+		370,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_1_front_winter.svg": [
+		170,
+		370,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_1_walls.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_1_walls_winter.svg": [
+		85,
+		490,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_2_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_2_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_2_front.svg": [
+		170,
+		320,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_2_front_winter.svg": [
+		170,
+		320,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_2_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_2_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_3_back.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_3_back_winter.svg": [
+		35,
+		410,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_3_front.svg": [
+		170,
+		270,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_3_front_winter.svg": [
+		170,
+		270,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_3_walls.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/buildings/warehouse/level_3_walls_winter.svg": [
+		85,
+		470,
+		660,
+		900
+	],
+	"res://assets/world/stage/fence.svg": [
+		0,
+		177,
+		204,
+		294
+	],
+	"res://assets/world/stage/fence_winter.svg": [
+		0,
+		171,
+		204,
+		294
+	],
+	"res://assets/world/stage/floor_cell.svg": [
+		0,
+		168,
+		204,
+		294
+	],
+	"res://assets/world/stage/floor_cell_winter.svg": [
+		0,
+		168,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_cell.svg": [
+		0,
+		144,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_cell_winter.svg": [
+		0,
+		144,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_edge.svg": [
+		0,
+		186,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_edge_winter.svg": [
+		0,
+		183,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_beam.svg": [
+		0,
+		201,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_beam_winter.svg": [
+		0,
+		201,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_brace.svg": [
+		0,
+		63,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_brace_winter.svg": [
+		0,
+		63,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_post.svg": [
+		87,
+		87,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_post_winter.svg": [
+		84,
+		75,
+		204,
+		294
+	],
+	"res://assets/world/stage/ladder.svg": [
+		75,
+		42,
+		204,
+		294
+	],
+	"res://assets/world/stage/ladder_winter.svg": [
+		75,
+		42,
+		204,
+		294
+	],
+	"res://assets/world/stage/logs.svg": [
+		18,
+		192,
+		204,
+		294
+	],
+	"res://assets/world/stage/logs_winter.svg": [
+		18,
+		192,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_cell.svg": [
+		0,
+		171,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_cell_winter.svg": [
+		0,
+		171,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_string.svg": [
+		0,
+		186,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_string_winter.svg": [
+		0,
+		186,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_bay.svg": [
+		0,
+		18,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_bay_winter.svg": [
+		0,
+		18,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_post.svg": [
+		90,
+		69,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_post_winter.svg": [
+		87,
+		60,
+		204,
+		294
+	],
+	"res://assets/world/stage/stake.svg": [
+		90,
+		204,
+		204,
+		294
+	],
+	"res://assets/world/stage/stake_winter.svg": [
+		87,
+		204,
+		204,
+		294
+	],
+	"res://assets/world/stage/stones.svg": [
+		57,
+		153,
+		204,
+		294
+	],
+	"res://assets/world/stage/stones_winter.svg": [
+		57,
+		153,
+		204,
+		294
+	]
+}

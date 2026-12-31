@@ -9,6 +9,7 @@ signal claimed_drag_finished(world_position: Vector2)
 const MOUSE_POINTER_INDEX := 0
 
 @export var minimum_zoom := 0.5
+@export var overview_zoom := 0.5
 @export var maximum_zoom := 2.0
 @export var wheel_zoom_step := 1.1
 @export var inertia_friction := 5.0
@@ -32,6 +33,10 @@ func _init() -> void:
 	gesture.claim_finished.connect(_on_claim_finished)
 
 
+func _ready() -> void:
+	get_viewport().size_changed.connect(fit_minimum_zoom)
+
+
 func _process(delta: float) -> void:
 	advance_inertia(delta)
 
@@ -53,7 +58,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func set_map_size(size: Vector2i) -> void:
 	map_size = size
+	fit_minimum_zoom()
 	_clamp_to_map()
+
+
+func fit_minimum_zoom() -> void:
+	var fitting := get_viewport_rect().size / _world_size()
+	minimum_zoom = minf(overview_zoom, minf(fitting.x, fitting.y))
 
 
 func focus_on(cell: Vector2i) -> void:
@@ -146,6 +157,18 @@ func _clamp_to_map() -> void:
 	var clamped := grid.clamp(-margin, Vector2(map_size) + margin)
 	if clamped != grid:
 		position = GridProjection.grid_to_screen(clamped)
+	if zoom.x < overview_zoom:
+		_keep_land_in_view()
+
+
+func _keep_land_in_view() -> void:
+	var middle := GridProjection.grid_to_screen(Vector2(map_size) / 2.0)
+	var reach := ((_world_size() - get_viewport_rect().size / zoom.x) / 2.0).max(Vector2.ZERO)
+	position = position.clamp(middle - reach, middle + reach)
+
+
+func _world_size() -> Vector2:
+	return GridProjection.HALF_TILE * float(map_size.x + map_size.y)
 
 
 func _view_centre() -> Vector2:

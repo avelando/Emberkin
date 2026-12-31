@@ -1,6 +1,13 @@
 class_name VillagerSettings
 extends Resource
 
+@export_group("Appearance")
+@export var villager_scale := 0.7
+@export var headwear_level := 2
+@export var blanket_colors: Array[Color] = [
+	Color("#8fb8d8"), Color("#e59aa6"), Color("#a7cf8c"), Color("#c3a6e0"), Color("#f0c27a"),
+]
+
 @export_group("Movement")
 @export var walk_speed := 1.2
 @export var corner_radius := 0.3
@@ -11,6 +18,8 @@ extends Resource
 @export var paths_per_frame := 4
 @export var culling_interval := 0.25
 @export var culling_margin := 160.0
+@export var far_zoom := 0.3
+@export var far_pose_interval := 0.25
 @export var path_cache_limit := 600
 
 @export_group("Recovery")
@@ -40,6 +49,7 @@ extends Resource
 @export var fire_reach := 3
 @export var leisure_seconds := Vector2(7.0, 14.0)
 @export var rest_seconds := Vector2(12.0, 24.0)
+@export var sleep_seconds := Vector2(25.0, 50.0)
 @export var chat_seconds := Vector2(6.0, 11.0)
 @export var chat_wait_seconds := 12.0
 @export var chat_partner_radius := 8
@@ -50,3 +60,5 @@ extends Resource
 @export var hunger_reaction_permille := 100
 @export var mood_period_seconds := 7.0
 @export var mood_reaction_seconds := 2.5
+@export var sad_hunger_permille := 600
+@export var surprise_seconds := 0.5

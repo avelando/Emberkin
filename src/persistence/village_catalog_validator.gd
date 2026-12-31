@@ -7,7 +7,7 @@ static func validate(state: VillageState, catalog: GameCatalog) -> PackedStringA
 	if state.season_index >= catalog.seasons.size():
 		errors.append("unknown season index %d" % state.season_index)
 	for counts: Dictionary in [
-		state.amounts, state.reserved, state.protected_stock, state.overflow_allowance
+		state.amounts, state.reserved, state.protected_stock, state.overflow_allowance, state.last_meal
 	]:
 		_check_resources(counts, catalog, errors)
 	for villager in state.villagers:
@@ -17,6 +17,12 @@ static func validate(state: VillageState, catalog: GameCatalog) -> PackedStringA
 		_check_building(building, catalog, errors)
 	for tree in state.trees:
 		_check_cell(tree.cell, catalog, errors)
+		if not MapDefinition.TREE_KINDS.has(tree.tree_kind):
+			errors.append("unknown tree kind %s" % tree.tree_kind)
+	for spot in state.spots:
+		_check_cell(spot.cell, catalog, errors)
+		if catalog.get_spot(spot.kind) == null:
+			errors.append("unknown gathering spot %s" % spot.kind)
 	return errors
 
 
@@ -32,6 +38,7 @@ static func _check_building(
 	building: BuildingState, catalog: GameCatalog, errors: PackedStringArray
 ) -> void:
 	_check_cell(building.cell, catalog, errors)
+	_check_resources(building.last_meal, catalog, errors)
 	for recipe_id: StringName in [building.selected_recipe_id, building.active_recipe_id]:
 		if recipe_id != &"" and catalog.get_recipe(recipe_id) == null:
 			errors.append("unknown recipe %s" % recipe_id)

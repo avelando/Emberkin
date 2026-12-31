@@ -5,6 +5,10 @@ const FRAME := 1.0 / 60.0
 const WARMUP_FRAMES := 600
 const MEASURED_FRAMES := 1800
 const AVERAGE_LIMIT_MS := 8.0
+const VILLAGE_MEMORY_LIMIT := 24 * 1048576
+const VISUAL_SCENE := preload("res://src/presentation/villagers/villager_visual.tscn")
+const APPEARANCE: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
+const PROFESSION_OUTFITS: Array[StringName] = [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner", &"herder", &"optometrist", &"hairdresser", &"stylist"]
 
 var _village: VillagerVillage
 
@@ -25,7 +29,7 @@ func test_the_director_stays_cheap_with_a_full_village() -> void:
 	var population := PopulationSystem.new(context, ResourceLedger.new(context))
 	while simulation.state.villagers.size() < POPULATION:
 		population.add_villager()
-	stock_up(simulation, [&"food", &"firewood"])
+	stock_up(simulation, [&"grain", &"firewood"])
 	for entry: Array in [[&"farmer", 24], [&"lumberjack", 4], [&"tailor", 2]]:
 		assert_ok(simulation.set_profession_count(entry[0], entry[1]), "assign %s" % entry[0])
 	var started := Time.get_ticks_usec()
@@ -45,6 +49,40 @@ func test_the_director_stays_cheap_with_a_full_village() -> void:
 	assert_equal(_village.director.get_actor_count(), POPULATION, "actors")
 	assert_true(average < AVERAGE_LIMIT_MS, "average frame cost %.3f ms" % average)
 	assert_equal(_village.illegal_positions(), PackedStringArray(), "positions")
+
+
+func test_texture_memory_of_a_full_random_village() -> void:
+	VillagerPartLibrary.clear()
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	var visuals: Array[VillagerVisual] = []
+	var outfits: Array[StringName] = APPEARANCE.clothes + PROFESSION_OUTFITS
+	for index in POPULATION:
+		var values: Dictionary[StringName, int] = {}
+		for key: StringName in [&"skin", &"hair", &"hair_color", &"eyes", &"eye_color", &"mouth", &"accessory"]:
+			values[key] = random.randi() % 1000
+		var visual := VISUAL_SCENE.instantiate() as VillagerVisual
+		visual.set_look(APPEARANCE.look_of(values))
+		visual.set_outfit(outfits[random.randi() % outfits.size()])
+		visuals.append(visual)
+	var summer := _bytes_after_showing(visuals)
+	for visual in visuals:
+		visual.set_winter_layer(true)
+	var winter := _bytes_after_showing(visuals)
+	for visual in visuals:
+		visual.free()
+	print("PERF texture memory of %d random villagers: %.1f MB in summer, %.1f MB after winter" % [POPULATION, summer / 1048576.0, winter / 1048576.0])
+	assert_true(summer > 0 and winter >= summer, "textures were loaded")
+	assert_true(winter < VILLAGE_MEMORY_LIMIT, "village textures stay small")
+
+
+func _bytes_after_showing(visuals: Array[VillagerVisual]) -> int:
+	for visual in visuals:
+		for facing: VillagerVisual.Facing in [VillagerVisual.Facing.FRONT, VillagerVisual.Facing.BACK]:
+			visual.set_facing(facing)
+			for mood: StringName in [&"neutral", &"closed", &"happy", &"sleeping"]:
+				visual.set_expression(mood)
+	return VillagerPartLibrary.cropped_bytes()
 
 
 func test_cropping_reduces_character_texture_memory() -> void:

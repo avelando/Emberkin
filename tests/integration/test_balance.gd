@@ -59,7 +59,8 @@ func test_attention_and_planning_pay_off() -> void:
 	var careless := _play("careless", YEAR_MINUTES)
 	var sensible := _play("sensible", 2 * YEAR_MINUTES)
 	assert_true(sensible.simulation.state.villagers.size() >= 3 * careless.simulation.state.villagers.size(), "attention pays off")
-	assert_true(planner.simulation.state.villagers.size() > sensible.simulation.state.villagers.size(), "planning pays off")
+	assert_true(planner.metrics.idle_total < sensible.metrics.idle_total, "planning leaves fewer villagers idle")
+	assert_true(planner.metrics.comfort_total >= sensible.metrics.comfort_total, "planning keeps the village more comfortable")
 	assert_true(planner.simulation.state.villagers.size() < catalog.balance.max_population, "maximum is not reached in two years")
 	assert_valid(planner.simulation, "planner village")
 
@@ -74,6 +75,13 @@ func test_timber_only_village_can_be_recovered() -> void:
 
 func test_firewood_only_village_can_be_recovered() -> void:
 	_assert_recoverable(_play("only_firewood", YEAR_MINUTES))
+
+
+func test_an_opening_that_spends_everything_can_be_recovered() -> void:
+	var run := _play("spendthrift", YEAR_MINUTES / 2)
+	assert_true(run.simulation.get_available(&"wood") < 30, "the wood is gone")
+	assert_false(run.metrics.milestones.has("lumber_hut:1"), "nothing produces wood")
+	_assert_recoverable(run)
 
 
 func test_cancel_demolish_and_recipe_loops_yield_nothing() -> void:

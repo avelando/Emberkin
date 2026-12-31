@@ -10,15 +10,19 @@ import tempfile
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-STRATEGIES = ["passive", "careless", "sensible", "planner", "offline", "exploiter", "only_food", "only_timber", "only_firewood"]
+STRATEGIES = ["passive", "careless", "sensible", "planner", "offline", "exploiter", "only_food", "only_timber", "only_firewood", "only_fish", "spendthrift"]
 MAXIMUM_PROCESSES = 2
 MILESTONES = [
     "farm:1", "lumber_hut:1", "house:1", "textile_workshop:1", "builder_workshop:1",
     "warehouse:2", "farm:2", "lumber_hut:2", "house:2", "textile_workshop:2", "builder_workshop:2", "campfire:2",
     "warehouse:3", "farm:3", "lumber_hut:3", "house:3", "textile_workshop:3", "builder_workshop:3", "campfire:3",
+    "stockyard:2", "sawmill:1", "mine:1", "sawmill:2", "mine:2", "stockyard:3", "sawmill:3", "mine:3",
+    "fishing_house:1", "bandstand:1", "orchard:1", "healer_hut:1",
+    "fishing_house:2", "bandstand:2", "orchard:2", "healer_hut:2",
+    "fishing_house:3", "bandstand:3", "orchard:3", "healer_hut:3",
 ]
 SERIES_COLUMNS = [
-    "minute", "year", "season", "population", "food", "wood", "firewood", "fiber", "cloth", "winter_clothes",
+    "minute", "year", "season", "population", "grain", "fish", "fruit", "wood", "firewood", "fiber", "cloth", "winter_clothes", "plank", "stone", "iron",
     "comfort", "hunger", "cold", "idle", "unclothed",
 ]
 
@@ -62,7 +66,7 @@ def summarise(reports, output):
               [[r["strategy"], r["seed"], *key.split(":"), minute] for r in reports for key, minute in r["milestones"].items()])
     run_keys = ["population", "peak_population", "mean_comfort", "minimum_comfort", "idle_share",
                 "quiet_minutes_first_hour", "command_gain", "recovery_minutes", "recovery_from_minute",
-                "recovery_population"]
+                "recovery_population", "house_levels"]
     write_csv(output / "runs.csv", ["strategy", "seed"] + run_keys + ["shortages", "blocked_minutes", "stocks"],
               [[r["strategy"], r["seed"]] + [r[k] for k in run_keys]
                + [json.dumps(r[k]) for k in ("shortages", "blocked_minutes", "stocks")] for r in reports])
@@ -78,6 +82,7 @@ def summarise(reports, output):
             f"  population {mean('population'):.0f} (peak {mean('peak_population'):.0f}), comfort mean {mean('mean_comfort'):.0f}"
             f" min {mean('minimum_comfort'):.0f}, idle {mean('idle_share') * 100:.0f}%, quiet first hour {mean('quiet_minutes_first_hour'):.1f} min,"
             f" command gain {sum(r['command_gain'] for r in group)}")
+        lines.append("  house levels " + " ".join(json.dumps(r["house_levels"], sort_keys=True) for r in group))
         lines.append("  recovery minutes " + str([r["recovery_minutes"] for r in group])
                      + " from minute " + str([r["recovery_from_minute"] for r in group]))
         for key in ("stocks", "shortages", "blocked_minutes"):

@@ -361,117 +361,6 @@ def warehouse():
 	svg.save("buildings/warehouse/level_1.svg")
 
 
-def fence(svg, points, height=24):
-	for start, end in zip(points, points[1:]):
-		length = math.dist(start, end)
-		count = max(1, round(length / 0.45))
-		for h in (height * 0.4, height * 0.8):
-			svg.beam((start[0], start[1], h), (end[0], end[1], h), 4, WOOD[0], WOOD[3])
-		for i in range(count + 1):
-			u = start[0] + (end[0] - start[0]) * i / count
-			v = start[1] + (end[1] - start[1]) * i / count
-			svg.post(u, v, 0, height, 6, WOOD[0], WOOD[3])
-
-
-def wheat(svg, u, v):
-	x, y = at(u, v)
-	for dx, dy in ((-9, -24), (0, -31), (9, -25)):
-		svg.line([(x, y), (x + dx, y + dy)], STRAW[2], 3)
-		svg.ellipse(x + dx, y + dy - 4, 4.2, 8, STRAW[0], STRAW[3], 1.5)
-
-
-def flax(svg, u, v):
-	x, y = at(u, v)
-	for dx, dy in ((-8, -20), (0, -27), (8, -21)):
-		svg.line([(x, y), (x + dx, y + dy)], LEAF[2], 3)
-		svg.circle(x + dx, y + dy - 2, 4.6, BLUE[0], BLUE[2], 1.4)
-		svg.circle(x + dx, y + dy - 2, 1.6, "#FFE3A3")
-
-
-def cabbage(svg, u, v):
-	x, y = at(u, v)
-	svg.ellipse(x, y - 5, 13, 10, LEAF[1], LEAF[3], 1.8)
-	svg.circle(x, y - 9, 8, LEAF[0], LEAF[2], 1.6)
-	svg.curve([(x - 4, y - 12), (x + 1, y - 8), (x + 5, y - 11)], LEAF[2], 1.6)
-
-
-def scarecrow(svg, u, v):
-	x, y = at(u, v)
-	svg.line([(x, y), (x, y - 92)], TIMBER[3], 10)
-	svg.line([(x, y), (x, y - 92)], WOOD[1], 5)
-	svg.line([(x - 40, y - 66), (x + 40, y - 74)], TIMBER[3], 9)
-	svg.line([(x - 40, y - 66), (x + 40, y - 74)], WOOD[1], 4)
-	for hx, hy, sx in ((x - 40, y - 66, -1), (x + 40, y - 74, 1)):
-		for dy in (-5, 2, 8):
-			svg.line([(hx, hy), (hx + sx * 11, hy + dy)], STRAW[2], 3)
-	svg.path(f"M{x - 17} {y - 78} L{x - 34} {y - 74} L{x - 32} {y - 60} L{x - 17} {y - 63} L{x - 20} {y - 34} L{x + 20} {y - 36} L{x + 17} {y - 65} L{x + 33} {y - 64} L{x + 32} {y - 80} L{x + 16} {y - 81} Z", BLUE[0], BLUE[3], 2.4)
-	svg.path(f"M{x - 4} {y - 58} h13 v13 h-13 Z", ROOF[0], ROOF[3], 2)
-	svg.circle(x, y - 94, 17, "#FFE3A3", STRAW[3], 2.4)
-	for dx in (-6, 6):
-		svg.circle(x + dx, y - 95, 2.4, "#5B3B3A")
-	svg.curve([(x - 6, y - 87), (x, y - 84), (x + 6, y - 87)], "#5B3B3A", 2)
-	svg.ellipse(x, y - 107, 29, 9, STRAW[1], STRAW[3], 2.4)
-	svg.path(f"M{x - 16} {y - 109} Q{x - 14} {y - 130} {x} {y - 130} Q{x + 14} {y - 130} {x + 16} {y - 109} Q{x} {y - 104} {x - 16} {y - 109} Z", STRAW[0], STRAW[3], 2.4)
-	svg.line([(x - 15, y - 112), (x + 15, y - 112)], ROOF[0], 5)
-
-
-def farm():
-	svg = Building(3, 320)
-	svg.ground(GRASS_PATCH[0], GRASS_PATCH[1])
-	u0, u1, v0, v1 = 1.72, 2.7, 1.72, 2.7
-	fence(svg, [(2.9, 0.2), (2.9, 1.5)])
-	fence(svg, [(2.9, 2.9), (0.2, 2.9)])
-	svg.shadow(u0 - 0.15, u1, v0 - 0.15, v1)
-	wall = 72
-	roof = Gable(svg, u0, u1, v0, v1, wall, 46, "v", 0.14)
-	roof.back(ROOF)
-	svg.box(u0, u1, v0, v1, 0, wall, (WOOD[0], WOOD[1], WOOD[3]), top=False)
-	face = sw_face(svg, v0, u0, u1)
-	side = se_face(svg, u0, v0, v1)
-	face.planks(0, wall, WOOD[1])
-	side.planks(0, wall, WOOD[2])
-	roof.gable(WOOD[0], WOOD[3])
-	face.door(0.26, 0.7, 60, TIMBER, CREAM, 8)
-	face.window(0.38, 0.6, 76, 90)
-	side.window(0.36, 0.64, 30, 52)
-	roof.front(ROOF, 3)
-	roof.rake(CREAM[0], CREAM[3])
-	beds = ((0.3, 0.8, wheat), (1.0, 1.5, cabbage))
-	for a, b, crop in beds:
-		svg.iso_poly([(1.55, a, 0), (0.3, a, 0), (0.3, b, 0), (1.55, b, 0)], "#9A6B47", "#6E4A32")
-		for k in range(4):
-			crop(svg, 1.38 - k * 0.31, (a + b) / 2)
-	for a, b, crop in ((0.3, 0.8, flax), (1.0, 1.5, wheat)):
-		svg.iso_poly([(2.7, a, 0), (1.75, a, 0), (1.75, b, 0), (2.7, b, 0)], "#9A6B47", "#6E4A32")
-		for k in range(3):
-			crop(svg, 2.53 - k * 0.3, (a + b) / 2)
-	svg.iso_poly([(1.45, 1.75, 0), (0.3, 1.75, 0), (0.3, 2.65, 0), (1.45, 2.65, 0)], "#9A6B47", "#6E4A32")
-	for k in range(4):
-		wheat(svg, 1.28 - k * 0.28, 2.48)
-	scarecrow(svg, 0.85, 2.15)
-	for k in range(2):
-		wheat(svg, 1.3 - k * 0.3, 1.95)
-	sack(svg, 0.14, 0.55)
-	wx, wy = at(0.2, 1.3)
-	svg.path(f"M{wx - 13} {wy - 2} L{wx - 12} {wy - 22} L{wx + 10} {wy - 22} L{wx + 11} {wy - 2} Q{wx} {wy + 4} {wx - 13} {wy - 2} Z", BLUE[0], BLUE[3], 2)
-	svg.path(f"M{wx + 10} {wy - 10} L{wx + 26} {wy - 27} L{wx + 30} {wy - 22} L{wx + 11} {wy - 3} Z", BLUE[0], BLUE[3], 2)
-	svg.path(f"M{wx - 12} {wy - 20} Q{wx - 26} {wy - 18} {wx - 12} {wy - 6}", "none", BLUE[3], 4)
-	svg.ellipse(wx - 1, wy - 22, 11, 4, BLUE[2], BLUE[3], 1.8)
-	bx, by = at(0.85, 2.15)
-	svg.ellipse(bx + 33, by - 68, 7, 6, "#6FA8C9", BLUE[3], 1.8)
-	svg.circle(bx + 37, by - 74, 4.5, "#6FA8C9", BLUE[3], 1.8)
-	svg.path(f"M{bx + 41} {by - 75} l7 2 l-7 2 Z", "#FFB347", "#8A4A1E", 1.2)
-	svg.circle(bx + 38, by - 75, 1.2, "#2A1E30")
-	px, py = at(0.16, 1.9)
-	svg.ellipse(px, py - 12, 17, 13, "#F2913D", "#A8502A", 2.4)
-	svg.ellipse(px, py - 12, 7, 13, "none", "#C96A30", 2)
-	svg.line([(px, py - 25), (px + 4, py - 31)], LEAF[2], 4)
-	fence(svg, [(0.08, 2.9), (0.08, 2.15)])
-	fence(svg, [(2.9, 0.08), (2.1, 0.08)])
-	tuft(svg, 1.7, 0.12)
-	svg.save("buildings/farm/level_1.svg")
-
-
 def builder_workshop():
 	svg = Building(3, 330)
 	svg.ground(DIRT[0], DIRT[1])
@@ -637,10 +526,9 @@ def textile_workshop():
 
 def build_buildings():
 	campfire()
-	for level in (1, 2, 3):
+	for level in (2, 3):
 		house(level)
 	lumber_hut()
 	warehouse()
-	farm()
 	builder_workshop()
 	textile_workshop()

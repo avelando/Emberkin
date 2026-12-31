@@ -1,7 +1,7 @@
 extends SimulationTestCase
 
 const STEPS := 700
-const BUILDINGS: Array[StringName] = [&"campfire", &"warehouse", &"house", &"farm", &"lumber_hut", &"builder_workshop", &"textile_workshop"]
+const BUILDINGS: Array[StringName] = [&"campfire", &"warehouse", &"house", &"farm", &"lumber_hut", &"builder_workshop", &"textile_workshop", &"orchard", &"fishing_house", &"healer_hut", &"bandstand", &"stockyard", &"sawmill", &"mine"]
 
 var _random := RandomNumberGenerator.new()
 var _successes := {}
@@ -25,16 +25,20 @@ func _fuzz(fuzz_seed: int) -> void:
 	for index in 3:
 		spawn(simulation, &"house")
 	for step in STEPS:
-		var action := _random.randi_range(0, 11)
+		var action := _random.randi_range(0, 12)
 		var result := _act(simulation, action)
 		if result != null and result.is_ok():
 			_successes[action] = true
+		for building in simulation.state.buildings:
+			var report := simulation.get_household_report(building.id)
+			if not report.is_empty() and (report["residents"] > report["capacity"] or report["progress"] > 1.0):
+				assert_true(false, "seed %d step %d household %d: %s" % [fuzz_seed, step, building.id, report])
 		var violations := simulation.find_invariant_violations()
 		if not violations.is_empty():
 			assert_equal(violations, PackedStringArray(), "seed %d step %d action %d" % [fuzz_seed, step, action])
 			return
 	assert_valid(simulation, "final state")
-	assert_equal(_successes.size(), 8, "every command succeeded at least once: %s" % [_successes.keys()])
+	assert_equal(_successes.size(), 9, "every command succeeded at least once: %s" % [_successes.keys()])
 
 
 func _act(simulation: VillageSimulation, action: int) -> CommandResult:
@@ -46,7 +50,7 @@ func _act(simulation: VillageSimulation, action: int) -> CommandResult:
 			return simulation.upgrade_building(_pick_building(simulation))
 		2:
 			if _random.randi_range(0, 2) == 0:
-				return simulation.cancel_construction(_pick_building(simulation))
+				return simulation.cancel_construction(_pick_site(simulation))
 		3:
 			return simulation.demolish_building(_pick_building(simulation))
 		4:
@@ -62,10 +66,12 @@ func _act(simulation: VillageSimulation, action: int) -> CommandResult:
 			var resource: ResourceDefinition = _pick(catalog.resources)
 			return simulation.set_protected_stock(resource.id, _random.randi_range(0, 30))
 		8:
-			stock_up(simulation, [&"wood", &"cloth", &"food"])
+			stock_up(simulation, [&"wood", &"cloth", &"grain", &"fish", &"fruit", &"plank", &"stone", &"iron"])
 		9:
-			var drained: StringName = _pick([&"food", &"firewood", &"wood"])
+			var drained: StringName = _pick([&"grain", &"fish", &"fruit", &"firewood", &"wood", &"plank", &"stone", &"iron"])
 			set_amount(simulation, drained, simulation.state.reserved[drained])
+		10:
+			return simulation.collect_spot(_random.randi_range(1, simulation.state.spots.size()))
 		_:
 			simulation.advance(_random.randi_range(1, 400_000))
 	return null
@@ -73,6 +79,11 @@ func _act(simulation: VillageSimulation, action: int) -> CommandResult:
 
 func _pick(options: Array) -> Variant:
 	return options[_random.randi_range(0, options.size() - 1)]
+
+
+func _pick_site(simulation: VillageSimulation) -> int:
+	var sites := simulation.state.buildings.filter(func(building: BuildingState) -> bool: return building.is_under_construction())
+	return (_pick(sites) as BuildingState).id if not sites.is_empty() else _pick_building(simulation)
 
 
 func _pick_building(simulation: VillageSimulation) -> int:

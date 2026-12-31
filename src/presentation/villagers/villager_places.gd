@@ -11,8 +11,10 @@ var navigation: VillageNavigation
 
 var _size: Vector2i
 var _rng: RandomNumberGenerator
+var _arrivals: Array[Vector2i] = []
 var _claims: Dictionary[Vector2i, int] = {}
 var _claimed_by: Dictionary[int, Vector2i] = {}
+var _spots: Dictionary[int, Vector2i] = {}
 
 
 func _init(village_navigation: VillageNavigation, map_size: Vector2i, rng: RandomNumberGenerator) -> void:
@@ -21,9 +23,27 @@ func _init(village_navigation: VillageNavigation, map_size: Vector2i, rng: Rando
 	_rng = rng
 
 
+func set_arrival_cells(cells: Array[Vector2i]) -> void:
+	_arrivals = cells
+
+
 func clear() -> void:
 	_claims.clear()
 	_claimed_by.clear()
+	_spots.clear()
+
+
+func claim_task(villager_id: int, task: VillagerTask) -> void:
+	if task.visit == null:
+		claim(villager_id, task.goal)
+		return
+	release(villager_id)
+	_spots[villager_id] = Vector2i(task.visit.building_id, task.visit.spot)
+
+
+func is_spot_free(building_id: int, spot: int, villager_id: int) -> bool:
+	var holder: Variant = _spots.find_key(Vector2i(building_id, spot))
+	return holder == null or holder == villager_id
 
 
 func claim(villager_id: int, cell: Vector2i) -> void:
@@ -33,6 +53,7 @@ func claim(villager_id: int, cell: Vector2i) -> void:
 
 
 func release(villager_id: int) -> void:
+	_spots.erase(villager_id)
 	if not _claimed_by.has(villager_id):
 		return
 	var cell := _claimed_by[villager_id]
@@ -101,9 +122,10 @@ func nearest_free(centre: Vector2i, villager_id: int) -> Vector2i:
 	return navigation.nearest_walkable(centre)
 
 
-func edge_cell(villager_id: int) -> Vector2i:
+func arrival_cell(villager_id: int) -> Vector2i:
 	var candidates: Array[Vector2i] = []
-	for cell in around(Rect2i(Vector2i.ONE, _size - Vector2i.ONE * 2), 1):
+	var edge := around(Rect2i(Vector2i.ONE, _size - Vector2i.ONE * 2), 1)
+	for cell in edge if _arrivals.is_empty() else _arrivals:
 		if is_free(cell, villager_id):
 			candidates.append(cell)
 	if candidates.is_empty():

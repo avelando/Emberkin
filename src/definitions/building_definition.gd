@@ -10,6 +10,10 @@ extends Resource
 @export var max_count: int = 0
 @export var is_buildable: bool = true
 @export var is_demolishable: bool = true
+@export var keeps_one: bool = false
+@export var evolves_automatically: bool = false
+@export var required_terrain: StringName
+@export var service_id: StringName
 @export var levels: Array[BuildingLevelDefinition] = []
 
 

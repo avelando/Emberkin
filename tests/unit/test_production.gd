@@ -11,18 +11,18 @@ func test_full_storage_blocks_and_overflow_is_discarded() -> void:
 	var simulation := _quiet_simulation()
 	var farm := spawn(simulation, &"farm")
 	simulation.select_recipe(farm.id, &"grow_grain")
-	set_amount(simulation, &"food", 200)
+	set_amount(simulation, &"grain", 200)
 	var events := record_events(simulation)
 	simulation.set_profession_count(&"farmer", 4)
 	assert_equal(farm.block_reason, BuildingState.BlockReason.STORAGE_FULL, "blocked")
 	assert_equal(farm.active_recipe_id, &"", "no cycle")
 	assert_equal(count_events(events, SimulationEvent.Kind.STORAGE_FULL), 1, "one event")
-	set_amount(simulation, &"food", 199)
+	set_amount(simulation, &"grain", 199)
 	simulation.advance(MINUTE - 1)
 	assert_equal(farm.active_recipe_id, &"grow_grain", "cycle runs")
-	set_amount(simulation, &"food", 199)
+	set_amount(simulation, &"grain", 199)
 	simulation.advance(1)
-	assert_true(simulation.get_amount(&"food") <= 200, "never above capacity")
+	assert_true(simulation.get_amount(&"grain") <= 200, "never above capacity")
 	assert_valid(simulation, "full storage")
 
 
@@ -99,9 +99,9 @@ func test_four_farmers_feed_about_fourteen_villagers_in_spring() -> void:
 	var farm := spawn(simulation, &"farm")
 	simulation.select_recipe(farm.id, &"grow_grain")
 	simulation.set_profession_count(&"farmer", 4)
-	set_amount(simulation, &"food", 60)
+	set_amount(simulation, &"grain", 60)
 	simulation.advance(10 * MINUTE)
-	assert_true(simulation.get_amount(&"food") >= 50, "food holds up")
+	assert_true(simulation.get_amount(&"grain") >= 50, "food holds up")
 	assert_equal(simulation.state.hunger_permille, 0, "nobody is hungry")
 
 
@@ -112,7 +112,7 @@ func test_winter_cuts_farm_output() -> void:
 		simulation.state.season_index = season
 		var farm := spawn(simulation, &"farm")
 		simulation.select_recipe(farm.id, &"grow_grain")
-		set_amount(simulation, &"food", 100)
+		set_amount(simulation, &"grain", 100)
 		set_amount(simulation, &"winter_clothes", 15)
 		var events := record_events(simulation)
 		simulation.set_profession_count(&"farmer", 4)

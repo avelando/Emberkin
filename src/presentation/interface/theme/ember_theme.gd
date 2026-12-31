@@ -13,9 +13,14 @@ const HUD_CARD := &"HudPanel"
 const DRAWER := &"DrawerPanel"
 const TOAST := &"ToastPanel"
 const DIALOG := &"DialogPanel"
+const BUBBLE := &"BubblePanel"
+const STAT := &"StatButton"
+const CHIP := &"ChipButton"
+const TAB := &"TabButton"
+const TAB_SELECTED := &"TabSelectedButton"
 
 const BODY_SIZE := 22
-const SMALL_SIZE := 20
+const SMALL_SIZE := 22
 const HEADING_SIZE := 24
 const VALUE_SIZE := 24
 const TITLE_SIZE := 30
@@ -29,6 +34,11 @@ func _init() -> void:
 	_build_buttons(&"Button", UiPalette.CREAM, UiPalette.WOOD, UiPalette.OUTLINE)
 	_add_button_variation(PRIMARY, UiPalette.EMBER_LIGHT, UiPalette.EMBER, UiPalette.OUTLINE)
 	_add_button_variation(DANGER, UiPalette.ROOF, UiPalette.WOOD_DARK, UiPalette.CREAM)
+	_add_button_variation(TAB, UiPalette.CREAM, UiPalette.CREAM_SHADE.darkened(0.2), UiPalette.OUTLINE)
+	_add_button_variation(TAB_SELECTED, UiPalette.EMBER_PALE, UiPalette.OUTLINE, UiPalette.OUTLINE)
+	_add_button_variation(STAT, UiPalette.CREAM, UiPalette.CREAM_SHADE, UiPalette.OUTLINE)
+	_add_button_variation(CHIP, UiPalette.CREAM, UiPalette.WOOD, UiPalette.OUTLINE)
+	_tune_stat_buttons()
 	_build_panels()
 	_build_progress()
 	_build_scroll()
@@ -75,6 +85,23 @@ func _add_button_variation(variation: StringName, fill: Color, border: Color, te
 	_build_buttons(variation, fill, border, text)
 
 
+func _tune_stat_buttons() -> void:
+	for type: StringName in [STAT, CHIP, TAB, TAB_SELECTED]:
+		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]:
+			var box := get_stylebox(state, type) as StyleBoxFlat
+			box.content_margin_left = 6
+			box.content_margin_right = 6
+			box.content_margin_top = 6
+			box.content_margin_bottom = 6
+		set_constant(&"h_separation", type, 6)
+		set_font_size(&"font_size", type, SMALL_SIZE)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+		_shadowed(get_stylebox(state, CHIP) as StyleBoxFlat, 5)
+		(get_stylebox(state, TAB_SELECTED) as StyleBoxFlat).border_width_bottom = BORDER * 4
+	for color_name: StringName in [&"font_disabled_color"]:
+		set_color(color_name, STAT, UiPalette.OUTLINE)
+
+
 func _build_panels() -> void:
 	_add_panel_variation(DRAWER, _shadowed(_box(UiPalette.CREAM, UiPalette.WOOD, BORDER * 2), 10), 18)
 	_add_panel_variation(DIALOG, _shadowed(_box(UiPalette.CREAM, UiPalette.WOOD, BORDER * 2), 14), 28)
@@ -83,6 +110,7 @@ func _build_panels() -> void:
 	var hud_box := get_stylebox(&"panel", HUD_CARD)
 	hud_box.content_margin_top = 6
 	hud_box.content_margin_bottom = 6
+	_add_panel_variation(BUBBLE, _shadowed(_box(UiPalette.CREAM, UiPalette.OUTLINE, BORDER), 10), 18)
 	_add_panel_variation(TOAST, _shadowed(_box(UiPalette.EMBER_PALE, UiPalette.EMBER, BORDER), 6), 12)
 
 

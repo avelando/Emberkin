@@ -4,12 +4,20 @@
 
 [resource]
 script = ExtResource("1_2gprt")
-food_per_ten_villagers = 4
+consumption_interval_seconds = 120
+hunger_step_permille = 100
+cold_step_permille = 80
+recovery_step_permille = 200
 arrival_interval_seconds = 240
 villager_names = PackedStringArray("Ada", "Alba", "Aldo", "Alma", "Amos", "Anya", "Arlo", "Asa", "Astra", "Aven", "Bea", "Bram", "Briar", "Bruno", "Cade", "Cara", "Cass", "Cedric", "Celia", "Cora", "Dain", "Daisy", "Dara", "Dell", "Dorian", "Edda", "Edric", "Elin", "Ella", "Elio", "Ember", "Emmet", "Enid", "Erin", "Esme", "Ewan", "Fabian", "Fay", "Fern", "Finn", "Flora", "Freya", "Gale", "Gemma", "Gil", "Greta", "Gwen", "Hal", "Hana", "Hazel", "Hollis", "Hugo", "Ida", "Ilan", "Ines", "Ingrid", "Iris", "Ivo", "Jana", "Jarek", "Jesse", "Joan", "Jonas", "Juno", "Kai", "Kara", "Kell", "Kira", "Koen", "Lark", "Leif", "Lena", "Leon", "Lia", "Linus", "Lior", "Lotte", "Luca", "Mabel", "Mae", "Magnus", "Mara", "Marlo", "Mats", "Maya", "Merle", "Mila", "Milo", "Moss", "Nell", "Nico", "Nils", "Nina", "Noa", "Nora", "Odette", "Olin", "Olive", "Orin", "Otto", "Pax", "Pearl", "Perrin", "Petra", "Pia", "Quill", "Rafe", "Reed", "Remy", "Ren", "Rhea", "Robin", "Roan", "Rosa", "Rowan", "Runa", "Sabe", "Saga", "Sam", "Selma", "Senna", "Silas", "Sol", "Sorrel", "Tabor", "Tansy", "Teo", "Thea", "Tilde", "Tobin", "Una", "Vada", "Vera", "Vigo", "Wade", "Wilma", "Wren", "Yara", "Yves", "Zelda", "Zia")
 appearance_variants = Dictionary[StringName, int]({
-&"body": 2,
-&"hair": 6,
-&"hair_color": 5,
-&"skin": 4
+&"accessory": 15,
+&"body": 3,
+&"clothes": 7,
+&"eye_color": 8,
+&"eyes": 9,
+&"hair": 16,
+&"hair_color": 12,
+&"mouth": 10,
+&"skin": 10
 })

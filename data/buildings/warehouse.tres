@@ -2,11 +2,9 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_qj2nf"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_7o37a"]
-[ext_resource type="Texture2D" path="res://assets/buildings/warehouse/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="Resource_8hlgv"]
 script = ExtResource("1_qj2nf")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 40
 })
@@ -14,51 +12,63 @@ construction_work_seconds = 90
 storage_bonus = Dictionary[StringName, int]({
 &"cloth": 100,
 &"fiber": 100,
-&"firewood": 100,
-&"food": 100,
-&"winter_clothes": 50,
-&"wood": 100
+&"fish": 100,
+&"fruit": 100,
+&"grain": 100,
+&"winter_clothes": 50
 })
+art_path = "res://assets/buildings/warehouse/level_1"
+door_point = Vector2(1.6, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_k1ra8"]
 script = ExtResource("1_qj2nf")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"wood": 100
+&"plank": 30,
+&"stone": 30
 })
 construction_work_seconds = 240
 storage_bonus = Dictionary[StringName, int]({
 &"cloth": 250,
 &"fiber": 250,
-&"firewood": 250,
-&"food": 250,
-&"winter_clothes": 125,
-&"wood": 250
+&"fish": 250,
+&"fruit": 250,
+&"grain": 250,
+&"winter_clothes": 125
 })
+art_path = "res://assets/buildings/warehouse/level_2"
+door_point = Vector2(1.6, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_mmb14"]
 script = ExtResource("1_qj2nf")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
-&"cloth": 30,
-&"wood": 180
+&"cloth": 15,
+&"iron": 20,
+&"plank": 80,
+&"stone": 60
 })
 construction_work_seconds = 420
 storage_bonus = Dictionary[StringName, int]({
 &"cloth": 500,
 &"fiber": 500,
-&"firewood": 500,
-&"food": 500,
-&"winter_clothes": 250,
-&"wood": 500
+&"fish": 500,
+&"fruit": 500,
+&"grain": 500,
+&"winter_clothes": 250
 })
+art_path = "res://assets/buildings/warehouse/level_3"
+door_point = Vector2(1.6, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_7o37a")
 id = &"warehouse"
 name_key = "building.warehouse"
 category = &"support"
-footprint = Vector2i(3, 3)
-max_count = 1
-is_demolishable = false
+footprint = Vector2i(4, 4)
+keeps_one = true
 levels = Array[ExtResource("1_qj2nf")]([SubResource("Resource_8hlgv"), SubResource("Resource_k1ra8"), SubResource("Resource_mmb14")])

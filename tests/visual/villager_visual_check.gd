@@ -120,7 +120,7 @@ func _tree(canopy: Color) -> ImageTexture:
 
 
 func _build_village() -> void:
-	for resource_id: StringName in [&"wood", &"food", &"firewood", &"cloth", &"fiber"]:
+	for resource_id: StringName in [&"wood", &"grain", &"firewood", &"cloth", &"fiber"]:
 		_simulation.state.amounts[resource_id] = _simulation.get_capacity(resource_id) * 3 / 4
 	for entry: Array in BUILDINGS:
 		var building := BuildingState.new()

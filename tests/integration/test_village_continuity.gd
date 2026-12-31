@@ -106,7 +106,7 @@ func test_workshop_stops_when_materials_run_out_offline() -> void:
 func test_automatic_farm_starts_with_food() -> void:
 	var simulation := new_simulation()
 	var farm := spawn(simulation, &"farm")
-	set_amount(simulation, &"food", 60)
+	set_amount(simulation, &"grain", 60)
 	set_amount(simulation, &"fiber", 40)
 	simulation.set_profession_count(&"farmer", 4)
 	assert_equal(farm.active_recipe_id, &"grow_grain", "food comes first when it is short")

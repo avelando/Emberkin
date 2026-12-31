@@ -18,15 +18,24 @@ var amounts: Dictionary[StringName, int] = {}
 var reserved: Dictionary[StringName, int] = {}
 var protected_stock: Dictionary[StringName, int] = {}
 var overflow_allowance: Dictionary[StringName, int] = {}
+var last_meal: Dictionary[StringName, int] = {}
 var villagers: Array[VillagerState] = []
 var buildings: Array[BuildingState] = []
 var trees: Array[TreeState] = []
+var spots: Array[SpotState] = []
 
 
 func find_villager(id: int) -> VillagerState:
 	for villager in villagers:
 		if villager.id == id:
 			return villager
+	return null
+
+
+func find_spot(id: int) -> SpotState:
+	for spot in spots:
+		if spot.id == id:
+			return spot
 	return null
 
 

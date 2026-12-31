@@ -3,7 +3,7 @@ extends RefCounted
 
 const MINUTE_MS := 60_000
 const SERIES_EVERY_MINUTES := 10
-const TRACKED: Array[StringName] = [&"food", &"wood", &"firewood", &"fiber", &"cloth", &"winter_clothes"]
+const TRACKED: Array[StringName] = [&"grain", &"fish", &"fruit", &"wood", &"firewood", &"fiber", &"cloth", &"winter_clothes", &"plank", &"stone", &"iron"]
 
 var milestones: Dictionary = {}
 var shortages: Dictionary = {}
@@ -45,14 +45,14 @@ func sample() -> void:
 		if building.block_reason != BuildingState.BlockReason.NONE:
 			var reason: String = BuildingState.BlockReason.keys()[building.block_reason]
 			blocked_minutes[reason] = blocked_minutes.get(reason, 0) + 1
-	_season["minimum_food"] = mini(_season["minimum_food"], _simulation.get_available(&"food"))
+	_season["minimum_food"] = mini(_season["minimum_food"], get_available_food())
 	_season["minimum_firewood"] = mini(_season["minimum_firewood"], _simulation.get_available(&"firewood"))
 	_season["maximum_hunger"] = maxi(_season["maximum_hunger"], state.hunger_permille)
 	_season["maximum_cold"] = maxi(_season["maximum_cold"], state.cold_permille)
 	_season["comfort_total"] += comfort
 	_season["minutes"] += 1
 	var score := state.hunger_permille + state.cold_permille + (1000 - comfort)
-	score += maxi(0, 100 - _simulation.get_amount(&"food") - _simulation.get_amount(&"wood"))
+	score += maxi(0, 100 - get_available_food() - _simulation.get_amount(&"wood"))
 	if score > worst_score:
 		worst_score = score
 		worst_minute = minutes
@@ -75,6 +75,13 @@ func finish() -> void:
 	_mark_progress(mini(_simulation.state.elapsed_ms, 60 * MINUTE_MS))
 
 
+func get_available_food() -> int:
+	var total := 0
+	for food_id in VillageActions.FOODS:
+		total += _simulation.get_available(food_id)
+	return total
+
+
 func _count_gatherers() -> int:
 	for building in _simulation.state.buildings:
 		if building.definition_id == &"campfire":
@@ -87,7 +94,7 @@ func _on_event(event: SimulationEvent) -> void:
 		SimulationEvent.Kind.RESOURCE_SHORTAGE:
 			var id := String(event.details["resource_id"])
 			shortages[id] = shortages.get(id, 0) + 1
-		SimulationEvent.Kind.CONSTRUCTION_COMPLETED:
+		SimulationEvent.Kind.CONSTRUCTION_COMPLETED, SimulationEvent.Kind.HOUSE_EVOLVED:
 			record_levels()
 			_mark_progress(event.at_ms)
 		SimulationEvent.Kind.VILLAGER_ARRIVED:
@@ -110,9 +117,9 @@ func _open_season() -> void:
 	_season = {
 		"year": _simulation.state.year,
 		"season": String(_simulation.get_season().id),
-		"start_food": _simulation.get_amount(&"food"),
+		"start_food": get_available_food(),
 		"start_firewood": _simulation.get_amount(&"firewood"),
-		"minimum_food": _simulation.get_available(&"food"),
+		"minimum_food": get_available_food(),
 		"minimum_firewood": _simulation.get_available(&"firewood"),
 		"maximum_hunger": 0,
 		"maximum_cold": 0,

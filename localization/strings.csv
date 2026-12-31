@@ -1,12 +1,24 @@
 keys,en,pt_BR
 resource.wood,Wood,Madeira
 resource.food,Food,Comida
+resource.grain,Grain,Cereal
+resource.fish,Fish,Peixe
+resource.fruit,Fruit,Fruta
+resource.plank,Planks,Tábuas
+resource.stone,Stone,Pedra
+resource.iron,Iron,Ferro
 resource.firewood,Firewood,Lenha
 resource.fiber,Fiber,Fibra
 resource.cloth,Cloth,Tecido
 resource.winter_clothes,Winter clothes,Roupas de inverno
 resource.wood.short,Wood,Madeira
 resource.food.short,Food,Comida
+resource.grain.short,Grain,Cereal
+resource.fish.short,Fish,Peixe
+resource.fruit.short,Fruit,Fruta
+resource.plank.short,Planks,Tábuas
+resource.stone.short,Stone,Pedra
+resource.iron.short,Iron,Ferro
 resource.firewood.short,Firewood,Lenha
 resource.fiber.short,Fiber,Fibra
 resource.cloth.short,Cloth,Tecido
@@ -15,6 +27,11 @@ profession.farmer,Farmer,Agricultor
 profession.lumberjack,Lumberjack,Lenhador
 profession.builder,Builder,Construtor
 profession.tailor,Tailor,Alfaiate
+profession.fisher,Fisher,Pescador
+profession.healer,Healer,Curandeiro
+profession.entertainer,Entertainer,Animador
+profession.carpenter,Carpenter,Carpinteiro
+profession.miner,Miner,Minerador
 profession.unassigned,No profession,Sem profissão
 building.campfire,Campfire,Fogueira
 building.warehouse,Warehouse,Armazém
@@ -23,6 +40,16 @@ building.farm,Farm,Plantação
 building.lumber_hut,Lumber hut,Cabana do lenhador
 building.builder_workshop,Builder's workshop,Oficina de construção
 building.textile_workshop,Textile workshop,Oficina têxtil
+building.orchard,Orchard,Pomar
+building.fishing_house,Fishing house,Casa de pesca
+building.healer_hut,Herb house,Casa de ervas
+building.bandstand,Bandstand,Coreto
+building.stockyard,Stockyard,Depósito de materiais
+building.sawmill,Sawmill,Serraria
+building.mine,Mine,Mina
+spot.branches,Fallen branches,Galhos caídos
+spot.loose_stone,Loose stones,Pedras soltas
+spot.ore_vein,Ore vein,Veio de minério
 recipe.automatic,Automatic,Automática
 recipe.gather_supplies,Gather supplies,Coletar suprimentos
 recipe.grow_grain,Grow grain,Cultivar grãos
@@ -31,6 +58,11 @@ recipe.fell_timber,Fell timber,Cortar árvores
 recipe.split_firewood,Split firewood,Rachar lenha
 recipe.weave_cloth,Weave cloth,Tecer pano
 recipe.sew_winter_clothes,Sew winter clothes,Costurar agasalhos
+recipe.grow_fruit,Grow fruit,Cultivar frutas
+recipe.catch_fish,Catch fish,Pescar
+recipe.saw_planks,Saw planks,Serrar tábuas
+recipe.quarry_stone,Quarry stone,Extrair pedra
+recipe.mine_iron,Mine iron,Extrair ferro
 season.spring,Spring,Primavera
 season.summer,Summer,Verão
 season.autumn,Autumn,Outono
@@ -43,16 +75,22 @@ command.out_of_bounds,That spot is outside the village.,Esse lugar fica fora da 
 command.overlaps_building,There is already a building here.,Já existe uma construção aqui.
 command.blocked_terrain,This ground cannot be built on.,Não dá para construir nesse terreno.
 command.blocked_terrain.camp,The camp needs this space.,O acampamento precisa desse espaço.
+command.blocked_terrain.gathering_spot,Keep this gathering spot clear.,Deixe esse ponto de coleta livre.
 command.max_count_reached,The village cannot have another one.,A vila não comporta outra construção dessas.
 command.max_level_reached,Already at the highest level.,Já está no nível máximo.
 command.requirement_not_met,A requirement is still missing.,Ainda falta um requisito.
 command.already_under_construction,Work is already in progress here.,Já há uma obra em andamento aqui.
 command.not_under_construction,There is no work to cancel here.,Não há obra para cancelar aqui.
 command.not_allowed,That is not possible right now.,Isso não é possível agora.
+command.not_allowed.automatic_evolution,Houses grow on their own when their needs are met.,As casas evoluem sozinhas quando as necessidades são atendidas.
 command.not_allowed.protected_building,The village cannot do without this building.,A vila não pode ficar sem esta construção.
 command.not_allowed.residents_without_shelter,Its residents would have nowhere to sleep.,Os moradores ficariam sem lugar para dormir.
 command.not_allowed.session_busy,"One moment, the village is still waking up.","Só um instante, a vila ainda está acordando."
 command.invalid_value,That value is not valid.,Esse valor não é válido.
+command.needs_water,This building must be next to water.,Esta construção precisa ficar ao lado da água.
+command.needs_mountain,This building must be next to the mountain.,Esta construção precisa ficar ao lado da montanha.
+command.spot_empty,Nothing to gather here yet.,Ainda não há o que coletar aqui.
+command.storage_full,There is no room left for this material.,Não há mais espaço para esse material.
 command.missing,Missing: {list},Faltam: {list}
 command.required,Requires: {list},Requer: {list}
 command.required_item,{name} level {level},{name} nível {level}
@@ -76,42 +114,22 @@ need.builders,A construction is waiting for builders.,Há uma obra esperando con
 need.storage,Storage full: {list},Estoque cheio: {list}
 need.season,{season} arrives in {time}.,{season} chega em {time}.
 need.none,Everyone is doing well.,Está tudo bem na vila.
-hud.population,Villagers: {total},Habitantes: {total}
-hud.population_detail,Idle: {idle} · Free: {unassigned},Parados: {idle} · Livres: {unassigned}
-hud.reserved,{amount} reserved,{amount} reservado
-hud.year,Year {year},Ano {year}
-hud.next_season,{season} in {time},{season} em {time}
 hud.preview.more_firewood,More firewood needed,Exigirá mais lenha
 hud.preview.less_firewood,Less firewood needed,Exigirá menos lenha
 hud.preview.same_firewood,Same firewood use,Mesmo gasto de lenha
 hud.preview.winter_clothes,Coats and more firewood,Agasalhos e mais lenha
 hud.build,Build,Construir
 hud.villagers,Villagers,Habitantes
-hud.works,Buildings,Construções
 hud.settings,Settings,Ajustes
 panel.close,Close,Fechar
-population.title,Villagers,Habitantes
-population.total,Total,Total
-population.unassigned,No profession,Sem profissão
-population.posts,Posts filled,Postos ocupados
-population.posts_value,{occupied} of {total},{occupied} de {total}
-population.housing,Beds in houses,Vagas em casas
-population.camping,At the camp,No acampamento
-population.without_clothes,Without coats,Sem agasalho
-population.profession_detail,Working: {active} · Idle: {idle} · Posts: {slots},Ativos: {active} · Parados: {idle} · Postos: {slots}
-population.hint,Villagers without a profession gather supplies at the campfire.,Quem não tem profissão coleta suprimentos na fogueira.
 build.title,Build,Construir
 build.action,Choose spot,Escolher lugar
 build.count,Built: {count},Na vila: {count}
-build.time,Work: {time},Obra: {time}
-build.ready,Ready to build,Pode ser construída
 placement.prompt,Choose a spot for: {name},Escolha um lugar para: {name}
 placement.cancel,Cancel,Cancelar
 placement.confirm,Build here,Construir aqui
 building.level,Level {level},Nível {level}
 building.level_new,Not built yet,Ainda não construída
-building.workers,Workers: {count} of {slots},Trabalhadores: {count} de {slots}
-building.builders,Builders: {count} of {slots},Construtores: {count} de {slots}
 building.production,Production,Produção
 building.producing,Making: {recipe},Produzindo: {recipe}
 building.idle_production,Nothing in production,Nada em produção
@@ -128,14 +146,6 @@ building.construction_upgrade,Upgrade to level {level},Melhoria para o nível {l
 building.construction_waiting,Waiting in the queue,Aguardando na fila
 building.cancel,Cancel work,Cancelar obra
 building.demolish,Demolish,Demolir
-effect.housing,Beds: {value},Vagas para morar: {value}
-effect.workers,Worker posts: {value},Postos de trabalho: {value}
-effect.productivity,Productivity: {value}%,Produtividade: {value}%
-effect.storage,Extra storage: {list},Estoque extra: {list}
-effect.firewood_saving,Saves {value}% of firewood,Economiza {value}% de lenha
-effect.concurrent,Extra simultaneous works: {value},Obras simultâneas extras: {value}
-effect.construction_speed,Building speed: +{value}%,Velocidade de obra: +{value}%
-works.title,Buildings,Construções
 works.queue,Construction queue,Fila de obras
 works.queue_empty,No works in progress.,Nenhuma obra em andamento.
 works.all,In the village,Na vila
@@ -143,12 +153,6 @@ works.open,Details,Detalhes
 works.active,Builders: {count},Construtores: {count}
 works.waiting,Waiting,Na fila
 works.no_builders,Waiting for builders,Esperando construtores
-resource.detail.amount,In stock,Em estoque
-resource.detail.capacity,Storage space,Espaço no estoque
-resource.detail.reserved,Reserved for works,Reservado para obras
-resource.detail.available,Free to use,Livre para uso
-resource.detail.protected,Protected stock,Estoque protegido
-resource.detail.protected_hint,"Production and works never use it. Eating and heating still can.","Produção e obras não usam essa reserva. Para comer e aquecer, ela vale."
 settings.title,Settings,Ajustes
 settings.language,Language,Idioma
 settings.language.en,English,English
@@ -186,10 +190,12 @@ problem.new_village,Start a new village,Começar uma nova vila
 problem.quit,Close the game,Fechar o jogo
 problem.confirm_new,Tap again to confirm,Toque de novo para confirmar
 toast.construction_completed,{name} is ready! Level {level}.,{name}: obra concluída! Nível {level}.
+toast.house_evolved,A household has grown! Level {level}.,Um lar cresceu! Nível {level}.
 toast.villager_arrived,{name} joined the village!,{name} chegou à vila!
 toast.season_changed,{season} has arrived. Year {year}.,{season} chegou. Ano {year}.
 toast.season_warning,{season} arrives in {time}. Get ready!,{season} chega em {time}. Prepare-se!
 toast.clothes_worn,Coats worn out this winter: {count},Agasalhos gastos neste inverno: {count}
+toast.collected,+{count} {name},+{count} {name}
 toast.storage_full,{name}: storage is full.,{name}: estoque cheio.
 toast.shortage,The village ran out of: {name},Acabou na vila: {name}
 toast.save_failed,The village could not be saved. We will try again.,Não foi possível salvar a vila. Vamos tentar de novo.
@@ -201,3 +207,196 @@ time.hours,{hours} h {minutes} min,{hours} h {minutes} min
 list.item,{name} {amount},{name} {amount}
 time.minutes_only,{minutes} min,{minutes} min
 time.hours_only,{hours} h,{hours} h
+info.resource.grain,Food from the farm. Villagers eat it at every meal.,Alimento da plantação. Os habitantes comem a cada refeição.
+info.resource.fish,Food from the fishing house. Grown households ask for it.,Alimento da casa de pesca. Lares que crescem pedem peixe.
+info.resource.fruit,Food from the orchard. The largest households ask for it.,Alimento do pomar. Os maiores lares pedem fruta.
+info.resource.meat,Food from the pasture.,Alimento do pasto.
+info.resource.hide,Makes coats that last longer.,Faz agasalhos que duram mais.
+info.resource.wood,Used to build and to split firewood.,Usada nas obras e para rachar lenha.
+info.resource.firewood,Keeps everyone warm when it is cold.,Aquece todos quando faz frio.
+info.resource.plank,Sawn wood for better buildings.,Madeira serrada para construções melhores.
+info.resource.stone,Used in stronger buildings.,Usada em construções mais firmes.
+info.resource.iron,Used in the highest levels.,Usado nos níveis mais altos.
+info.resource.fiber,"Flax from the farm, woven into cloth.","Linho da plantação, tecido em pano."
+info.resource.cloth,Used for coats and some buildings.,Usado em agasalhos e algumas obras.
+info.resource.winter_clothes,Each villager needs one for winter.,Cada habitante precisa de um no inverno.
+info.stock,Stored: {amount} of {capacity}.,Guardado: {amount} de {capacity}.
+info.stock.reserved,Stored: {amount} of {capacity}. Reserved for works: {reserved}.,Guardado: {amount} de {capacity}. Reservado para obras: {reserved}.
+info.food.title,Food,Comida
+info.food.hint,{amount} of {capacity} stored. {list}.,{amount} de {capacity} guardados. {list}.
+info.villagers.title,Villagers,Habitantes
+info.villagers.hint,{total} live here. Idle: {idle}. Without a profession: {unassigned}.,{total} moram aqui. Parados: {idle}. Sem profissão: {unassigned}.
+info.happiness.title,Happiness,Felicidade
+info.happiness.hint,The village is {value}% happy. Happy villagers work faster.,A vila está {value}% feliz. Quem está feliz trabalha mais rápido.
+info.season.title,{season} · Year {year},{season} · Ano {year}
+info.season.hint,{next} in {time}. {preview}.,{next} em {time}. {preview}.
+info.footprint.title,Size,Tamanho
+info.footprint.hint,The ground this building takes on the map.,O espaço que a construção ocupa no mapa.
+info.houses.title,Beds,Vagas
+info.houses.hint,Houses {value} villagers.,Abriga {value} habitantes.
+info.serves.health.title,Care,Cuidado
+info.serves.health.hint,Each worker cares for {value} villagers.,Cada trabalhador cuida de {value} habitantes.
+info.serves.fun.title,Fun,Diversão
+info.serves.fun.hint,Each worker entertains {value} villagers.,Cada trabalhador diverte {value} habitantes.
+info.stores.title,Storage,Estoque
+info.stores.hint,Adds room for: {list}.,Aumenta o espaço de: {list}.
+info.slots.title,Workers,Trabalhadores
+info.slots.hint,Up to {value} villagers work here.,Até {value} habitantes trabalham aqui.
+info.productivity.title,Productivity,Produtividade
+info.productivity.hint,Work here is {value}% faster.,O trabalho aqui é {value}% mais rápido.
+info.saving.title,Firewood saving,Economia de lenha
+info.saving.hint,The village burns {value}% less firewood.,A vila gasta {value}% menos lenha.
+info.concurrent.title,More works,Mais obras
+info.concurrent.hint,Simultaneous works: {value} more.,Obras ao mesmo tempo: {value} a mais.
+info.build_speed.title,Faster works,Obras rápidas
+info.build_speed.hint,Building is {value}% faster.,As obras andam {value}% mais rápido.
+info.work_time.title,Building time,Tempo de obra
+info.work_time.hint,{time} of work for one builder.,{time} de trabalho para um construtor.
+info.required.title,Needed first,Precisa antes
+info.required.hint,Build {name} at level {level} first.,Construa {name} no nível {level} antes.
+info.feeds_now.title,Feeding now,Alimenta agora
+info.feeds_now.hint,Feeds {value} villagers at the current pace.,Alimenta {value} habitantes no ritmo atual.
+info.feeds_full.title,With full staff,Com a equipe cheia
+info.feeds_full.hint,Feeds {value} villagers with every post filled.,Alimenta {value} habitantes com todas as vagas ocupadas.
+info.feeds_season.title,{season},{season}
+info.feeds_season.hint,"Feeds {value} villagers in this season, with full staff.","Alimenta {value} habitantes nesta estação, com a equipe cheia."
+info.share.title,Share of the food,Parte da comida
+info.share.hint,{value}% of the village food comes from here.,{value}% da comida da vila vem daqui.
+info.progress.title,Progress,Andamento
+info.progress.hint,The work is {value}% done.,A obra está {value}% pronta.
+info.builders.title,Builders,Construtores
+info.builders.hint,{count} of {slots} builders on this work.,{count} de {slots} construtores nesta obra.
+info.workers.title,Workers,Trabalhadores
+info.workers.hint,{count} of {slots} posts filled.,{count} de {slots} vagas ocupadas.
+info.residents.title,Residents,Moradores
+info.residents.hint,{count} of {capacity} beds taken.,{count} de {capacity} vagas ocupadas.
+info.next_capacity.title,Next level,Próximo nível
+info.next_capacity.hint,The house will hold {value} villagers.,A casa vai abrigar {value} habitantes.
+info.served.title,Served,Atendidos
+info.served.hint,{count} of {total} villagers are served.,{count} de {total} habitantes atendidos.
+info.capacity.title,Capacity now,Capacidade atual
+info.capacity.hint,Serves up to {value} villagers now.,Atende até {value} habitantes agora.
+info.capacity_full.title,With full staff,Com a equipe cheia
+info.capacity_full.hint,Would serve {value} with every post filled.,Atenderia {value} com todas as vagas ocupadas.
+info.service.title,{name},{name}
+info.service.hint,{count} of {total} villagers have it.,{count} de {total} habitantes têm acesso.
+info.active.title,Working,Ativos
+info.active.hint,Working right now: {value}.,Trabalhando agora: {value}.
+info.idle.title,Idle,Parados
+info.idle.hint,Have a profession but no post: {value}.,"Têm profissão, mas sem vaga: {value}."
+info.posts.title,Posts,Vagas
+info.posts.hint,Posts for this profession: {value}.,Vagas para essa profissão: {value}.
+info.unassigned.title,No profession,Sem profissão
+info.unassigned.hint,Free to take a profession: {value}.,Livres para receber profissão: {value}.
+info.posts_filled.title,Posts filled,Vagas ocupadas
+info.posts_filled.hint,{occupied_slots} of {total_slots} posts are filled.,{occupied_slots} de {total_slots} vagas ocupadas.
+info.beds.title,Beds,Moradias
+info.beds.hint,"{housed} live in houses, out of {housing_capacity} beds.","{housed} moram em casas, de {housing_capacity} vagas."
+info.camping.title,At the camp,No acampamento
+info.camping.hint,Sleeping by the campfire: {value}.,Dormindo junto à fogueira: {value}.
+info.without_clothes.title,Without coats,Sem agasalho
+info.without_clothes.hint,Still need winter clothes: {value}.,Ainda precisam de agasalho: {value}.
+info.comfort.title,Comfort,Conforto
+info.comfort.hint,Comfort is {value}%. Hunger and cold lower it.,O conforto está em {value}%. Fome e frio diminuem.
+info.fed.title,People fed,Pessoas alimentadas
+info.fed.hint,Production feeds {count} of {total} villagers.,A produção alimenta {count} de {total} habitantes.
+info.stock_minutes.title,Stock lasts,O estoque dura
+info.stock_minutes.hint,About {value} minutes of meals are stored.,Há comida guardada para cerca de {value} minutos.
+info.produced.title,Produced,Produzido
+info.produced.hint,{value} per meal.,{value} por refeição.
+info.eaten.title,Eaten,Consumido
+info.eaten.hint,{value} eaten at the last meal.,{value} comidos na última refeição.
+info.food_feeds.title,Feeds,Alimenta
+info.food_feeds.hint,Its production feeds {value} villagers.,A produção alimenta {value} habitantes.
+info.need.food,Residents must have this at their meal. {state},Os moradores precisam disso na refeição. {state}
+info.need.service.title,{name},{name}
+info.need.service.hint,The household needs this service. {state},O lar precisa desse serviço. {state}
+info.need.comfort.title,Comfort,Conforto
+info.need.comfort.hint,Needs at least {value}% comfort. {state},Precisa de pelo menos {value}% de conforto. {state}
+info.need.clothing.title,Coats,Agasalhos
+info.need.clothing.hint,{count} of {total} residents have coats. {state},{count} de {total} moradores têm agasalho. {state}
+info.need.occupancy.title,Full house,Casa cheia
+info.need.occupancy.hint,Only full houses grow: {count} of {total}. {state},Só casas lotadas crescem: {count} de {total}. {state}
+need_state.met,Met.,Atendido.
+need_state.unmet,Still missing.,Ainda falta.
+info.profession.farmer,"Grows grain, fruit and flax.","Cultiva cereal, fruta e linho."
+info.profession.lumberjack,Cuts trees and splits firewood.,Corta árvores e racha lenha.
+info.profession.builder,Raises and improves buildings.,Ergue e melhora construções.
+info.profession.tailor,Weaves cloth and sews coats.,Tece pano e costura agasalhos.
+info.profession.fisher,Catches fish by the water.,Pesca junto à água.
+info.profession.healer,Looks after health.,Cuida da saúde.
+info.profession.entertainer,Brings music and fun.,Traz música e diversão.
+info.profession.carpenter,Saws planks.,Serra tábuas.
+info.profession.miner,Digs stone and iron from the mountain.,Tira pedra e ferro da montanha.
+stat.makes,Makes,Produz
+category.housing,Housing,Moradia
+category.food,Food,Alimento
+category.materials,Materials,Materiais
+category.storage,Storage,Armazenagem
+category.services,Services,Serviços
+category.beauty,Beauty,Beleza
+category.roads,Roads,Estradas
+build.status.affordable,Ready,Pode fazer
+build.status.missing,Missing,Falta
+build.status.locked,Locked,Bloqueada
+build.status.built,Built,Já existe
+alert.food,Food,Comida
+alert.firewood,Firewood,Lenha
+alert.winter_clothes,Coats,Agasalhos
+alert.housing,Homes,Moradia
+alert.builders,Builders,Construtores
+alert.storage,Storage,Estoque
+alert.season,Season,Estação
+hud.roads,Roads,Estradas
+hud.village,Village,Vila
+action.go,Show me,Ver
+action.manage,Manage,Ajustar
+action.solve,Fix it,Resolver
+guide.farm,Build a farm to grow food.,Construa uma plantação para ter comida.
+guide.farmers,Give villagers the farmer profession.,Dê a profissão de agricultor a alguns habitantes.
+guide.builders,A work is waiting. Assign builders.,Há uma obra parada. Escolha construtores.
+guide.house,Build a house so villagers leave the camp.,Construa uma casa para tirar o povo do acampamento.
+guide.dismiss,Hide tips,Esconder dicas
+building.building_now,Work in progress.,Obra em andamento.
+building.feeding,Food,Alimentação
+building.workers_title,Workers,Trabalhadores
+household.title,Household,Lar
+household.needs,"To grow, the household needs:","Para crescer, o lar precisa de:"
+household.materials,Materials for the next level:,Materiais do próximo nível:
+household.maximum,This household is fully grown.,Este lar já cresceu tudo.
+household.waiting_materials,Waiting for materials.,Esperando materiais.
+household.growing,Growing.,Crescendo.
+household.paused,Paused until every need is met.,Parado até atender todas as necessidades.
+service.health,Health,Saúde
+service.fun,Fun,Diversão
+storage.warehouse,Warehouse: food and clothes,Armazém: comida e roupas
+storage.stockyard,Stockyard: materials,Depósito: materiais
+solve.disabled,Resume work below.,Retome o trabalho abaixo.
+solve.under_construction,Wait for the builders.,Espere os construtores.
+solve.no_workers,Assign villagers to this profession.,Coloque habitantes nessa profissão.
+solve.missing_inputs,Produce or collect the missing material.,Produza ou colete o material que falta.
+solve.storage_full,Use the material or make more room.,Gaste o material ou aumente o espaço.
+solve.no_mature_trees,Wait for the trees to grow back.,Espere as árvores crescerem.
+solve.out_of_season,It starts again next season.,Volta a produzir em outra estação.
+overview.title,Village,Vila
+overview.summary,Summary,Resumo
+overview.jobs,Jobs,Ofícios
+overview.food,Food,Comida
+overview.works,Works,Obras
+overview.needs,Needs attention,Precisa de atenção
+overview.services,Services,Serviços
+population.hint,Villagers without a profession gather supplies at the campfire.,Quem não tem profissão coleta suprimentos na fogueira.
+resource.detail.amount.title,In stock,Em estoque
+resource.detail.amount.hint,{value} stored.,{value} guardados.
+resource.detail.capacity.title,Room,Espaço
+resource.detail.capacity.hint,Holds up to {value}.,Cabem até {value}.
+resource.detail.reserved.title,Reserved,Reservado
+resource.detail.reserved.hint,{value} set aside for works.,{value} separados para obras.
+resource.detail.available.title,Free,Livre
+resource.detail.available.hint,{value} free to use.,{value} livres para uso.
+resource.detail.protected.title,Protected stock,Estoque protegido
+resource.detail.protected.hint,Production and works never use it. Eating and heating still can.,"Produção e obras não usam essa reserva. Para comer e aquecer, ela vale."
+settings.guide,Show the tips again,Mostrar as dicas de novo
+settings.motion.full,Animations: on,Animações: ligadas
+settings.motion.reduced,Animations: reduced,Animações: reduzidas
+info.profession_counts,"{about} Working: {active}. Idle: {idle}. Posts: {slots}.","{about} Ativos: {active}. Parados: {idle}. Vagas: {slots}."

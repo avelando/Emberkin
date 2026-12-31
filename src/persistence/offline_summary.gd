@@ -12,7 +12,7 @@ var storage_full_notices: Array[Dictionary] = []
 
 func record(event: SimulationEvent) -> void:
 	match event.kind:
-		SimulationEvent.Kind.CONSTRUCTION_COMPLETED:
+		SimulationEvent.Kind.CONSTRUCTION_COMPLETED, SimulationEvent.Kind.HOUSE_EVOLVED:
 			constructions_completed.append(_entry(event))
 		SimulationEvent.Kind.VILLAGER_ARRIVED:
 			arrivals.append(_entry(event))

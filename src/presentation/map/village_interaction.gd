@@ -40,6 +40,7 @@ func begin_placement(definition_id: StringName, validator: Callable) -> bool:
 	_ghost.footprint = definition.footprint
 	var level := definition.get_level(1)
 	_ghost.texture = level.texture if level != null else null
+	_ghost.layers = _map.get_placement_art(definition)
 	_ghost.art_offset = _map.building_art_offset
 	_ghost.art_scale = _map.art_scale
 	_map.add_child(_ghost)
@@ -155,11 +156,16 @@ func _on_tapped(world_position: Vector2) -> void:
 		var villager_depth := _map.get_villager_node(villager_id).position.y
 		if _map.get_building_view(building_id).position.y > villager_depth:
 			villager_id = VillageMap.NOTHING
+	_map.set_selected_building(building_id if villager_id == VillageMap.NOTHING else VillageMap.NOTHING)
 	if villager_id != VillageMap.NOTHING:
 		villager_selected.emit(villager_id)
 	elif building_id != VillageMap.NOTHING:
 		building_selected.emit(building_id)
 	else:
+		var spot_id := _map.find_spot_at(world_position)
+		if spot_id != VillageMap.NOTHING:
+			ground_tapped.emit(_map.get_spot_view(spot_id).cell)
+			return
 		ground_tapped.emit(GridProjection.screen_to_cell(world_position))
 
 

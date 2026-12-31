@@ -61,6 +61,12 @@ func illegal_positions() -> PackedStringArray:
 				solid[building.cell + Vector2i(x, y)] = str(building.definition_id)
 	for actor in actors():
 		var cell := actor.motor.cell()
+		if actor.visit != null:
+			var visited := simulation.state.find_building(actor.visit.building_id)
+			var footprint := catalog.get_building(visited.definition_id).footprint
+			if not Rect2i(visited.cell, footprint).grow(1).has_point(cell):
+				problems.append("villager %d visits %s from %s" % [actor.villager_id, visited.definition_id, cell])
+			continue
 		if not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell):
 			problems.append("villager %d is outside the map at %s" % [actor.villager_id, cell])
 		elif solid.has(cell):
@@ -86,7 +92,7 @@ func contradictions() -> PackedStringArray:
 			problems.append("villager %d holds a tool while not working" % villager.id)
 		if producing and task != null and task.is_leisure() and task.kind != VillagerTask.Kind.STAND:
 			problems.append("villager %d has a producing post but spends time on %s" % [villager.id, VillagerTask.Kind.keys()[task.kind]])
-		var expected_outfit: StringName = &"everyday"
+		var expected_outfit: StringName = director.appearance.clothes_of(villager.appearance, villager.id)
 		if villager.profession_id != &"":
 			expected_outfit = catalog.get_profession(villager.profession_id).outfit_id
 		if actor.visual.get_outfit() != expected_outfit:

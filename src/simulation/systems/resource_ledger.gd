@@ -26,6 +26,13 @@ func get_available(resource_id: StringName) -> int:
 	return get_amount(resource_id) - get_reserved(resource_id)
 
 
+func get_available_total(resource_ids: Array[StringName]) -> int:
+	var total := 0
+	for resource_id in resource_ids:
+		total += get_available(resource_id)
+	return total
+
+
 func get_spendable(resource_id: StringName, purpose: Purpose) -> int:
 	var spendable := get_available(resource_id)
 	if purpose != Purpose.SURVIVAL:
@@ -34,7 +41,7 @@ func get_spendable(resource_id: StringName, purpose: Purpose) -> int:
 
 
 func get_capacity(resource_id: StringName) -> int:
-	var definition := _context.catalog.get_resource(resource_id)
+	var definition := _context.get_resource(resource_id)
 	if definition == null:
 		return 0
 	var capacity := definition.base_capacity

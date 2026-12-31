@@ -1,8 +1,10 @@
 class_name SaveMigrations
 extends RefCounted
 
-const CURRENT_SCHEMA_VERSION := 1
+const CURRENT_SCHEMA_VERSION := 3
 const OLDEST_SCHEMA_VERSION := 1
+const CATALOG_PATH := "res://data/catalog.tres"
+const VERSION_TWO_PATH := "res://data/legacy/catalog_v2.tres"
 
 var target_version: int
 var _steps: Dictionary[int, Callable] = {}
@@ -10,6 +12,16 @@ var _steps: Dictionary[int, Callable] = {}
 
 func _init(migration_target_version: int = CURRENT_SCHEMA_VERSION) -> void:
 	target_version = migration_target_version
+
+
+static func current(catalog: GameCatalog = null) -> SaveMigrations:
+	var usable := catalog if catalog != null and catalog.balance != null else load(CATALOG_PATH) as GameCatalog
+	var migrations := SaveMigrations.new()
+	var households := HouseholdMigration.new(load(VERSION_TWO_PATH) as GameCatalog)
+	var island := IslandMigration.new(usable)
+	migrations.register(1, func(village: Dictionary) -> Variant: return households.apply(village))
+	migrations.register(2, func(village: Dictionary) -> Variant: return island.migrate(village))
+	return migrations
 
 
 func register(from_version: int, step: Callable) -> bool:

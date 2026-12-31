@@ -8,7 +8,7 @@ id = &"gather_supplies"
 name_key = "recipe.gather_supplies"
 outputs = Dictionary[StringName, int]({
 &"firewood": 2,
-&"food": 6,
+&"grain": 9,
 &"wood": 2
 })
 work_seconds = 240

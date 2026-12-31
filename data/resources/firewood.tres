@@ -7,6 +7,7 @@
 script = ExtResource("1_s6tvi")
 id = &"firewood"
 name_key = "resource.firewood"
+storage_id = &"stockyard"
 initial_amount = 40
 base_capacity = 100
 icon = ExtResource("icon")
