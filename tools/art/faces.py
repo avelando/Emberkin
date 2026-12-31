@@ -18,7 +18,7 @@ ROUND = ((-1.0, 0.0), (-0.74, -0.72), (0.0, -1.0), (0.74, -0.72), (1.0, 0.0), (0
 ALMOND = ((-1.06, 0.14), (-0.66, -0.7), (0.06, -1.0), (0.72, -0.72), (1.1, -0.18), (0.68, 0.7), (0.0, 1.0), (-0.66, 0.72))
 DROOPY = ((-0.98, -0.5), (-0.56, -1.0), (0.08, -0.86), (0.76, -0.34), (1.16, 0.38), (0.82, 0.84), (0.02, 1.0), (-0.8, 0.56))
 SHARP = ((-1.02, 0.1), (-0.76, -0.66), (-0.02, -0.98), (0.66, -0.84), (1.2, -0.5), (0.86, 0.46), (0.08, 1.0), (-0.68, 0.74))
-LEVEL = ((-1.08, -0.42), (-0.7, -0.74), (0.0, -0.8), (0.7, -0.74), (1.1, -0.42), (0.82, 0.64), (0.0, 1.0), (-0.82, 0.64))
+LEVEL = ((-1.06, -0.3), (-0.68, -0.86), (0.0, -1.0), (0.68, -0.86), (1.08, -0.3), (0.82, 0.66), (0.0, 1.0), (-0.82, 0.66))
 CALM = ((-1.02, -0.34), (-0.62, -0.92), (0.0, -1.0), (0.62, -0.92), (1.02, -0.34), (0.8, 0.66), (0.0, 1.0), (-0.8, 0.66))
 
 SHAPES = {
@@ -27,7 +27,7 @@ SHAPES = {
 	"almond": {"rx": 28, "top": 23, "bottom": 23, "outline": ALMOND, "lash": "tip", "lid": 6.5, "pupil": (0.34, 0.54), "glints": "classic"},
 	"droopy": {"rx": 26, "top": 29, "bottom": 27, "outline": DROOPY, "lash": "drop", "lid": 8.5, "pupil": (0.44, 0.42), "glints": "low"},
 	"sharp": {"rx": 24, "top": 26, "bottom": 25, "outline": SHARP, "lash": "wing", "lid": 7.5, "pupil": (0.26, 0.56), "glints": "single"},
-	"calm": {"rx": 28, "top": 28, "bottom": 27, "outline": LEVEL, "lash": "level", "lid": 8.5, "pupil": (0.4, 0.42), "glints": "calm"},
+	"calm": {"rx": 27, "top": 31, "bottom": 28, "outline": LEVEL, "lash": "level", "lid": 7, "pupil": (0.4, 0.42), "glints": "calm"},
 	"lashed": {"rx": 24, "top": 29, "bottom": 28, "outline": ROUND, "lash": "three", "lid": 6.5, "pupil": (0.4, 0.42), "glints": "classic", "ring": True},
 	"starry": {"rx": 26, "top": 32, "bottom": 30, "outline": ROUND, "lash": "flick", "lid": 6.5, "pupil": (0.38, 0.4), "glints": "star"},
 	"button": {"rx": 17, "top": 22, "bottom": 22, "outline": ROUND, "lash": "none", "lid": 5.5, "pupil": (0.62, 0.62), "glints": "single"},
@@ -148,8 +148,7 @@ def lid_line(svg, shape, sign):
 	elif kind == "drop":
 		svg.line([at(tip_u * 0.96, tip_v - 0.1), at(tip_u + 0.24, tip_v + 0.2)], FACE_INK, 7.5)
 	elif kind == "level":
-		svg.line([at(tip_u * 0.9, tip_v), at(tip_u + 0.34, tip_v - 0.04)], FACE_INK, 6.5)
-		svg.curve([at(-0.6, -1.14), at(0.0, -1.24), at(0.6, -1.14)], FACE_INK, 4)
+		svg.line([at(tip_u * 0.9, tip_v), at(tip_u + 0.3, tip_v - 0.14)], FACE_INK, 6)
 	elif kind == "three":
 		for u, v, du, dv in ((0.9, -0.46, 1.34, -0.68), (0.66, -0.8, 0.98, -1.18), (0.3, -0.96, 0.44, -1.4)):
 			svg.line([at(u, v), at(du, dv)], FACE_INK, 5.5)
