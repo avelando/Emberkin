@@ -39,6 +39,7 @@ const SCREE_COLUMNS := 3
 @export var ground_color := Color("e8efdc")
 @export var water_color := Color("6fa8c9")
 @export var tree_color := Color("3f7a55")
+@export var spot_color := Color("b59a6a")
 @export var building_color := Color("c98b5b")
 
 @export_group("Art placement")
@@ -72,6 +73,8 @@ var _mountain_tiles: Dictionary[Vector2i, MountainTile] = {}
 var _mountain_cells: Dictionary[Vector2i, bool] = {}
 var _joined_footprints: Array[Rect2i] = []
 var _river: RiverShape
+var _spot_views: Dictionary[int, SpotView] = {}
+var _spot_cells: Dictionary[Vector2i, int] = {}
 
 @onready var _ground: TileLayer = %Ground
 @onready var _river_water: RiverLayer = %River
@@ -145,6 +148,31 @@ func set_mountain_cells(cells: Array[Vector2i]) -> void:
 
 func get_mountain_tile(cell: Vector2i) -> MountainTile:
 	return _mountain_tiles.get(cell)
+
+
+func show_spots(spots: Array[Dictionary]) -> void:
+	var present: Dictionary[int, bool] = {}
+	_spot_cells.clear()
+	for spot in spots:
+		var id: int = spot["id"]
+		present[id] = true
+		_spot_cells[spot["cell"]] = id
+		_update_spot(spot)
+	for id: int in _spot_views.keys():
+		if not present.has(id):
+			_discard(_spot_views[id])
+			_spot_views.erase(id)
+
+
+func get_spot_view(spot_id: int) -> SpotView:
+	return _spot_views.get(spot_id)
+
+
+func find_spot_at(world_position: Vector2) -> int:
+	for id in _spot_views:
+		if _spot_views[id].contains_point(world_position):
+			return id
+	return NOTHING
 
 
 func sync(state: VillageState) -> void:
@@ -224,7 +252,7 @@ func is_cell_blocked(cell: Vector2i) -> bool:
 		return true
 	if _water_cells.has(cell) or _camp_cells.has(cell) or _mountain_cells.has(cell):
 		return true
-	return _tree_cells.has(cell) or _building_cells.has(cell)
+	return _tree_cells.has(cell) or _building_cells.has(cell) or _spot_cells.has(cell)
 
 
 func _raise_mountain() -> void:
@@ -287,6 +315,25 @@ func _grow_surroundings() -> void:
 			)
 		layer.set_foliage(_tint.foliage)
 		layer.set_snowy(_is_snowy)
+
+
+func _update_spot(spot: Dictionary) -> void:
+	var view: SpotView = _spot_views.get(spot["id"])
+	var is_new := view == null
+	if is_new:
+		view = SpotView.new()
+		view.spot_id = spot["id"]
+		view.fallback_color = spot_color
+		view.art_offset = building_art_offset
+		view.art_scale = art_scale
+		_spot_views[view.spot_id] = view
+	view.kind = spot["kind"]
+	view.state = SpotView.state_of(spot["amount"], spot["maximum"])
+	view.place(spot["cell"], Vector2i.ONE)
+	view.texture = SpotView.texture_of(view.kind, view.state, _is_snowy)
+	view.queue_redraw()
+	if is_new:
+		_entities.add_child(view)
 
 
 func _is_covered(cell: Vector2i) -> bool:
@@ -516,6 +563,10 @@ func _set_snowy(is_snowy: bool) -> void:
 	_foot_grass.set_atlas(scree)
 	for layer in _surroundings:
 		layer.set_snowy(is_snowy)
+	for id in _spot_views:
+		var spot_view := _spot_views[id]
+		spot_view.texture = SpotView.texture_of(spot_view.kind, spot_view.state, is_snowy)
+		spot_view.queue_redraw()
 
 
 func _snow_for(building: BuildingState) -> Texture2D:
