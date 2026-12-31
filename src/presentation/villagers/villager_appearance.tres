@@ -180,6 +180,42 @@ eye_styles = Array[StringName]([&"round", &"tall", &"almond", &"droopy", &"sharp
 mouth_styles = Array[StringName]([&"smile", &"cat", &"dot", &"parted", &"pout", &"smirk", &"grin", &"tongue", &"tooth", &"wavy"])
 accessories = Array[ExtResource("2")]([SubResource("accessory_round_glasses"), SubResource("accessory_flower_clip"), SubResource("accessory_bow"), SubResource("accessory_freckles"), SubResource("accessory_headband"), SubResource("accessory_neckerchief"), SubResource("accessory_flower_crown"), SubResource("accessory_earrings"), SubResource("accessory_beret"), SubResource("accessory_square_glasses"), SubResource("accessory_beads"), SubResource("accessory_sprig"), SubResource("accessory_bandage"), SubResource("accessory_hair_pins")])
 clothes = Array[StringName]([&"everyday", &"sweater", &"pinafore", &"vest", &"smock", &"stripes", &"cape"])
+winter_coats = Dictionary[StringName, Color]({
+&"everyday": Color(0.333, 0.380, 0.561, 1),
+&"farmer": Color(0.455, 0.682, 0.804, 1),
+&"lumberjack": Color(0.851, 0.376, 0.298, 1),
+&"builder": Color(1.000, 0.737, 0.329, 1),
+&"tailor": Color(0.933, 0.604, 0.635, 1),
+&"fisher": Color(0.310, 0.655, 0.627, 1),
+&"healer": Color(0.718, 0.827, 0.659, 1),
+&"entertainer": Color(0.659, 0.424, 0.659, 1),
+&"carpenter": Color(0.306, 0.541, 0.361, 1),
+&"miner": Color(0.486, 0.549, 0.643, 1)
+})
+winter_scarves = Dictionary[StringName, Color]({
+&"everyday": Color(0.957, 0.467, 0.247, 1),
+&"farmer": Color(1.000, 0.863, 0.541, 1),
+&"lumberjack": Color(0.310, 0.498, 0.659, 1),
+&"builder": Color(0.663, 0.439, 0.290, 1),
+&"tailor": Color(0.549, 0.796, 0.878, 1),
+&"fisher": Color(0.957, 0.773, 0.259, 1),
+&"healer": Color(1.000, 1.000, 1.000, 1),
+&"entertainer": Color(1.000, 0.737, 0.329, 1),
+&"carpenter": Color(0.914, 0.698, 0.247, 1),
+&"miner": Color(0.788, 0.376, 0.353, 1)
+})
+winter_hats = Dictionary[StringName, Color]({
+&"everyday": Color(0.957, 0.467, 0.247, 1),
+&"farmer": Color(0.910, 0.718, 0.361, 1),
+&"lumberjack": Color(0.851, 0.376, 0.298, 1),
+&"builder": Color(1.000, 0.737, 0.329, 1),
+&"tailor": Color(0.933, 0.604, 0.635, 1),
+&"fisher": Color(0.310, 0.655, 0.627, 1),
+&"healer": Color(0.718, 0.827, 0.659, 1),
+&"entertainer": Color(0.659, 0.424, 0.659, 1),
+&"carpenter": Color(0.306, 0.541, 0.361, 1),
+&"miner": Color(0.435, 0.502, 0.596, 1)
+})
 body_scales = PackedFloat32Array(1, 0.94, 1.04)
 expressions = Array[ExtResource("3")]([SubResource("expression_neutral"), SubResource("expression_closed"), SubResource("expression_happy"), SubResource("expression_sad"), SubResource("expression_tired"), SubResource("expression_hungry"), SubResource("expression_cold"), SubResource("expression_surprised"), SubResource("expression_sleeping"), SubResource("expression_effort")])
 default_outfit = &"everyday"

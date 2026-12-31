@@ -6,6 +6,7 @@ enum Facing { FRONT, BACK }
 const PARTS_ROOT: String = "res://assets/characters/"
 const DATA: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
 const CANVAS_WIDTH_UNITS: float = 384.0
+const WINTER_SHADER: Shader = preload("res://src/presentation/villagers/villager_winter.gdshader")
 const TOOL_SCALE: float = 1.0 / 2.64
 const UNIT: float = 0.25
 const CANVAS_ORIGIN: Vector2 = Vector2(-48.0, -120.0)
@@ -33,6 +34,8 @@ const WAVE_REACH: float = 4.0
 const CARRY_POSITION: Vector2 = Vector2(7.0, -25.0)
 const CARRY_POSITION_BACK: Vector2 = Vector2(16.0, -27.0)
 const CARRY_SIZE: float = 30.0
+
+static var _winter_material: ShaderMaterial
 
 var animation: StringName = &"idle"
 var playing: bool = true
@@ -276,6 +279,14 @@ func _set_part(sprite_name: StringName, path: String, tint: Color = Color.WHITE)
 		sprite.scale = Vector2.ONE * (UNIT * CANVAS_WIDTH_UNITS / part.full_size.x)
 
 
+func _set_winter_part(sprite_name: StringName, path: String, tint: Color) -> void:
+	if _winter_material == null:
+		_winter_material = ShaderMaterial.new()
+		_winter_material.shader = WINTER_SHADER
+	_sprites[sprite_name].material = _winter_material
+	_set_part(sprite_name, path, tint)
+
+
 func _refresh() -> void:
 	var view := "front" if _facing == Facing.FRONT else "back"
 	var outfit_path := "outfits/%s/%s/" % [_outfit, view]
@@ -284,13 +295,18 @@ func _refresh() -> void:
 		_set_part(StringName(limb + "_skin"), "%s/%s" % [view, limb], _look.skin)
 		_set_part(StringName(limb + "_outfit"), outfit_path + limb)
 	for limb: String in ["arm_near", "arm_far"]:
-		_set_part(StringName(limb + "_winter"), winter_path + limb if _winter else "")
+		_set_winter_part(StringName(limb + "_winter"), winter_path + limb if _winter else "", DATA.winter_coat_of(_outfit))
 	_set_part(&"torso_skin", "%s/torso" % view, _look.skin)
 	_set_part(&"torso_outfit", outfit_path + "torso")
-	_set_part(&"torso_winter", winter_path + "torso" if _winter else "")
-	_set_part(&"scarf", winter_path + "scarf" if _winter else "")
+	_set_winter_part(&"torso_winter", winter_path + "torso" if _winter else "", DATA.winter_coat_of(_outfit))
+	_set_winter_part(&"scarf", winter_path + "scarf" if _winter else "", DATA.winter_scarf_of(_outfit))
 	_set_part(&"head_skin", "%s/head" % view, _look.skin)
-	_set_part(&"hat", _hat_path(outfit_path, winter_path))
+	var hat_path := _hat_path(outfit_path, winter_path)
+	if hat_path == winter_path + "hat":
+		_set_winter_part(&"hat", hat_path, DATA.winter_hat_of(_outfit))
+	else:
+		_sprites[&"hat"].material = null
+		_set_part(&"hat", hat_path)
 	_is_hatted = _sprites[&"hat"].texture != null
 	_set_hair(view)
 	_set_accessory(view)

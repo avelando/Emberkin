@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_output)
-	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability"]:
+	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes"]:
 		if _only.is_empty() or _only.has(sheet):
 			await call("_sheet_" + sheet)
 	get_tree().quit()
@@ -168,30 +168,35 @@ func _sheet_accessories() -> void:
 
 
 func _sheet_professions() -> void:
-	var size := Vector2i(250 * PROFESSIONS.size() + 40, 1760)
+	var size := Vector2i(250 * PROFESSIONS.size() + 40, 1860)
 	var root := _page(size)
 	for column in PROFESSIONS.size():
 		_label(root, PROFESSIONS[column][0], Vector2(70 + column * 250, 8))
-		for row in 4:
-			var values := [(column + row) % DATA.skin_tones.size(), [0, 1, 8, 5, 3, 12, 6, 13, 9][column], column + 2, column, column, column]
+		for row in 5:
+			var values := [column % DATA.skin_tones.size(), [0, 1, 8, 5, 3, 12, 6, 13, 9, 4, 2, 11, 14][column], column + 2, column % 9, column % 8, column % 10]
 			var visual := _add(root, values, Vector2(140 + column * 250, 300 + row * 280), 2.3, PROFESSIONS[column][0])
-			visual.set_winter_layer(row == 2)
-			visual.set_facing(VillagerVisual.Facing.BACK if row == 1 else VillagerVisual.Facing.FRONT)
-			if row == 3:
+			visual.set_winter_layer(row >= 2)
+			visual.set_facing(VillagerVisual.Facing.BACK if row == 1 or row == 3 else VillagerVisual.Facing.FRONT)
+			if row == 4:
+				visual.set_winter_layer(false)
 				visual.set_tool(PROFESSIONS[column][1])
 				visual.pose(&"work", VillagerVisual.WORK_PERIOD * 0.4)
-	for index in DATA.clothes.size():
-		_add(root, [index, index, index, index, index, index], Vector2(140 + index * 250, 1420), 2.3, DATA.clothes[index])
-		_label(root, DATA.clothes[index], Vector2(90 + index * 250, 1440))
-	_label(root, "game size at zoom 0.75 and 1.0, summer then winter: carpenter, miner, builder, lumberjack", Vector2(20, 1490), 24)
-	var rivals: Array[StringName] = [&"carpenter", &"miner", &"builder", &"lumberjack"]
-	for index in rivals.size():
-		for winter in 2:
-			for zoomed in 2:
-				var at := Vector2(100 + index * 90 + winter * 420 + zoomed * 900, 1680)
-				var small := _add(root, [3, 0, 0, 0, 0, 0], at, [0.75, 1.0][zoomed], rivals[index])
-				small.set_winter_layer(winter == 1)
+		for zoomed in 2:
+			var small := _add(root, [3, 0, 0, 0, 0, 0], Vector2(100 + column * 250 + zoomed * 90, 1710), [0.75, 1.0][zoomed], PROFESSIONS[column][0])
+			small.set_winter_layer(true)
+			_add(root, [3, 0, 0, 0, 0, 0], Vector2(100 + column * 250 + zoomed * 90, 1820), [0.75, 1.0][zoomed], PROFESSIONS[column][0])
 	await _capture(root, size, "professions.png")
+
+
+func _sheet_clothes() -> void:
+	var size := Vector2i(250 * DATA.clothes.size() + 40, 620)
+	var root := _page(size)
+	for index in DATA.clothes.size():
+		for row in 2:
+			var visual := _add(root, [index, index, index, index, index, index], Vector2(140 + index * 250, 290 + row * 280), 2.3, DATA.clothes[index])
+			visual.set_winter_layer(row == 1)
+		_label(root, DATA.clothes[index], Vector2(90 + index * 250, 8))
+	await _capture(root, size, "clothes.png")
 
 
 func _sheet_expressions() -> void:

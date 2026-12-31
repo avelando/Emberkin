@@ -161,6 +161,16 @@ func test_face_accents_appear_only_where_the_skin_needs_them() -> void:
 	assert_true(DATA.lid_accent_of(darkest).get_luminance() > darkest.get_luminance(), "lid accent is lighter")
 
 
+func test_each_profession_wears_its_own_winter_colours_and_summer_headwear() -> void:
+	var seen: Array[Color] = []
+	for outfit in PROFESSION_OUTFITS:
+		assert_true(DATA.winter_coats.has(outfit) and DATA.winter_scarves.has(outfit) and DATA.winter_hats.has(outfit), "winter %s" % outfit)
+		assert_true(not seen.has(DATA.winter_coat_of(outfit)), "coat of %s is unique" % outfit)
+		seen.append(DATA.winter_coat_of(outfit))
+		if outfit != &"tailor":
+			assert_true(ResourceLoader.exists(ART + "outfits/%s/front/hat.svg" % outfit), "hat %s" % outfit)
+
+
 func test_no_character_art_reaches_the_canvas_edge() -> void:
 	var paths := _art_paths(ART)
 	var clipped: PackedStringArray = []

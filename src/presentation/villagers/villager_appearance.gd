@@ -20,6 +20,9 @@ const CLOTHES := &"clothes"
 @export var mouth_styles: Array[StringName] = []
 @export var accessories: Array[VillagerAccessory] = []
 @export var clothes: Array[StringName] = []
+@export var winter_coats: Dictionary[StringName, Color] = {}
+@export var winter_scarves: Dictionary[StringName, Color] = {}
+@export var winter_hats: Dictionary[StringName, Color] = {}
 @export var body_scales: PackedFloat32Array = []
 
 @export_group("Rules")
@@ -112,6 +115,18 @@ func lid_accent_of(skin: Color) -> Color:
 
 func _accent_strength(skin: Color) -> float:
 	return clampf(inverse_lerp(accent_fade_from, accent_full_at, skin.get_luminance()), 0.0, 1.0)
+
+
+func winter_coat_of(outfit: StringName) -> Color:
+	return winter_coats.get(outfit, winter_coats.get(default_outfit, Color.WHITE))
+
+
+func winter_scarf_of(outfit: StringName) -> Color:
+	return winter_scarves.get(outfit, winter_scarves.get(default_outfit, Color.WHITE))
+
+
+func winter_hat_of(outfit: StringName) -> Color:
+	return winter_hats.get(outfit, winter_hats.get(default_outfit, Color.WHITE))
 
 
 func body_scale_of(appearance: Dictionary[StringName, int], seed_value: int = 0) -> float:
