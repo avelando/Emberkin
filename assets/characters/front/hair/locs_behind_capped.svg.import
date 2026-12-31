@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dublybgm0uj36"
-path="res://.godot/imported/pixie_top.svg-3d9c597951c40ff93e88a94134fb9bad.ctex"
+uid="uid://bgcv5uggh6qg"
+path="res://.godot/imported/locs_behind_capped.svg-f3613805913131cceb0221dabba780e9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/back/hair/pixie_top.svg"
-dest_files=["res://.godot/imported/pixie_top.svg-3d9c597951c40ff93e88a94134fb9bad.ctex"]
+source_file="res://assets/characters/front/hair/locs_behind_capped.svg"
+dest_files=["res://.godot/imported/locs_behind_capped.svg-f3613805913131cceb0221dabba780e9.ctex"]
 
 [params]
 

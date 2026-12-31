@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcrk1b7k47xlm"
-path="res://.godot/imported/coils_behind.svg-89c7c56e5c3c768ff5e58a8664febb9f.ctex"
+uid="uid://baye5akoyshl2"
+path="res://.godot/imported/plait_front_capped.svg-cec64ded2c8b574e1a1ccec0c6be7981.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/characters/front/hair/coils_behind.svg"
-dest_files=["res://.godot/imported/coils_behind.svg-89c7c56e5c3c768ff5e58a8664febb9f.ctex"]
+source_file="res://assets/characters/front/hair/plait_front_capped.svg"
+dest_files=["res://.godot/imported/plait_front_capped.svg-cec64ded2c8b574e1a1ccec0c6be7981.ctex"]
 
 [params]
 
