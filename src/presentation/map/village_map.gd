@@ -178,6 +178,7 @@ func _show_coast(sea: Dictionary[Vector2i, bool], sand: Dictionary[Vector2i, boo
 	_beach_grass.show_river(shore, shore_fringe_texture)
 	var open_water := RiverShape.new(sea)
 	_surf.bounds = Rect2(Vector2.ZERO, catalog.map.size).grow(surround_cells - 1)
+	_beach_grass.bounds = _surf.bounds
 	_sea.show_river(open_water, sea_texture, null, sea_color)
 	_surf.show_river(open_water, surf_texture)
 
