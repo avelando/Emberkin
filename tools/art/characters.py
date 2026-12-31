@@ -12,7 +12,7 @@ HIP_Y = -66
 NECK_Y = -168
 
 
-ART_SCALE = 0.75
+ART_SCALE = 0.625
 
 
 def canvas(scale=ART_SCALE):

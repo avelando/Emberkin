@@ -34,7 +34,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_output)
-	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes"]:
+	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes", &"max_zoom"]:
 		if _only.is_empty() or _only.has(sheet):
 			await call("_sheet_" + sheet)
 	get_tree().quit()
@@ -329,3 +329,13 @@ func _sheet_readability() -> void:
 	for row in rows.size():
 		_label(root, rows[row][0], Vector2(8, 120 + row * cell.y), 16)
 	await _capture(root, size, "readability.png")
+
+
+func _sheet_max_zoom() -> void:
+	var size := Vector2i(1500, 480)
+	var root := _page(size, GRASS)
+	for index in 5:
+		var values := [index * 2, [1, 5, 8, 11, 13][index], index + 3, index, index, index, [0, 1, 6, 10, 0][index]]
+		var visual := _add(root, values, Vector2(150 + index * 300, 440), 3.0, PROFESSIONS[index + 1][0] if index % 2 == 1 else &"")
+		visual.set_winter_layer(index == 3)
+	await _capture(root, size, "max_zoom.png")

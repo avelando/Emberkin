@@ -171,6 +171,16 @@ func test_each_profession_wears_its_own_winter_colours_and_summer_headwear() -> 
 			assert_true(ResourceLoader.exists(ART + "outfits/%s/front/hat.svg" % outfit), "hat %s" % outfit)
 
 
+func test_hats_cut_the_hair_instead_of_loading_more_art() -> void:
+	_visual = VISUAL_SCENE.instantiate() as VillagerVisual
+	_visual.set_look(DATA.look_of({&"hair": 3}))
+	var bare := _visual.get_part_texture(&"hair_front")
+	_visual.set_outfit(&"farmer")
+	assert_true(_visual.is_hat_shown(), "hat")
+	assert_equal(_visual.get_part_texture(&"hair_front"), bare, "one hair texture")
+	assert_equal(bare.get_image().get_format(), Image.FORMAT_LA8, "hair is stored as luminance")
+
+
 func test_no_character_art_reaches_the_canvas_edge() -> void:
 	var paths := _art_paths(ART)
 	var clipped: PackedStringArray = []

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="288" height="384" viewBox="-192 -480 384 512">
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="320" viewBox="-192 -480 384 512">
 <defs><clipPath id="c1"><path d="M152 -334 C160 -434 92 -470 -4 -470 C-100 -470 -168 -434 -156 -334 Q-2 -370 152 -334 Z"/></clipPath></defs>
 <path d="M152 -334 C160 -434 92 -470 -4 -470 C-100 -470 -168 -434 -156 -334 Q-2 -370 152 -334 Z" fill="#6F8098"/>
 <g clip-path="url(#c1)">
