@@ -155,3 +155,33 @@ func test_the_farm_front_fence_stands_before_the_field() -> void:
 	assert_true(parts.size() >= 8, "repeated panels")
 	for part in parts:
 		assert_true(part.is_front, "in front of villagers")
+
+
+func test_every_drawn_level_has_layers_a_door_and_its_places() -> void:
+	var places := {
+		"house": [3, [4, 6, 8, 10]], "campfire": [3, [4, 5, 6]], "fishing_house": [3, [3, 4, 5]],
+		"warehouse": [4, [0, 0, 0]], "stockyard": [4, [0, 0, 0]], "lumber_hut": [4, [3, 4, 5]],
+		"sawmill": [4, [2, 3, 4]], "mine": [4, [2, 3, 4]], "builder_workshop": [4, [3, 4, 5]],
+		"orchard": [6, [4, 5, 6]],
+	}
+	var interiors: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BuildingArt.DATA_PATH))
+	for id: String in places:
+		var footprint := Vector2i(places[id][0], places[id][0])
+		var counts: Array = places[id][1]
+		for index in counts.size():
+			var number := index + 1
+			var label := "%s %d" % [id, number]
+			var art := BuildingArt.layers_of(BuildingLevelDefinition.new(), StringName(id), number, footprint, "")
+			assert_true(art != null, label + " has layers")
+			var entry: Dictionary = interiors[id][str(number)]
+			var key := "rest_points" if id == "house" else "work_points"
+			var listed: Array = entry.get(key, [])
+			assert_equal(listed.size(), counts[index], label + " " + key)
+			assert_true(entry.has("door_point"), label + " door")
+
+
+func test_an_upgrade_uses_its_own_layers_even_with_an_older_texture() -> void:
+	var level := BuildingLevelDefinition.new()
+	level.texture = load(HOUSE + ".svg")
+	var base := BuildingArt.base_path(level, &"house", 2)
+	assert_equal(base, BuildingArt.LEVEL_PATH % ["house", 2], "level 2 layers")

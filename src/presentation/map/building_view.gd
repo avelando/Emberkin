@@ -143,7 +143,7 @@ func get_art_rect() -> Rect2:
 	var reference := _back_texture if _back_texture != null else _front_texture
 	if reference == null:
 		return super()
-	var size := reference.get_size() / BuildingArt.layer_scale(footprint)
+	var size := reference.get_size() / BuildingArt.LAYER_SCALE
 	var bottom_centre := DepthOrder.art_origin(footprint) + art_offset
 	return Rect2(bottom_centre - Vector2(size.x / 2.0, size.y), size)
 
@@ -157,7 +157,7 @@ func contains_point(world_position: Vector2) -> bool:
 	var rect := get_art_rect()
 	if _front_texture == null or not rect.has_point(local):
 		return false
-	return _is_opaque_in(_front_texture, Vector2i((local - rect.position) * BuildingArt.layer_scale(footprint)))
+	return _is_opaque_in(_front_texture, Vector2i((local - rect.position) * BuildingArt.LAYER_SCALE))
 
 
 func _add_strips(layer: Texture2D, rect: Rect2, is_front: bool) -> Array[Sprite2D]:

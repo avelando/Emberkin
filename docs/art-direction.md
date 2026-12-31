@@ -90,13 +90,17 @@ Fora do mapa o chão continua por `VillageMap.surround_cells` células, com árv
 
 ## Camadas e interiores
 
-Cada nível tem `level_<n>_back.svg` (piso, paredes de trás, móveis) e `level_<n>_front.svg` (fachada e telhado), na mesma tela e âncora (1,5x em 3x3, 1,25x nos maiores). A frente fica quase transparente quando o prédio é selecionado ou a câmera passa de `reveal_zoom`. Portas têm 98 px de altura e paredes 116 px, pensadas para moradores em escala 0,7.
+Cada nível tem `level_<n>_back.svg` (piso, paredes de trás, móveis) e `level_<n>_front.svg` (fachada e telhado), na mesma tela e âncora (1,25x). A frente fica quase transparente quando o prédio é selecionado ou a câmera passa de `reveal_zoom`. Portas têm 98 px de altura e paredes 116 px, pensadas para moradores em escala 0,7.
 
 `assets/buildings/interiors.json` é gerado junto com a arte: `front_rect`, `door_point`, `work_points` e `rest_points` em coordenadas da área ocupada (x e y a partir da célula do prédio). Cada ponto de descanso indica o travesseiro, a altura (`height`) e o lado dos pés (`feet`).
 
-Campos opcionais lidos quando existem: `art_path` no nível (caminho sem sufixo, por exemplo `res://assets/buildings/house/level_1`). Sem ele, vale o caminho da textura atual. Um prédio sem camadas, ou com área diferente da arte, continua desenhado pela textura única.
+Campos opcionais lidos quando existem: `art_path` no nível (caminho sem sufixo, por exemplo `res://assets/buildings/house/level_1`). Sem ele, valem as camadas de `assets/buildings/<id>/level_<n>`, se existirem, e depois o caminho da textura atual. Um prédio sem camadas, ou com área diferente da arte, continua desenhado pela textura única.
 
 A fazenda troca a camada de trás conforme a estação (`_spring`, `_summer`, outono sem sufixo, `_winter`).
+
+## Níveis
+
+Cada nível muda a silhueta, não só o material. Casa (4, 6, 8 e 10 lugares para dormir): varanda no 2, dois andares no 3, torre no 4. Oficinas e depósitos 4x4: o telhado sobe a cada nível e ganham água-furtada, guindaste, chaminé ou torre. A mina ganha um cavalete mais alto, a casa de pesca uma torre, a fogueira um toldo e depois um pavilhão, e o pomar enfeita a casa de colheita. Desenhos em `tools/art/holdings.py`.
 
 ## Cercas e chão
 
@@ -119,7 +123,7 @@ Mar e praia vêm dos campos opcionais `sea_cells` e `beach_cells` do mapa, ou de
 Orçamento para `assets/buildings` e `assets/world` carregados ao mesmo tempo: 96 MB, contados como o contador de memória de vídeo do motor, que acrescenta um terço aos pixels mesmo sem mipmaps. `tests/unit/test_texture_budget.gd` cobra o orçamento.
 
 - Camadas, paredes e peças de obra são recortadas pelo conteúdo. `assets/crops.json` guarda o deslocamento e o tamanho da tela inteira, e o jogo remonta a tela com `AtlasTexture`.
-- 3x3 é desenhado a 1,5x; 4x4 e 6x6 a 1,25x.
+- Todas as camadas são desenhadas a 1,25x.
 - Lote, fundação, estrutura e andaime são montados com peças de uma célula em `assets/world/stage`, iguais para todos os tamanhos.
 - Só o nível em uso é carregado, desde que os dados não referenciem a textura do nível.
 

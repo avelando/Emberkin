@@ -12,9 +12,9 @@ from homestead import (
 )
 from kit import block, walls, stone_base, crate, lantern, post, plank_stack, stone_stack, ROOFS
 
-LAYER_SCALES = {3: 1.5, 4: 1.25, 6: 1.25}
+LAYER_SCALE = 1.25
 DOOR_HEIGHT = 98
-HEIGHTS = {3: 420, 4: 472, 6: 580}
+HEIGHTS = {3: 640, 4: 720, 6: 720}
 WALL = 116
 FLOOR_WOOD = "#C6935F"
 BLANKETS = ("#C8505A", "#4F93A0", "#8E6BA8", "#D99A3E")
@@ -25,7 +25,7 @@ records = {}
 
 
 def canvas(size, winter):
-	svg = Building(size, HEIGHTS[size], LAYER_SCALES[size])
+	svg = Building(size, HEIGHTS[size], LAYER_SCALE)
 	svg.winter = winter
 	return svg
 
@@ -462,5 +462,8 @@ def build_interiors():
 	record("textile_workshop", 1, 4, TEXTILE_ROOF, (1.9, 0.3), work=(
 		(2.85, 2.8), (1.3, 2.8), (1.5, 1.15), (2.8, 0.95),
 	))
+
+
+def write_data():
 	target = ASSETS / "buildings" / "interiors.json"
 	target.write_text(json.dumps(records, indent="\t") + "\n", encoding="utf-8", newline="\n")

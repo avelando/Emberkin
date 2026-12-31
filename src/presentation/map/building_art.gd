@@ -1,9 +1,7 @@
 class_name BuildingArt
 extends RefCounted
 
-const SMALL_LAYER_SCALE := 1.5
-const LARGE_LAYER_SCALE := 1.25
-const LARGEST_SMALL_FOOTPRINT := 3
+const LAYER_SCALE := 1.25
 const PART_SCALE := 1.5
 const MARGIN := 8.0
 const DATA_PATH := "res://assets/buildings/interiors.json"
@@ -47,8 +45,9 @@ static func base_path(
 	var declared: Variant = level.get(&"art_path")
 	if declared is String and not declared.is_empty():
 		return declared
-	if level.texture == null:
-		return LEVEL_PATH % [building_id, number]
+	var own := LEVEL_PATH % [building_id, number]
+	if level.texture == null or ResourceLoader.exists(own + "_back.svg"):
+		return own
 	if level.texture.resource_path.is_empty():
 		return ""
 	return level.texture.resource_path.get_basename()
@@ -89,10 +88,6 @@ static func texture_at(path: String) -> Texture2D:
 	return whole
 
 
-static func layer_scale(footprint: Vector2i) -> float:
-	return SMALL_LAYER_SCALE if footprint.x <= LARGEST_SMALL_FOOTPRINT else LARGE_LAYER_SCALE
-
-
 static func logical_width(footprint: Vector2i) -> float:
 	return (footprint.x + footprint.y) * GridProjection.HALF_TILE.x + MARGIN * 2.0
 
@@ -129,7 +124,7 @@ static func _fitting(path: String, suffix: String, footprint: Vector2i) -> Textu
 		if not ResourceLoader.exists(full):
 			continue
 		var texture := texture_at(full)
-		if is_equal_approx(texture.get_width(), logical_width(footprint) * layer_scale(footprint)):
+		if is_equal_approx(texture.get_width(), logical_width(footprint) * LAYER_SCALE):
 			return texture
 		return null
 	return null

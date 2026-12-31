@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="320" viewBox="-156 -340 312 256">
+<path d="M48.64 -96 L0 -212" fill="none" stroke="#5B3B3A" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M48.64 -96 L0 -212" fill="none" stroke="#A56A43" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-48.64 -96 L0 -212" fill="none" stroke="#5B3B3A" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-48.64 -96 L0 -212" fill="none" stroke="#A56A43" stroke-width="4.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -212 L0 -166" fill="none" stroke="#5E5562" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-18.0 -164.0 Q-21.0 -139.0 0.0 -138.0 Q21.0 -139.0 18.0 -164.0 Z" fill="#5B3B3A" stroke="#5B3B3A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" transform="translate(0.9 1.4)"/>
+<path d="M-18.0 -164.0 Q-21.0 -139.0 0.0 -138.0 Q21.0 -139.0 18.0 -164.0 Z" fill="#5E5562" stroke="#5B3B3A" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-18 -164 A18 6 0 1 0 18 -164 A18 6 0 1 0 -18 -164 Z" fill="#5B3B3A" stroke="#5B3B3A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" transform="translate(0.9 1.4)"/>
+<path d="M-18 -164 A18 6 0 1 0 18 -164 A18 6 0 1 0 -18 -164 Z" fill="#E8A45A" stroke="#5B3B3A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-5.76 -176 L0 -173.12 L0 -297.12 L-5.76 -300 Z" fill="#AA734D" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -173.12 L5.76 -176 L5.76 -300 L0 -297.12 Z" fill="#8B593F" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 -297.12 L-5.76 -300 L0 -302.88 L5.76 -300 Z" fill="#C09574" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-149.76 -104 L-144 -101.12 L-144 -225.12 L-149.76 -228 Z" fill="#AA734D" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-144 -101.12 L-138.24 -104 L-138.24 -228 L-144 -225.12 Z" fill="#8B593F" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-144 -225.12 L-149.76 -228 L-144 -230.88 L-138.24 -228 Z" fill="#C09574" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M138.24 -104 L144 -101.12 L144 -225.12 L138.24 -228 Z" fill="#AA734D" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M144 -101.12 L149.76 -104 L149.76 -228 L144 -225.12 Z" fill="#8B593F" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M144 -225.12 L138.24 -228 L144 -230.88 L149.76 -228 Z" fill="#C09574" stroke="#4A2A2C" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-144 -228 L0 -334 L144 -228 L0 -239.6 Z" fill="#86303B" stroke="#86303B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" transform="translate(0.9 1.4)"/>
+<path d="M-144 -228 L0 -334 L144 -228 L0 -239.6 Z" fill="#C8505A" stroke="#86303B" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-108 -254.5 L36 -236.7" fill="none" stroke="#FFF0CF" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-72 -281 L72 -233.8" fill="none" stroke="#FFF0CF" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-36 -307.5 L108 -230.9" fill="none" stroke="#FFF0CF" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-44 -310 C-44.37 -313.87 -34.83 -323.07 -24.2 -326 C-13.57 -328.93 8.43 -330 19.8 -327.6 C31.17 -325.2 45.1 -316 44 -311.6 C42.9 -307.2 24.2 -302.67 13.2 -301.2 C2.2 -299.73 -12.47 -301.33 -22 -302.8 C-31.53 -304.27 -43.63 -306.13 -44 -310 Z" fill="#F4F8FF" stroke="#8FA3C4" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-11 -308.4 A22 4.48 0 1 0 33 -308.4 A22 4.48 0 1 0 -11 -308.4 Z" fill="#C9DAF0"/>
+</svg>

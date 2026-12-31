@@ -3,6 +3,7 @@ import buildings
 import characters
 import faces
 import hair
+import holdings
 import homestead
 import icons
 import interiors
@@ -36,6 +37,8 @@ if __name__ == "__main__":
 	world.build_world()
 	spots.build_spots()
 	interiors.build_interiors()
+	holdings.build_holdings()
+	interiors.write_data()
 	stages.build_stages()
 	trees.build_trees()
 	icons.build_icons()
