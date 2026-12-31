@@ -4,12 +4,6 @@ const KINDS: Array[StringName] = [&"oak", &"pine", &"birch", &"maple", &"willow"
 const STYLE_PATH := "res://src/presentation/map/trees/%s.tres"
 
 
-class KindTree:
-	extends TreeState
-
-	var tree_kind: StringName
-
-
 var map: VillageMap
 
 
@@ -29,7 +23,7 @@ func after_each() -> void:
 
 
 func _grow(kind: StringName, done: int) -> TreeView:
-	var tree := KindTree.new()
+	var tree := TreeState.new()
 	tree.id = KINDS.find(kind) + 1
 	tree.cell = Vector2i(tree.id, 1)
 	tree.growth_done = done

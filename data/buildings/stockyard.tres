@@ -16,6 +16,10 @@ storage_bonus = Dictionary[StringName, int]({
 &"stone": 60,
 &"wood": 150
 })
+art_path = "res://assets/buildings/stockyard/level_1"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
@@ -31,6 +35,10 @@ storage_bonus = Dictionary[StringName, int]({
 &"stone": 180,
 &"wood": 300
 })
+art_path = "res://assets/buildings/stockyard/level_2"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
@@ -47,6 +55,10 @@ storage_bonus = Dictionary[StringName, int]({
 &"stone": 380,
 &"wood": 600
 })
+art_path = "res://assets/buildings/stockyard/level_3"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_bld")

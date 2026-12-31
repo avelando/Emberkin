@@ -33,7 +33,7 @@ func _init() -> void:
 func refresh(catalog: GameCatalog) -> void:
 	if definition_id == &"":
 		return
-	_picture.texture = catalog.get_building(definition_id).get_level(1).texture
+	_picture.texture = UiContent.building_picture(catalog, catalog.get_building(definition_id), 1)
 	_picture.visible = _picture.texture != null
 	_prompt.text = UiText.translate("placement.prompt", {"name": UiText.building_name(catalog, definition_id)})
 	UiBuild.caption(cancel_button, UiText.translate("placement.cancel"))

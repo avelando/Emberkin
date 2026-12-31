@@ -24,7 +24,7 @@ func test_new_village_is_shown() -> void:
 	assert_equal(_scene.session.status, VillageSession.Status.RUNNING, "session is started by the scene")
 	assert_equal(_scene.director.get_actor_count(), 15, "every villager is on the map")
 	for building in state.buildings:
-		assert_true(_scene.map.get_building_view(building.id).texture != null, "%s has art" % building.definition_id)
+		assert_true(_scene.map.get_building_view(building.id).is_layered(), "%s has art" % building.definition_id)
 	for tree in state.trees:
 		assert_true(_scene.map.get_tree_view(tree.id).uses_layers(), "tree %d has art" % tree.id)
 
@@ -59,8 +59,9 @@ func test_every_catalog_icon_and_building_has_art() -> void:
 	for resource in catalog.resources:
 		assert_true(resource.icon != null, "%s has an icon" % resource.id)
 	for building in catalog.buildings:
-		for level in building.levels:
-			assert_true(level.texture != null, "%s has art" % building.id)
+		for number in range(1, building.levels.size() + 1):
+			var art := BuildingArt.layers_of(building.get_level(number), building.id, number, building.footprint, "")
+			assert_true(art != null, "%s level %d has art" % [building.id, number])
 
 
 func test_time_played_with_a_late_clock_is_not_paid_again() -> void:

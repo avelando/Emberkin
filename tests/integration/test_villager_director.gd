@@ -28,7 +28,7 @@ func test_initial_villagers_do_not_share_a_standing_cell() -> void:
 	assert_equal(cells.size(), _village.director.get_actor_count(), "distinct cells")
 
 
-func test_a_newcomer_walks_in_from_the_edge() -> void:
+func test_a_newcomer_walks_in_from_the_beach() -> void:
 	var simulation := new_simulation()
 	_village = VillagerVillage.new(simulation)
 	var before := simulation.state.villagers.size()
@@ -36,8 +36,7 @@ func test_a_newcomer_walks_in_from_the_edge() -> void:
 	_village.step(1, false)
 	var newcomer := _village.director.get_actor(simulation.state.villagers[before].id)
 	var cell := newcomer.motor.cell()
-	var size := catalog.map.size
-	assert_true(cell.x == 0 or cell.y == 0 or cell.x == size.x - 1 or cell.y == size.y - 1, "starts on the edge, got %s" % cell)
+	assert_true(catalog.map.beach_cells.has(cell), "starts on the beach, got %s" % cell)
 	_village.run(3.0, false)
 	assert_true(newcomer.motor.is_moving(), "walks")
 	assert_true([&"walk", &"carry"].has(newcomer.visual.animation), "walk animation")

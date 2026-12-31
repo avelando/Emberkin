@@ -19,10 +19,12 @@ func test_map_agrees_with_the_simulation_about_free_cells() -> void:
 	var simulation := new_simulation()
 	_map.sync(simulation.state)
 	var disagreements := 0
-	for x in catalog.map.size.x - 1:
-		for y in catalog.map.size.y - 1:
+	var footprint := catalog.get_building(&"house").footprint
+	for x in catalog.map.size.x - footprint.x + 1:
+		for y in catalog.map.size.y - footprint.y + 1:
 			var is_blocked := false
-			for offset: Vector2i in [Vector2i.ZERO, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.ONE]:
+			for index in footprint.x * footprint.y:
+				var offset := Vector2i(index % footprint.x, index / footprint.x)
 				is_blocked = is_blocked or _map.is_cell_blocked(Vector2i(x, y) + offset)
 			var is_refused := not simulation.check_placement(&"house", Vector2i(x, y)).is_ok()
 			disagreements += int(is_blocked != is_refused)

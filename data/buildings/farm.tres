@@ -2,21 +2,22 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_15jll"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_tigsq"]
-[ext_resource type="Texture2D" path="res://assets/buildings/farm/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="Resource_iyd7s"]
 script = ExtResource("1_15jll")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 30
 })
 construction_work_seconds = 120
 worker_slots = 4
 recipe_ids = Array[StringName]([&"grow_grain", &"grow_flax"])
+art_path = "res://assets/buildings/farm/level_1"
+door_point = Vector2(1.2, 2.15)
+work_points = Array[Vector2]([Vector2(2.95, 4.8), Vector2(2.95, 3.8), Vector2(4.8, 2.95), Vector2(3.8, 2.95), Vector2(2.95, 1.6), Vector2(1.6, 2.95)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_njn5k"]
 script = ExtResource("1_15jll")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"plank": 30,
 &"stone": 15
@@ -25,10 +26,13 @@ construction_work_seconds = 240
 worker_slots = 6
 productivity_permille = 1150
 recipe_ids = Array[StringName]([&"grow_grain", &"grow_flax"])
+art_path = "res://assets/buildings/farm/level_1"
+door_point = Vector2(1.2, 2.15)
+work_points = Array[Vector2]([Vector2(2.95, 4.8), Vector2(2.95, 3.8), Vector2(4.8, 2.95), Vector2(3.8, 2.95), Vector2(2.95, 1.6), Vector2(1.6, 2.95)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_mak7e"]
 script = ExtResource("1_15jll")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"iron": 15,
 &"plank": 60,
@@ -41,6 +45,10 @@ recipe_ids = Array[StringName]([&"grow_grain", &"grow_flax"])
 required_building_levels = Dictionary[StringName, int]({
 &"warehouse": 2
 })
+art_path = "res://assets/buildings/farm/level_1"
+door_point = Vector2(1.2, 2.15)
+work_points = Array[Vector2]([Vector2(2.95, 4.8), Vector2(2.95, 3.8), Vector2(4.8, 2.95), Vector2(3.8, 2.95), Vector2(2.95, 1.6), Vector2(1.6, 2.95)])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_tigsq")

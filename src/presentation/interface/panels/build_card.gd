@@ -71,7 +71,7 @@ func refresh(simulation: VillageSimulation, definition: BuildingDefinition) -> v
 	var option := VillageQueries.check_build_option(simulation, definition)
 	availability = availability_of(option)
 	var category := UiContent.build_category(simulation.catalog, definition)
-	_picture.texture = level.texture if level.texture != null else UiContent.category_icon(category)
+	_picture.texture = UiContent.building_picture(simulation.catalog, definition, 1)
 	_name.text = UiText.translate(definition.name_key)
 	_status_icon.texture = UiIcons.interface(STATUS_ICONS[availability])
 	_status.text = UiText.translate("build.status." + String(Availability.keys()[availability]).to_lower())

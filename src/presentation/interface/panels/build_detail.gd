@@ -55,7 +55,7 @@ func refresh(simulation: VillageSimulation, definition: BuildingDefinition) -> v
 	var option := VillageQueries.check_build_option(simulation, definition)
 	var availability := BuildCard.availability_of(option)
 	var category := UiContent.build_category(catalog, definition)
-	_picture.texture = level.texture if level.texture != null else UiContent.category_icon(category)
+	_picture.texture = UiContent.building_picture(catalog, definition, 1)
 	_count.text = UiText.translate("build.count", {"count": VillageQueries.count_buildings(simulation, definition.id)})
 	var entries: Array[Dictionary] = [UiEntries.footprint(definition)]
 	entries.append_array(UiEntries.functions(catalog, definition, level))
@@ -84,9 +84,8 @@ func _required_entries(catalog: GameCatalog, option: CommandResult) -> Array[Dic
 	var entries: Array[Dictionary] = []
 	var unmet: Dictionary = option.details.get("required", {})
 	for required_id: StringName in unmet:
-		var level := catalog.get_building(required_id).get_level(1)
 		var values := {"name": UiText.building_name(catalog, required_id), "level": unmet[required_id]}
-		var icon := level.texture if level.texture != null else UiContent.category_icon(UiContent.build_category(catalog, catalog.get_building(required_id)))
+		var icon := UiContent.building_picture(catalog, catalog.get_building(required_id), 1)
 		var entry := UiEntries.make(required_id, icon, UiText.translate("command.required_item", values), "info.required", values, IconStat.State.UNMET)
 		entry["route"] = UiContent.building_route(required_id)
 		entries.append(entry)

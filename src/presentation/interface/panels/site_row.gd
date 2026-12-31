@@ -36,8 +36,7 @@ func refresh(simulation: VillageSimulation, building: BuildingState) -> void:
 	building_id = building.id
 	var construction := building.construction
 	var definition := simulation.catalog.get_building(building.definition_id)
-	var level := definition.get_level(maxi(1, building.level))
-	_picture.texture = level.texture if level.texture != null else UiContent.category_icon(UiContent.build_category(simulation.catalog, definition))
+	_picture.texture = UiContent.building_picture(simulation.catalog, definition, maxi(1, building.level))
 	var display_name := UiText.translate(definition.name_key)
 	if building.level > 0:
 		display_name += " · " + UiText.translate("building.level", {"level": construction.target_level})

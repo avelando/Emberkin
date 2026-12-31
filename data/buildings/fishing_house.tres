@@ -2,21 +2,22 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_lvl"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_bld"]
-[ext_resource type="Texture2D" path="res://assets/buildings/fishing_house/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="level_1"]
 script = ExtResource("1_lvl")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 30
 })
 construction_work_seconds = 90
 worker_slots = 3
 recipe_ids = Array[StringName]([&"catch_fish"])
+art_path = "res://assets/buildings/fishing_house/level_1"
+door_point = Vector2(0.85, 1.45)
+work_points = Array[Vector2]([Vector2(2.05, 0.65), Vector2(0.65, 2.05), Vector2(2.4, 1.6)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"plank": 20,
 &"stone": 10
@@ -25,10 +26,13 @@ construction_work_seconds = 210
 worker_slots = 4
 productivity_permille = 1150
 recipe_ids = Array[StringName]([&"catch_fish"])
+art_path = "res://assets/buildings/fishing_house/level_2"
+door_point = Vector2(0.95, 1.65)
+work_points = Array[Vector2]([Vector2(2.05, 0.65), Vector2(0.65, 2.05), Vector2(2.4, 1.6), Vector2(1.6, 2.4)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"iron": 12,
 &"plank": 50,
@@ -41,6 +45,10 @@ recipe_ids = Array[StringName]([&"catch_fish"])
 required_building_levels = Dictionary[StringName, int]({
 &"warehouse": 2
 })
+art_path = "res://assets/buildings/fishing_house/level_3"
+door_point = Vector2(0.975, 1.7)
+work_points = Array[Vector2]([Vector2(2.05, 0.65), Vector2(0.65, 2.05), Vector2(2.4, 1.6), Vector2(1.6, 2.4), Vector2(2.25, 2.25)])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_bld")

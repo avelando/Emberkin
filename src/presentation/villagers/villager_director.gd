@@ -40,6 +40,7 @@ func setup(simulation: VillageSimulation, map: VillageMap, random_seed: int = 0)
 	navigation = VillageNavigation.new(catalog.map, catalog)
 	_world = VillagerWorld.new(catalog)
 	_places = VillagerPlaces.new(navigation, catalog.map.size, _rng)
+	_places.set_arrival_cells(catalog.map.beach_cells)
 	_paths = VillagerPaths.new(navigation, settings.path_cache_limit)
 	_brain.world = _world
 	_brain.places = _places
@@ -246,7 +247,7 @@ func _place(actor: VillagerActor) -> void:
 
 
 func _walk_in(actor: VillagerActor) -> void:
-	actor.motor.place(_places.edge_cell(actor.villager_id))
+	actor.motor.place(_places.arrival_cell(actor.villager_id))
 	actor.sync_screen_position()
 	actor.is_arriving = true
 	actor.fade_in(settings.fade_seconds)

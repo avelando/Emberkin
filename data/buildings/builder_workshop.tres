@@ -2,21 +2,22 @@
 
 [ext_resource type="Script" path="res://src/definitions/building_level_definition.gd" id="1_ibwtu"]
 [ext_resource type="Script" path="res://src/definitions/building_definition.gd" id="2_rg1el"]
-[ext_resource type="Texture2D" path="res://assets/buildings/builder_workshop/level_1.svg" id="art_1"]
 
 [sub_resource type="Resource" id="Resource_f54g4"]
 script = ExtResource("1_ibwtu")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"wood": 50
 })
 construction_work_seconds = 180
 concurrent_construction_bonus = 1
 construction_speed_bonus_permille = 150
+art_path = "res://assets/buildings/builder_workshop/level_1"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_hedsp"]
 script = ExtResource("1_ibwtu")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"plank": 30,
 &"stone": 20
@@ -24,10 +25,13 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 300
 concurrent_construction_bonus = 1
 construction_speed_bonus_permille = 300
+art_path = "res://assets/buildings/builder_workshop/level_2"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9), Vector2(2.45, 2.9)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="Resource_jqadi"]
 script = ExtResource("1_ibwtu")
-texture = ExtResource("art_1")
 cost = Dictionary[StringName, int]({
 &"iron": 20,
 &"plank": 60,
@@ -36,6 +40,10 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 480
 concurrent_construction_bonus = 2
 construction_speed_bonus_permille = 500
+art_path = "res://assets/buildings/builder_workshop/level_3"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9), Vector2(2.45, 2.9), Vector2(1.75, 2.3)])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_rg1el")

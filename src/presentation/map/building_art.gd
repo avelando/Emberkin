@@ -7,6 +7,7 @@ const MARGIN := 8.0
 const DATA_PATH := "res://assets/buildings/interiors.json"
 const CROPS_PATH := "res://assets/crops.json"
 const LEVEL_PATH := "res://assets/buildings/%s/level_%d"
+const CARD_ENDING := "_card.svg"
 const STAGES: Array[String] = ["lot", "foundation", "frame", "walls"]
 
 static var _data: Dictionary = {}
@@ -51,6 +52,13 @@ static func base_path(
 	if level.texture.resource_path.is_empty():
 		return ""
 	return level.texture.resource_path.get_basename()
+
+
+static func card_of(
+	level: BuildingLevelDefinition, building_id: StringName, number: int
+) -> Texture2D:
+	var path := base_path(level, building_id, number) + CARD_ENDING
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 static func walls_of(

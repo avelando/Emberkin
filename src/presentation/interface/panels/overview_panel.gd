@@ -268,8 +268,7 @@ func _refresh_buildings() -> void:
 		var building := built[index]
 		_button_targets[index] = building.id
 		var definition := catalog.get_building(building.definition_id)
-		var level := definition.get_level(building.level)
-		var icon := level.texture if level.texture != null else UiContent.category_icon(UiContent.build_category(catalog, definition))
+		var icon := UiContent.building_picture(catalog, definition, maxi(building.level, 1))
 		if button.icon != icon:
 			UiBuild.set_icon(button, icon, UiMetrics.TOUCH_TARGET, false)
 		button.text = "%s · %s\n%s" % [

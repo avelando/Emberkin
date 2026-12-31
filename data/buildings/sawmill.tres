@@ -11,6 +11,10 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 120
 worker_slots = 2
 recipe_ids = Array[StringName]([&"saw_planks"])
+art_path = "res://assets/buildings/sawmill/level_1"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
@@ -22,6 +26,10 @@ construction_work_seconds = 240
 worker_slots = 3
 productivity_permille = 1150
 recipe_ids = Array[StringName]([&"saw_planks"])
+art_path = "res://assets/buildings/sawmill/level_2"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
@@ -37,6 +45,10 @@ recipe_ids = Array[StringName]([&"saw_planks"])
 required_building_levels = Dictionary[StringName, int]({
 &"warehouse": 2
 })
+art_path = "res://assets/buildings/sawmill/level_3"
+door_point = Vector2(2, 3.7)
+work_points = Array[Vector2]([Vector2(1.15, 1.55), Vector2(2.55, 1.55), Vector2(1, 2.9), Vector2(2.45, 2.9)])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_bld")

@@ -40,6 +40,7 @@ func begin_placement(definition_id: StringName, validator: Callable) -> bool:
 	_ghost.footprint = definition.footprint
 	var level := definition.get_level(1)
 	_ghost.texture = level.texture if level != null else null
+	_ghost.layers = _map.get_placement_art(definition)
 	_ghost.art_offset = _map.building_art_offset
 	_ghost.art_scale = _map.art_scale
 	_map.add_child(_ghost)

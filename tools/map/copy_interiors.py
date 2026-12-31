@@ -47,16 +47,20 @@ def update(path, building_id, levels):
     footprint = re.search(r"^footprint = Vector2i\((\d+), (\d+)\)$", text, re.M)
     size = [int(footprint.group(1)), int(footprint.group(2))] if footprint else [2, 2]
     order = re.findall(r'SubResource\("([^"]+)"\)', re.search(r"^levels = .*$", text, re.M).group(0))
-    for level, entry in levels.items():
+    for number in range(1, len(order) + 1):
+        level = max((known for known in levels if int(known) <= number), key=int, default=None)
+        if level is None:
+            continue
+        entry = levels[level]
         if entry["footprint"] != size:
             sys.exit("%s level %s: art footprint %s differs from data footprint %s" % (building_id, level, entry["footprint"], size))
-        if not 1 <= int(level) <= len(order):
-            sys.exit("%s has no level %s" % (building_id, level))
-        header = '[sub_resource type="Resource" id="%s"]' % order[int(level) - 1]
+        header = '[sub_resource type="Resource" id="%s"]' % order[number - 1]
         start = text.index(header)
         end = text.index("\n[", start + len(header))
         block = strip(text[start:end])
         text = text[:start] + "\n".join([block] + render(building_id, level, entry)) + "\n" + text[end:]
+    if int(max(levels, key=int)) > len(order):
+        print("%s: the data stops at level %d" % (building_id, len(order)))
     path.write_text(text, encoding="utf-8", newline="\n")
 
 

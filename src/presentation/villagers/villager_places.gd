@@ -11,6 +11,7 @@ var navigation: VillageNavigation
 
 var _size: Vector2i
 var _rng: RandomNumberGenerator
+var _arrivals: Array[Vector2i] = []
 var _claims: Dictionary[Vector2i, int] = {}
 var _claimed_by: Dictionary[int, Vector2i] = {}
 
@@ -19,6 +20,10 @@ func _init(village_navigation: VillageNavigation, map_size: Vector2i, rng: Rando
 	navigation = village_navigation
 	_size = map_size
 	_rng = rng
+
+
+func set_arrival_cells(cells: Array[Vector2i]) -> void:
+	_arrivals = cells
 
 
 func clear() -> void:
@@ -101,9 +106,10 @@ func nearest_free(centre: Vector2i, villager_id: int) -> Vector2i:
 	return navigation.nearest_walkable(centre)
 
 
-func edge_cell(villager_id: int) -> Vector2i:
+func arrival_cell(villager_id: int) -> Vector2i:
 	var candidates: Array[Vector2i] = []
-	for cell in around(Rect2i(Vector2i.ONE, _size - Vector2i.ONE * 2), 1):
+	var edge := around(Rect2i(Vector2i.ONE, _size - Vector2i.ONE * 2), 1)
+	for cell in edge if _arrivals.is_empty() else _arrivals:
 		if is_free(cell, villager_id):
 			candidates.append(cell)
 	if candidates.is_empty():

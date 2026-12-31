@@ -181,8 +181,7 @@ func _build_summary() -> void:
 
 func _refresh_summary(building: BuildingState, definition: BuildingDefinition, level: BuildingLevelDefinition) -> void:
 	var catalog := session.simulation.catalog
-	var shown := definition.get_level(maxi(building.level, 1))
-	_portrait.texture = shown.texture if shown.texture != null else UiContent.category_icon(UiContent.build_category(catalog, definition))
+	_portrait.texture = UiContent.building_picture(catalog, definition, maxi(building.level, 1))
 	set_title(UiText.translate(definition.name_key))
 	_level.text = UiText.translate("building.level_new") if level == null else UiText.translate("building.level", {"level": building.level})
 	var reason := building.block_reason

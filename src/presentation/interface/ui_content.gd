@@ -54,6 +54,16 @@ static func build_category(catalog: GameCatalog, definition: BuildingDefinition)
 	return MATERIALS
 
 
+static func building_picture(
+	catalog: GameCatalog, definition: BuildingDefinition, number: int
+) -> Texture2D:
+	var level := definition.get_level(number)
+	var picture := BuildingArt.card_of(level, definition.id, number)
+	if picture == null and level != null:
+		picture = level.texture
+	return picture if picture != null else category_icon(build_category(catalog, definition))
+
+
 static func category_icon(category: StringName) -> Texture2D:
 	return UiIcons.interface(StringName("cat_" + String(category)))
 

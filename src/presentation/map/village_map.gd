@@ -518,6 +518,12 @@ func _apply_reveal() -> void:
 		_building_views[id].set_revealed(id == _selected_building or _view_zoom >= reveal_zoom)
 
 
+func get_placement_art(definition: BuildingDefinition) -> BuildingArt:
+	return BuildingArt.layers_of(
+		definition.get_level(1), definition.id, 1, definition.footprint, _art_suffix()
+	)
+
+
 func _dress_layers(
 	view: BuildingView, building: BuildingState, definition: BuildingDefinition, footprint: Vector2i
 ) -> void:
