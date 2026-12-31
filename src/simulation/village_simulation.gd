@@ -24,6 +24,8 @@ var _households: HouseholdSystem
 var _food_reports: FoodReportSystem
 var _gathering: GatheringSystem
 var _reports: StorageReportSystem
+var _producers: Dictionary[int, int] = {}
+var _builders: Dictionary[int, int] = {}
 
 
 func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
@@ -56,6 +58,8 @@ static func restore(game_catalog: GameCatalog, village_state: VillageState) -> V
 
 func advance(delta_ms: int) -> void:
 	var remaining := delta_ms
+	_count_workers()
+	_production.track_growing_trees()
 	while remaining > 0:
 		remaining -= _advance_step(remaining)
 
@@ -266,13 +270,10 @@ func _finish_command(result: CommandResult) -> CommandResult:
 
 func _advance_step(limit_ms: int) -> int:
 	var comfort := _needs.get_comfort_permille()
-	var producers: Dictionary[int, int] = {}
-	var builders: Dictionary[int, int] = {}
-	_workforce.count_workers(producers, builders)
 	var jobs := _production.collect_tree_jobs()
-	jobs.append_array(_construction.collect_jobs(builders, comfort))
-	jobs.append_array(_production.collect_jobs(producers, comfort))
-	jobs.append_array(_households.collect_jobs(producers, comfort))
+	jobs.append_array(_construction.collect_jobs(_builders, comfort))
+	jobs.append_array(_production.collect_jobs(_producers, comfort))
+	jobs.append_array(_households.collect_jobs(_producers, comfort))
 	var welcoming := _population.can_welcome(comfort)
 	var next_event := mini(_seasons.get_time_to_next_event(), _needs.get_time_to_consumption())
 	if welcoming:
@@ -322,15 +323,19 @@ func _refresh_assignments() -> void:
 func _refresh_work() -> void:
 	_needs.dress_villagers()
 	_evolve_households()
-	var producers: Dictionary[int, int] = {}
-	var builders: Dictionary[int, int] = {}
-	_workforce.count_workers(producers, builders)
-	_construction.consume_due_stages(builders)
+	_count_workers()
+	_construction.consume_due_stages(_builders)
 	var capacities := _ledger.get_capacities()
-	_production.start_cycles(producers, capacities)
-	_production.update_block_reasons(producers, capacities)
+	_production.start_cycles(_producers, capacities)
+	_production.update_block_reasons(_producers, capacities)
 	if not _population.can_welcome(_needs.get_comfort_permille()):
 		state.arrival_elapsed_ms = 0
+
+
+func _count_workers() -> void:
+	_producers.clear()
+	_builders.clear()
+	_workforce.count_workers(_producers, _builders)
 
 
 func _evolve_households() -> void:
