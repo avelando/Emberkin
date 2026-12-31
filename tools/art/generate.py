@@ -8,6 +8,7 @@ import holdings
 import homestead
 import icons
 import imports
+import services
 import interiors
 import trees
 import loads
@@ -42,6 +43,7 @@ if __name__ == "__main__":
 	spots.build_spots()
 	interiors.build_interiors()
 	holdings.build_holdings()
+	services.build_services()
 	interiors.write_data()
 	stages.build_stages()
 	trees.build_trees()

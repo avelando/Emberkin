@@ -111,11 +111,16 @@ Cada nível muda a silhueta, não só o material, e nada usa a mesma torre. Dese
 - Casa de pesca: mirante com lanterna, varais maiores e barco no 3.
 - Fogueira: tripé, toldo de lona no 2, pavilhão no 3.
 
+- Casa de ervas: cabana redonda de palha; anexo no 2; segundo telhado no 3.
+- Coreto: pavilhão de oito lados, cada nível com mais telhado, grade e enfeites.
+- Oficina têxtil: telhado mansardo de duas águas quebradas e varais altos de tecido tingido.
+- Plantação: celeiro de palha, celeiro maior no 2 e moinho no 3.
+
 Postos de trabalho ficam à frente dos telhados, e a fachada não cobre a porta.
 
 ## Cartões
 
-`cards.py` junta fundo e frente de cada nível em `level_<n>_card.svg`, com 192 px de largura, sem variação de estação, para a interface. Entram no orçamento de memória com todos carregados.
+`cards.py` junta fundo e frente de cada nível em `level_<n>_card.svg`, com 192 px de largura, sem variação de estação, para a interface. Entram no orçamento de memória com todos carregados. Arte antiga que o jogo não carrega mais (neve avulsa das casas e variantes de copa) fica fora da conta, e um teste garante que a cena não a referencia.
 
 ## Visão distante
 

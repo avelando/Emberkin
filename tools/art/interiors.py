@@ -311,8 +311,6 @@ def farm_walls(winter=False):
 	save(svg, "buildings/farm/level_1_walls")
 
 
-TEXTILE_YARD = (0.3, 3.7, 0.3, 3.7)
-TEXTILE_ROOF = (0.3, 3.7, 2.15, 3.7)
 
 
 def loom(svg, u, v, color):
@@ -354,92 +352,6 @@ def cloth_shelf(svg, rng, surface, t0, t1):
 			t += 0.17
 
 
-def textile_floor(svg, rng):
-	ground_patch(svg, (2.0, 2.0), 1.96, "#C9B89C", rng, "#B7A488", 36)
-	contact_shadow(svg, *TEXTILE_YARD)
-	stone_base(svg, rng, *TEXTILE_YARD, 0, 6, 1)
-	plank_floor(svg, rng, TEXTILE_YARD)
-
-
-def textile_back(winter=False):
-	svg = canvas(4, winter)
-	rng = seeded("textile_back")
-	textile_floor(svg, rng)
-	inner_walls(svg, rng, TEXTILE_ROOF, WALL, "#F0DDBE", "#8E6BA8", False)
-	cloth_shelf(svg, rng, wall_sw(3.7, 3.7), 0.2, 1.5)
-	cloth_shelf(svg, rng, wall_sw(3.7, 3.7), 1.9, 3.2)
-	loom(svg, 2.55, 3.1, "#C8505A")
-	loom(svg, 1.0, 3.1, "#4F93A0")
-	rug(svg, 0.55, 1.8, 0.55, 1.75, "#8E6BA8")
-	spinning_wheel(svg, 1.15, 1.5)
-	table(svg, 2.3, 3.3, 1.2, 1.8, 36)
-	x, y = at(2.8, 1.5, 36)
-	svg.path(f"M{x - 30} {y - 4} L{x - 2} {y - 18} L{x + 30} {y - 2} L{x + 2} {y + 12} Z", "#6FA8C9", "#2A3F5E", 1.8)
-	svg.line([(x - 8, y - 5), (x + 16, y + 3)], IRON, 3.0)
-	for u, v, color in ((0.55, 2.6, "#C8505A"), (0.55, 2.05, "#4B7BA3")):
-		barrel(svg, u, v, 17, 28, rng, color)
-	for u, v, color in ((3.35, 0.6, "#F4A0B0"), (3.4, 0.95, "#FFD983")):
-		x, y = at(u, v)
-		shadow_dot(svg, x, y, 14)
-		svg.ellipse(x, y - 8, 14, 10, color, tone(color, -0.55), 2.0)
-		svg.curve([(x - 12, y - 8), (x, y - 14), (x + 12, y - 6)], tone(color, -0.25), 1.6)
-	drifts(svg, ((0.3, 0.3, 6, 15), (3.6, 0.35, 6, 13), (0.3, 1.6, 6, 12)))
-	save(svg, "buildings/textile_workshop/level_1_back")
-
-
-def textile_structure(svg, rng, height):
-	u0, u1, v0, v1 = TEXTILE_ROOF
-	for u in (u1, (u0 + u1) / 2, u0):
-		post(svg, u, v0, height, "#A56A43", 0.06)
-	beam(svg, wall_sw(v0, u1), (0.0, height - 4), (u1 - u0, height - 4), 10.0, TIMBER, rng)
-	side = wall_se(u0, v0)
-	walls_length = v1 - v0
-	quad(svg, side, 0, walls_length, 0, 44, "#E9D0A0", INK, 2.0)
-	boards(svg, side, 0, walls_length, 0, 44, 0.15, "#B57B4E", rng)
-	for t in (0.04, walls_length - 0.04):
-		beam(svg, side, (t, 0), (t, height), 8.0, TIMBER, rng)
-	beam(svg, side, (0, 46), (walls_length, 46), 7.0, TIMBER, rng)
-	beam(svg, side, (0, height - 4), (walls_length, height - 4), 9.0, TIMBER, rng)
-
-
-def textile_front(winter=False):
-	from homestead import Gabled
-	svg = canvas(4, winter)
-	rng = seeded("textile_front")
-	u0, u1, v0, v1 = TEXTILE_ROOF
-	height, rise = 122, 76
-	textile_structure(svg, rng, height)
-	palette, eave, barge, ridge = ROOFS["plum"]
-	roof = Gabled(svg, u0, u1, v0, v1, height, rise, 0.14, "u", 6.0, 11.0)
-	peak = [at(u0, v0, height), at(u0, (v0 + v1) / 2, height + rise), at(u0, v1, height)]
-	svg.poly(peak, "#F0DDBE", INK, 2.0)
-	for k in (0.3, 0.5, 0.7):
-		svg.iso_line([(u0, lerp(v0, v1, k), height), (u0, lerp(v0, v1, k), height + rise * (1 - abs(k - 0.5) * 2))], TIMBER, 4.0)
-	roof.rake(12)
-	roof.eave_band(eave, rng)
-	roof.body(palette, rng, 6, 18)
-	roof.barge(barge)
-	roof.ridge(ridge, 14)
-	if winter:
-		roof.snow(0.5, 9)
-	for i in range(12):
-		t = i * (u1 - u0) / 12
-		front = wall_sw(v0 - 0.16, u1)
-		a, b = front(t, height - 12), front(t + (u1 - u0) / 12, height - 12)
-		color = "#F4A0B0" if i % 2 else "#FFF0CF"
-		svg.path(f"M{a[0]} {a[1]} Q{(a[0] + b[0]) / 2} {(a[1] + b[1]) / 2 + 17} {b[0]} {b[1]} Z", color, tone(color, -0.55), 1.6)
-	save(svg, "buildings/textile_workshop/level_1_front")
-
-
-def textile_walls(winter=False):
-	svg = canvas(4, winter)
-	rng = seeded("textile_walls")
-	textile_structure(svg, rng, WALL)
-	plank_stack(svg, rng, 2.2, 3.4, 0.4, 3, 0.11, 3)
-	stone_stack(svg, rng, 0.45, 0.45, 3, 2)
-	save(svg, "buildings/textile_workshop/level_1_walls")
-
-
 def build_interiors():
 	records.clear()
 	for winter in (False, True):
@@ -450,17 +362,11 @@ def build_interiors():
 			farm_back(winter, phase)
 		farm_front(winter)
 		farm_walls(winter)
-		textile_back(winter)
-		textile_front(winter)
-		textile_walls(winter)
 	record("house", 1, 3, HOUSE_PLAN, (1.99, 0.35), rest=(
 		(0.67, 2.4, 29, "v"), (1.37, 2.4, 29, "v"), (2.39, 1.46, 29, "u"), (2.39, 0.84, 29, "u"),
 	))
 	record("farm", 1, 6, FARM_PLAN, (4.8, 3.85), fences=FARM_FENCES, work=(
 		(3.05, 1.2), (3.05, 2.2), (1.2, 3.05), (2.2, 3.05), (3.05, 4.4), (4.4, 3.05),
-	))
-	record("textile_workshop", 1, 4, TEXTILE_ROOF, (1.9, 0.3), work=(
-		(2.85, 2.8), (1.3, 2.8), (1.5, 1.15), (2.8, 0.95),
 	))
 
 
