@@ -23,6 +23,10 @@ FOREST = ("#4E8A5C", "#386B47")
 COAL = ("#585566", "#403E4E")
 SLATE = ("#6F8098", "#536279")
 ROPE = ("#E0BC80", "#B08A55")
+LILAC = ("#C3A6E0", "#9F82C2")
+SKY = ("#BFE3F2", "#94C3DA")
+MOSS = ("#8A8F4C", "#6B7038")
+ROSE = ("#E5649A", "#BC4678")
 FROST = ("#F4F4F4", "#C4C4C4")
 FROST_SHADOW = "#555555"
 
@@ -498,6 +502,145 @@ def miner(view):
 	helmet(view, "winter_hat", True)
 
 
+def herder(view):
+	sleeves(view, "herder", CREAM, 0.7, 4.0, cuff=CREAM)
+	legs(view, "herder", BROWN, TAN, 0.4, "#3E241C")
+	svg, d = torso_base(view, CREAM, 4, -60, 3)
+
+	def fleece():
+		if view == "front":
+			svg.path("M-90 -180 L-20 -180 L-12 -60 L-90 -20 Z", MOSS[0], INK, 4.5)
+			svg.path("M90 -180 L24 -180 L18 -60 L90 -20 Z", MOSS[1], INK, 4.5)
+		else:
+			svg.path("M-90 -180 H90 V-20 H-90 Z", MOSS[0])
+
+	inside(svg, d, fleece)
+	waistband(svg, d, -84, TAN[0], 10)
+	points = [(-36, -166), (-18, -154), (2, -148), (22, -154), (40, -166)]
+	for x, y in points:
+		svg.circle(x * side(view), y, 12, WHITE, INK, 4)
+	finish(svg, d, "herder", view)
+	felt_hat(view)
+
+
+def optometrist(view):
+	sleeves(view, "optometrist", SKY, 0.82, 3.0, cuff=CREAM)
+	legs(view, "optometrist", NAVY, COAL)
+	svg, d = torso_base(view, SKY, 4, -52, 8)
+	if view == "front":
+		svg.path("M-20 -172 L3 -116 L26 -172 Z", WHITE, INK, 4.5)
+		svg.path("M3 -150 L-6 -136 L3 -108 L12 -136 Z", NAVY[0], INK, 3.5)
+		svg.line([(3, -116), (3, -56)], INK, 4)
+		pocket(svg, 20, -100, 28, SKY[1])
+		svg.circle(-28, -126, 12, WHITE, INK, 5)
+		svg.circle(-28, -126, 5, TEAL[0])
+	else:
+		waistband(svg, d, -92, NAVY[0], 10)
+	finish(svg, d, "optometrist", view)
+	lens_cap(view)
+
+
+def hairdresser(view):
+	sleeves(view, "hairdresser", LILAC, 0.56, 5.0, cuff=CREAM)
+	legs(view, "hairdresser", COAL, ROSE)
+	svg, d = torso_base(view, LILAC, 4, -60, 6)
+	if view == "front":
+		apron = "M-40 -118 H46 L52 -62 Q4 -48 -48 -62 Z"
+		svg.shaded(apron, COAL[0], INK, LINE, [(ellipse_d(66, -88, 34, 56), COAL[1])])
+		waistband(svg, d, -116, ROSE[0], 9)
+		for x, color in ((-22, WHITE), (-6, HONEY[0]), (26, ROSE[0])):
+			svg.line([(x, -92), (x, -122)], INK, 13)
+			svg.line([(x, -92), (x, -122)], color, 6)
+		svg.path("M-34 -98 H38 V-76 Q2 -68 -34 -76 Z", COAL[1], INK, 4.5)
+		collar(svg, view, CREAM[0])
+	else:
+		waistband(svg, d, -112, COAL[0], 11)
+		svg.path("M0 -112 L-26 -126 L-24 -96 Z", ROSE[0], INK, 4)
+		svg.path("M0 -112 L26 -126 L24 -96 Z", ROSE[0], INK, 4)
+		svg.circle(0, -112, 8, ROSE[0], INK, 4)
+	finish(svg, d, "hairdresser", view)
+	turban(view)
+
+
+def stylist(view):
+	sleeves(view, "stylist", COAL, 0.74, 3.0, cuff=(ROSE[0],))
+	legs(view, "stylist", None, ROSE, sock=(COAL[0], WHITE))
+	svg, d = torso_base(view, ROSE, 4, -54, 14)
+	lower_half(svg, d, -92, COAL)
+	waistband(svg, d, -96, WHITE, 9)
+	if view == "front":
+		collar(svg, view, WHITE)
+		buttons(svg, (-134, -116), WHITE)
+		svg.curve([(-34, -164), (-30, -128), (-40, -100)], INK, 16)
+		svg.curve([(-34, -164), (-30, -128), (-40, -100)], HONEY[0], 9)
+		svg.curve([(36, -164), (34, -132), (44, -112)], INK, 16)
+		svg.curve([(36, -164), (34, -132), (44, -112)], HONEY[0], 9)
+	finish(svg, d, "stylist", view)
+	bloom_hat(view)
+
+
+def felt_hat(view):
+	s = side(view)
+	svg = canvas()
+	brim = [(0, -386), (100, -380), (168, -352), (180, -326), (128, -322), (70, -338), (2, -346), (-66, -338), (-126, -322), (-178, -326), (-166, -352), (-98, -380)]
+	svg.shaded(smooth_d(mirrored(brim, s)), BROWN[0], INK, LINE, [(ellipse_d(120, -310, 90, 40), BROWN[1])])
+	crown = smooth_d(mirrored([(-104, -352), (-96, -440), (-44, -466), (4, -446), (52, -468), (102, -438), (112, -352), (2, -368)], s), True, 0.8)
+	svg.shaded(crown, BROWN[0], INK, LINE, [(ellipse_d(128, -410, 60, 90), BROWN[1])])
+	svg.clip(crown)
+	ribbon(svg, view, -370, 120, MOSS[0], 22)
+	svg.end()
+	svg.path(smooth_d(mirrored([(-92, -372), (-134, -424), (-150, -456), (-112, -442), (-82, -392)], s)), CREAM[0], INK, 4.5)
+	svg.save(f"characters/outfits/herder/{view}/hat.svg")
+
+
+def lens_cap(view):
+	s = side(view)
+	svg = canvas()
+	d = dome_d(view, -456, 146, -338)
+	svg.shaded(d, WHITE, INK, LINE, [(ellipse_d(162, -390, 66, 100), SKY[1])])
+	ribbon(svg, view, -340, 142, NAVY[0], 22)
+	if view == "front":
+		svg.circle(4, -404, 38, NAVY[0], INK, 6)
+		svg.circle(4, -404, 24, SKY[0], INK, 4)
+		svg.circle(-5, -413, 8, "#FFFFFF")
+	else:
+		svg.circle(0, -340, 16, NAVY[0], INK, 5)
+	svg.save(f"characters/outfits/optometrist/{view}/hat.svg")
+
+
+def turban(view):
+	s = side(view)
+	svg = canvas()
+	for sign in (-1, 1):
+		leaf = smooth_d([(0, -434), (40 * sign, -472), (86 * sign, -468), (66 * sign, -438), (18 * sign, -424)], True, 0.8)
+		svg.shaded(leaf, LILAC[0], INK, LINE, [(ellipse_d(70 * sign, -438, 24, 18), LILAC[1])])
+	d = dome_d(view, -444, 148, -336)
+	svg.shaded(d, LILAC[0], INK, LINE, [(ellipse_d(164, -388, 66, 100), LILAC[1])])
+	svg.clip(d)
+	for x in (-88, -30, 34, 92):
+		svg.curve([(x, -326), (x * 0.6, -396), (0, -440)], LILAC[1], 8)
+	svg.end()
+	svg.path(d, "none", INK, LINE)
+	ribbon(svg, view, -340, 142, ROSE[0], 16)
+	svg.circle(0, -434, 18, ROSE[0], INK, 5)
+	svg.save(f"characters/outfits/hairdresser/{view}/hat.svg")
+
+
+def bloom_hat(view):
+	s = side(view)
+	svg = canvas()
+	brim = smooth_d(mirrored([(-40, -420), (80, -412), (166, -372), (182, -316), (120, -332), (40, -352), (-50, -350), (-130, -330), (-172, -340), (-150, -390)], s), True, 0.85)
+	svg.shaded(brim, COAL[0], INK, LINE, [(ellipse_d(140, -330, 90, 50), COAL[1])])
+	crown = smooth_d(mirrored([(-106, -362), (-92, -440), (-20, -466), (66, -452), (108, -404), (110, -362), (0, -378)], s), True, 0.85)
+	svg.shaded(crown, COAL[0], INK, LINE, [(ellipse_d(128, -410, 60, 90), COAL[1])])
+	ribbon(svg, view, -374, 112, ROSE[0], 22)
+	x, y = -96 * s, -386
+	for dx, dy in ((0, -22), (21, -7), (13, 18), (-13, 18), (-21, -7)):
+		svg.circle(x + dx, y + dy, 18, WHITE, INK, 4.5)
+	svg.circle(x, y, 14, HONEY[0], INK, 4)
+	svg.save(f"characters/outfits/stylist/{view}/hat.svg")
+
+
 def ear_flaps(svg, view, colors):
 	s = side(view)
 	for sign in (-1, 1):
@@ -673,7 +816,8 @@ def beanie(view):
 
 OUTFITS = (
 	everyday, sweater, pinafore, vest, smock, stripes, cape,
-	farmer, lumberjack, builder, tailor, fisher, healer, entertainer, carpenter, miner, winter,
+	farmer, lumberjack, builder, tailor, fisher, healer, entertainer, carpenter, miner,
+	herder, optometrist, hairdresser, stylist, winter,
 )
 
 
@@ -708,8 +852,37 @@ def saw_and_pickaxe():
 	svg.save("characters/tools/pickaxe.svg")
 
 
+def service_tools():
+	svg = tool_canvas()
+	crook = "M0 26 L0 -110 Q0 -150 30 -150 Q58 -148 54 -116"
+	svg.path(crook, "none", INK, 21)
+	svg.path(crook, "none", TAN[0], 11)
+	svg.save("characters/tools/crook.svg")
+	svg = tool_canvas()
+	handle(svg, -62)
+	svg.circle(0, -102, 42, NAVY[0], INK, LINE)
+	svg.circle(0, -102, 29, SKY[0], INK, 4)
+	svg.curve([(-18, -108), (-10, -122), (6, -124)], "#FFFFFF", 7)
+	svg.save("characters/tools/lens.svg")
+	svg = tool_canvas()
+	svg.path("M-15 -128 Q-15 -142 0 -142 Q15 -142 15 -128 L15 -32 Q0 -22 -15 -32 Z", ROSE[0], INK, LINE)
+	for y in range(-124, -52, 16):
+		svg.path(f"M15 {y} h22 q6 4 0 8 h-22 Z", ROSE[1], INK, 4)
+	svg.line([(-6, -126), (-6, -44)], "#FFFFFF", 4)
+	svg.save("characters/tools/comb.svg")
+	svg = tool_canvas()
+	hook = "M0 -96 Q0 -112 14 -114 Q28 -126 14 -136 Q2 -138 0 -128"
+	svg.path(hook, "none", INK, 13)
+	svg.path(hook, "none", STONE[0], 6)
+	svg.path("M-56 -52 L0 -98 L56 -52 Q60 -40 46 -40 H-46 Q-60 -40 -56 -52 Z", "none", INK, 20)
+	svg.path("M-56 -52 L0 -98 L56 -52 Q60 -40 46 -40 H-46 Q-60 -40 -56 -52 Z", "none", HONEY[0], 10)
+	svg.path("M-40 -40 L42 -40 L32 12 Q0 22 -30 12 Z", LILAC[0], INK, LINE)
+	svg.save("characters/tools/hanger.svg")
+
+
 def tools():
 	saw_and_pickaxe()
+	service_tools()
 	svg = tool_canvas()
 	handle(svg, -128)
 	svg.path("M-8 -136 L40 -134 Q52 -120 50 -92 L32 -94 Q30 -112 -6 -116 Z", STONE[0], INK, LINE)

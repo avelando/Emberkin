@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://src/presentation/villagers/villager_appearance.gd" id="1"]
 [ext_resource type="Script" path="res://src/presentation/villagers/villager_accessory.gd" id="2"]
 [ext_resource type="Script" path="res://src/presentation/villagers/villager_expression.gd" id="3"]
+[ext_resource type="Resource" path="res://src/presentation/villagers/villager_styles.tres" id="4"]
 
 [sub_resource type="Resource" id="accessory_round_glasses"]
 script = ExtResource("2")
@@ -190,7 +191,17 @@ winter_coats = Dictionary[StringName, Color]({
 &"healer": Color(0.718, 0.827, 0.659, 1),
 &"entertainer": Color(0.659, 0.424, 0.659, 1),
 &"carpenter": Color(0.306, 0.541, 0.361, 1),
-&"miner": Color(0.486, 0.549, 0.643, 1)
+&"miner": Color(0.486, 0.549, 0.643, 1),
+&"sweater": Color(0.400, 0.651, 0.384, 1),
+&"pinafore": Color(0.314, 0.537, 0.682, 1),
+&"vest": Color(0.671, 0.435, 0.278, 1),
+&"smock": Color(0.949, 0.780, 0.420, 1),
+&"stripes": Color(0.220, 0.529, 0.506, 1),
+&"cape": Color(0.522, 0.314, 0.541, 1),
+&"herder": Color(0.541, 0.561, 0.298, 1),
+&"optometrist": Color(0.749, 0.890, 0.949, 1),
+&"hairdresser": Color(0.765, 0.651, 0.878, 1),
+&"stylist": Color(0.898, 0.392, 0.604, 1)
 })
 winter_scarves = Dictionary[StringName, Color]({
 &"everyday": Color(0.957, 0.467, 0.247, 1),
@@ -202,7 +213,17 @@ winter_scarves = Dictionary[StringName, Color]({
 &"healer": Color(1.000, 1.000, 1.000, 1),
 &"entertainer": Color(1.000, 0.737, 0.329, 1),
 &"carpenter": Color(0.914, 0.698, 0.247, 1),
-&"miner": Color(0.788, 0.376, 0.353, 1)
+&"miner": Color(0.788, 0.376, 0.353, 1),
+&"sweater": Color(1.000, 0.863, 0.541, 1),
+&"pinafore": Color(1.000, 0.953, 0.863, 1),
+&"vest": Color(0.878, 0.416, 0.322, 1),
+&"smock": Color(0.957, 0.467, 0.247, 1),
+&"stripes": Color(0.957, 0.467, 0.247, 1),
+&"cape": Color(0.914, 0.698, 0.247, 1),
+&"herder": Color(0.914, 0.835, 0.710, 1),
+&"optometrist": Color(0.333, 0.380, 0.561, 1),
+&"hairdresser": Color(0.898, 0.392, 0.604, 1),
+&"stylist": Color(0.345, 0.333, 0.400, 1)
 })
 winter_hats = Dictionary[StringName, Color]({
 &"everyday": Color(0.957, 0.467, 0.247, 1),
@@ -214,9 +235,20 @@ winter_hats = Dictionary[StringName, Color]({
 &"healer": Color(0.718, 0.827, 0.659, 1),
 &"entertainer": Color(0.659, 0.424, 0.659, 1),
 &"carpenter": Color(0.306, 0.541, 0.361, 1),
-&"miner": Color(0.435, 0.502, 0.596, 1)
+&"miner": Color(0.435, 0.502, 0.596, 1),
+&"sweater": Color(0.576, 0.796, 0.439, 1),
+&"pinafore": Color(0.455, 0.682, 0.804, 1),
+&"vest": Color(0.808, 0.569, 0.373, 1),
+&"smock": Color(0.898, 0.584, 0.220, 1),
+&"stripes": Color(0.310, 0.655, 0.627, 1),
+&"cape": Color(0.659, 0.424, 0.659, 1),
+&"herder": Color(0.663, 0.439, 0.290, 1),
+&"optometrist": Color(0.580, 0.765, 0.855, 1),
+&"hairdresser": Color(0.624, 0.510, 0.761, 1),
+&"stylist": Color(0.737, 0.275, 0.471, 1)
 })
 body_scales = PackedFloat32Array(1, 0.94, 1.04)
+styles = ExtResource("4")
 expressions = Array[ExtResource("3")]([SubResource("expression_neutral"), SubResource("expression_closed"), SubResource("expression_happy"), SubResource("expression_sad"), SubResource("expression_tired"), SubResource("expression_hungry"), SubResource("expression_cold"), SubResource("expression_surprised"), SubResource("expression_sleeping"), SubResource("expression_effort")])
 default_outfit = &"everyday"
 brow_shade = 0.5
@@ -239,12 +271,21 @@ tool_aliases = Dictionary[StringName, StringName]({
 &"hand_saw": &"saw",
 &"handsaw": &"saw",
 &"pick": &"pickaxe",
-&"miner_pick": &"pickaxe"
+&"miner_pick": &"pickaxe",
+&"shepherd_staff": &"crook",
+&"staff": &"crook",
+&"magnifier": &"lens",
+&"hairbrush": &"comb",
+&"clothes_hanger": &"hanger"
 })
 work_styles = Dictionary[StringName, StringName]({
 &"scissors": &"fiddle",
 &"herbs": &"fiddle",
 &"lute": &"play",
 &"rod": &"hold",
-&"saw": &"saw"
+&"saw": &"saw",
+&"crook": &"hold",
+&"lens": &"fiddle",
+&"comb": &"fiddle",
+&"hanger": &"hold"
 })

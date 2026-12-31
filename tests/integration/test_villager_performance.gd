@@ -8,7 +8,7 @@ const AVERAGE_LIMIT_MS := 8.0
 const VILLAGE_MEMORY_LIMIT := 24 * 1048576
 const VISUAL_SCENE := preload("res://src/presentation/villagers/villager_visual.tscn")
 const APPEARANCE: VillagerAppearance = preload("res://src/presentation/villagers/villager_appearance.tres")
-const PROFESSION_OUTFITS: Array[StringName] = [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner"]
+const PROFESSION_OUTFITS: Array[StringName] = [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner", &"herder", &"optometrist", &"hairdresser", &"stylist"]
 
 var _village: VillagerVillage
 

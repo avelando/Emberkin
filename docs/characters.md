@@ -22,7 +22,40 @@ Todas as variantes e regras estão em `src/presentation/villagers/villager_appea
 
 A simulação deve sortear cada chave com a quantidade da tabela (`appearance_variants` em `data/balance.tres`).
 
-Índices fora do intervalo dão a volta. Uma chave ausente, comum em partidas antigas, é derivada do ID do habitante, sempre com o mesmo resultado. A exceção é `accessory`, que ausente significa nenhum.
+Índices fora do intervalo dão a volta. Uma chave ausente, comum em partidas antigas, é derivada do ID do habitante, sempre com o mesmo resultado e apenas entre os itens básicos. A exceção é `accessory`, que ausente significa nenhum.
+
+## Básico e conquistado
+
+`src/presentation/villagers/villager_styles.tres` (`VillagerStyleCatalog`, também em `villager_appearance.tres` no campo `styles`) separa as variantes.
+
+`basic` é um dicionário de chave de aparência para índices:
+
+| Chave | Índices básicos |
+|---|---|
+| `clothes` | 0, 1, 5 (`everyday`, `sweater`, `stripes`) |
+| `hair_color` | 0 a 6 (cores naturais) |
+| `hair` | 0 a 5 e 9 a 15 |
+| `accessory` | 0 (nenhum) |
+
+Chaves fora do dicionário (`body`, `skin`, `eyes`, `eye_color`, `mouth`) são traços do habitante e sempre livres.
+
+`earned` é uma lista de `VillagerStyleItem`: `id`, `key`, `index`, `service` e `rarity` (1 a 3).
+
+| Serviço | Raridade 1 | Raridade 2 | Raridade 3 |
+|---|---|---|---|
+| `vision` | `accessory` 1 | `accessory` 10 | |
+| `grooming` | `accessory` 2, 4, 14; `hair` 6, 8; `hair_color` 11 | `accessory` 3, 5, 12; `hair` 7; `hair_color` 7, 8 | `accessory` 7; `hair_color` 9, 10 |
+| `fashion` | `clothes` 2, 3; `accessory` 6, 13 | `clothes` 4; `accessory` 9, 11 | `clothes` 6; `accessory` 8 |
+
+Um acessório pode não aparecer com o penteado atual (`excluded_hair`). Quem sorteia o item deve considerar isso; brincos, por exemplo, só aparecem com penteados que deixam as orelhas à mostra.
+
+## Chapéu de profissão
+
+`VillagerVisual.set_profession_headwear` liga o chapéu. O diretor liga quando o local de trabalho tem nível igual ou maior que `headwear_level` (2) de `villager_settings`. Desligado, o inverno usa o gorro comum.
+
+## Tamanho no mundo
+
+`villager_scale`, em `villager_settings.gd`, multiplica o tamanho de todos. O padrão é 1.0; 0.7 é o valor planejado para as construções maiores.
 
 ## Regras de combinação
 
@@ -47,6 +80,10 @@ A simulação deve sortear cada chave com a quantidade da tabela (`appearance_va
 | Animador | `entertainer` | `lute` | tocar |
 | Carpinteiro | `carpenter` | `saw` | serrar |
 | Minerador | `miner` | `pickaxe` | golpe |
+| Pastor | `herder` | `crook` | espera com o cajado |
+| Oculista | `optometrist` | `lens` | preparo |
+| Cabeleireiro | `hairdresser` | `comb` | preparo |
+| Estilista | `stylist` | `hanger` | segurar o cabide |
 
 No inverno o casaco tem o mesmo corte para todos, com cores por profissão em `winter_coats`, `winter_scarves` e `winter_hats`. A arte é cinza e `villager_winter.gdshader` colore apenas as áreas neutras, preservando contorno, barras e botões. Carpinteiro e minerador têm chapéus de inverno próprios (`winter_hat`); os demais usam o gorro.
 
@@ -56,7 +93,7 @@ Bocas e pálpebras têm uma camada de realce (`_accent`), colorida por `lip_acce
 
 ## Memória de texturas
 
-`VillagerPartLibrary` recorta cada peça e guarda cabelo, sobrancelhas, íris e realces como luminância (LA8). As cores quentes do cabelo voltam no shader. Com 120 habitantes aleatórios são cerca de 14 MB no verão e 15,4 MB depois do inverno; o teste `test_texture_memory_of_a_full_random_village` mede e limita esse valor.
+`VillagerPartLibrary` recorta cada peça e guarda cabelo, sobrancelhas, íris e realces como luminância (LA8). As cores quentes do cabelo voltam no shader. Com 120 habitantes aleatórios são cerca de 16 MB no verão e 17,5 MB depois do inverno; o teste `test_texture_memory_of_a_full_random_village` mede e limita esse valor.
 
 ## Folhas de revisão
 
@@ -64,4 +101,4 @@ Bocas e pálpebras têm uma camada de realce (`_accent`), colorida por `lip_acce
 godot --path . res://tests/visual/villager_review.tscn -- --output=<pasta> [--only=faces,hair]
 ```
 
-Folhas: `starters`, `turnaround`, `faces`, `hair`, `accessories`, `professions`, `expressions`, `crowd`, `eyes_checkpoint`, `hair_detail`, `readability`, `clothes` e `max_zoom`.
+Folhas: `starters`, `turnaround`, `faces`, `hair`, `accessories`, `professions`, `expressions`, `crowd`, `eyes_checkpoint`, `hair_detail`, `readability`, `clothes`, `styles` e `max_zoom`.

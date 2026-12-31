@@ -51,6 +51,7 @@ var _shown_blink: bool = false
 var _is_hatted: bool = false
 var _tool: StringName = &""
 var _winter: bool = false
+var _profession_headwear: bool = true
 var _facing: Facing = Facing.FRONT
 var _mirrored: bool = false
 var _rig: Node2D
@@ -105,6 +106,13 @@ func set_outfit(id: StringName) -> void:
 	if id == _outfit:
 		return
 	_outfit = id
+	_refresh()
+
+
+func set_profession_headwear(enabled: bool) -> void:
+	if enabled == _profession_headwear:
+		return
+	_profession_headwear = enabled
 	_refresh()
 
 
@@ -305,7 +313,7 @@ func _refresh() -> void:
 	_set_part(&"head_skin", "%s/head" % view, _look.skin)
 	var hat_path := _hat_path(outfit_path, winter_path)
 	if hat_path == winter_path + "hat":
-		_set_winter_part(&"hat", hat_path, DATA.winter_hat_of(_outfit))
+		_set_winter_part(&"hat", hat_path, DATA.winter_hat_of(_outfit if _profession_headwear else DATA.default_outfit))
 	else:
 		_sprites[&"hat"].material = null
 		_set_part(&"hat", hat_path)
@@ -335,8 +343,8 @@ func _refresh() -> void:
 
 func _hat_path(outfit_path: String, winter_path: String) -> String:
 	if not _winter:
-		return outfit_path + "hat"
-	if ResourceLoader.exists(PARTS_ROOT + outfit_path + "winter_hat.svg"):
+		return outfit_path + "hat" if _profession_headwear else ""
+	if _profession_headwear and ResourceLoader.exists(PARTS_ROOT + outfit_path + "winter_hat.svg"):
 		return outfit_path + "winter_hat"
 	return winter_path + "hat"
 

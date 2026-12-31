@@ -34,14 +34,15 @@ func _init(id: int = 0) -> void:
 	add_child(visual)
 
 
-func dress(villager: VillagerState, appearance: VillagerAppearance, outfit_id: StringName, winter: bool) -> void:
+func dress(villager: VillagerState, appearance: VillagerAppearance, outfit_id: StringName, winter: bool, headwear: bool) -> void:
 	visual.set_outfit(outfit_id if outfit_id != &"" else appearance.clothes_of(villager.appearance, villager.id))
 	visual.set_winter_layer(winter)
+	visual.set_profession_headwear(headwear)
 
 
-func look_like(villager: VillagerState, appearance: VillagerAppearance) -> void:
+func look_like(villager: VillagerState, appearance: VillagerAppearance, world_scale: float) -> void:
 	visual.set_look(appearance.look_of(villager.appearance, villager.id))
-	visual.scale = Vector2.ONE * appearance.body_scale_of(villager.appearance, villager.id)
+	visual.scale = Vector2.ONE * world_scale * appearance.body_scale_of(villager.appearance, villager.id)
 
 
 func face(grid_direction: Vector2) -> void:

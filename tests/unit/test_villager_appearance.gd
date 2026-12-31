@@ -5,8 +5,8 @@ const VISUAL_SCENE := preload("res://src/presentation/villagers/villager_visual.
 const ART := "res://assets/characters/"
 const VIEWS: Array[String] = ["front", "back"]
 const BODY_PARTS: Array[String] = ["arm_near", "arm_far", "leg_near", "leg_far", "torso"]
-const PROFESSION_OUTFITS: Array[StringName] = [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner"]
-const PROFESSION_TOOLS: Array[StringName] = [&"hoe", &"axe", &"hammer", &"needle", &"rod", &"herbs", &"lute", &"saw", &"pickaxe"]
+const PROFESSION_OUTFITS: Array[StringName] = [&"farmer", &"lumberjack", &"builder", &"tailor", &"fisher", &"healer", &"entertainer", &"carpenter", &"miner", &"herder", &"optometrist", &"hairdresser", &"stylist"]
+const PROFESSION_TOOLS: Array[StringName] = [&"hoe", &"axe", &"hammer", &"needle", &"rod", &"herbs", &"lute", &"saw", &"pickaxe", &"crook", &"lens", &"comb", &"hanger"]
 const MOODS: Array[StringName] = [&"neutral", &"closed", &"happy", &"sad", &"tired", &"hungry", &"cold", &"surprised", &"sleeping", &"effort"]
 const UNBOUNDED_KEYS: Array[StringName] = [&"body", &"skin", &"hair", &"hair_color", &"eyes", &"eye_color", &"mouth", &"accessory", &"clothes"]
 
@@ -191,6 +191,60 @@ func test_no_character_art_reaches_the_canvas_edge() -> void:
 			clipped.append(path)
 	assert_true(paths.size() > BODY_PARTS.size(), "art files were found")
 	assert_equal(clipped, PackedStringArray(), "clipped art")
+
+
+func test_every_variant_is_either_basic_or_earned_once() -> void:
+	var counts := {
+		&"clothes": DATA.clothes.size(),
+		&"hair": DATA.hair_styles.size(),
+		&"hair_color": DATA.hair_colors.size(),
+		&"accessory": DATA.accessories.size() + 1,
+	}
+	var owners := {}
+	var ids := {}
+	for item in DATA.styles.earned:
+		assert_true(counts.has(item.key) and item.index >= 0 and item.index < counts[item.key], "range %s" % item.id)
+		assert_true([&"vision", &"grooming", &"fashion"].has(item.service), "service %s" % item.id)
+		assert_true(item.rarity >= 1 and item.rarity <= 3, "rarity %s" % item.id)
+		assert_true(not ids.has(item.id), "unique %s" % item.id)
+		ids[item.id] = true
+		owners["%s:%d" % [item.key, item.index]] = owners.get("%s:%d" % [item.key, item.index], 0) + 1
+	for key: StringName in counts:
+		for index: int in counts[key]:
+			var earned: int = owners.get("%s:%d" % [key, index], 0)
+			assert_equal(earned, 0 if DATA.styles.basic_of(key).has(index) else 1, "%s %d" % [key, index])
+	assert_equal(DATA.styles.basic_of(&"clothes").size(), 3, "three simple outfits")
+	assert_equal(DATA.styles.basic_of(&"accessory"), PackedInt32Array([0]), "no accessory")
+
+
+func test_villagers_without_choices_wear_only_basic_items() -> void:
+	for seed_value in range(1, 200):
+		var empty: Dictionary[StringName, int] = {}
+		var look := DATA.look_of(empty, seed_value)
+		assert_true(DATA.styles.is_basic(&"hair", DATA.hair_styles.find(look.hair_style)), "hair %d" % seed_value)
+		assert_true(DATA.styles.is_basic(&"hair_color", DATA.hair_colors.find(look.hair_color)), "colour %d" % seed_value)
+		assert_true(DATA.styles.is_basic(&"clothes", DATA.clothes.find(DATA.clothes_of(empty, seed_value))), "clothes %d" % seed_value)
+
+
+func test_profession_headwear_follows_the_flag() -> void:
+	_visual = VISUAL_SCENE.instantiate() as VillagerVisual
+	_visual.set_outfit(&"farmer")
+	_visual.set_profession_headwear(false)
+	assert_true(not _visual.is_hat_shown(), "no hat before the workplace grows")
+	_visual.set_profession_headwear(true)
+	assert_true(_visual.is_hat_shown(), "hat")
+	_visual.set_winter_layer(true)
+	_visual.set_outfit(&"miner")
+	var helmet := _visual.get_part_texture(&"hat")
+	_visual.set_profession_headwear(false)
+	assert_true(_visual.is_hat_shown() and _visual.get_part_texture(&"hat") != helmet, "plain warm hat")
+
+
+func test_every_everyday_outfit_has_its_own_winter_coat() -> void:
+	var seen: Array[Color] = []
+	for outfit in DATA.clothes:
+		assert_true(not seen.has(DATA.winter_coat_of(outfit)), "coat of %s is unique" % outfit)
+		seen.append(DATA.winter_coat_of(outfit))
 
 
 func _art_paths(folder: String) -> PackedStringArray:

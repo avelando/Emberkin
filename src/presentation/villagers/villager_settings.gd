@@ -1,6 +1,10 @@
 class_name VillagerSettings
 extends Resource
 
+@export_group("Appearance")
+@export var villager_scale := 1.0
+@export var headwear_level := 2
+
 @export_group("Movement")
 @export var walk_speed := 1.2
 @export var corner_radius := 0.3

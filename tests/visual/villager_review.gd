@@ -8,6 +8,7 @@ const INK := Color("#5b3b3a")
 const PROFESSIONS: Array[Array] = [
 	[&"farmer", &"hoe"], [&"lumberjack", &"axe"], [&"builder", &"hammer"], [&"tailor", &"scissors"],
 	[&"fisher", &"rod"], [&"healer", &"herbs"], [&"entertainer", &"lute"], [&"carpenter", &"saw"], [&"miner", &"pickaxe"],
+	[&"herder", &"crook"], [&"optometrist", &"lens"], [&"hairdresser", &"comb"], [&"stylist", &"hanger"],
 ]
 const STARTERS: Array[Array] = [
 	[1, 1, 5, 0, 0, 0, 0, 0],
@@ -34,7 +35,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_output)
-	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes", &"max_zoom"]:
+	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes", &"styles", &"max_zoom"]:
 		if _only.is_empty() or _only.has(sheet):
 			await call("_sheet_" + sheet)
 	get_tree().quit()
@@ -329,6 +330,34 @@ func _sheet_readability() -> void:
 	for row in rows.size():
 		_label(root, rows[row][0], Vector2(8, 120 + row * cell.y), 16)
 	await _capture(root, size, "readability.png")
+
+
+func _sheet_styles() -> void:
+	var services: Array[StringName] = [&"vision", &"grooming", &"fashion"]
+	var cell := Vector2(150, 250)
+	var columns := 17
+	var size := Vector2i(int(cell.x) * columns + 140, int(cell.y) * (services.size() + 2) + 40)
+	var root := _page(size)
+	for row in 2:
+		_label(root, "new", Vector2(10, 110 + row * cell.y), 22)
+		for column in columns:
+			var empty: Dictionary[StringName, int] = {}
+			var seed_value := row * columns + column + 1
+			var visual := _add(root, [], Vector2(200 + column * cell.x, 220 + row * cell.y), 1.8)
+			visual.set_look(DATA.look_of(empty, seed_value))
+			visual.set_outfit(DATA.clothes_of(empty, seed_value))
+	for row in services.size():
+		_label(root, services[row], Vector2(10, 110 + (row + 2) * cell.y), 22)
+		var items := DATA.styles.items_of(services[row], 3)
+		for column in items.size():
+			var item := items[column]
+			var values := [3, 1, 0, 0, 0, 0, 0, 0]
+			var slot: int = {&"hair": 1, &"hair_color": 2, &"accessory": 6, &"clothes": 7}[item.key]
+			values[slot] = item.index
+			var at := Vector2(200 + column * cell.x, 220 + (row + 2) * cell.y)
+			_add(root, values, at, 1.8)
+			_label(root, "%s %d" % [item.id, item.rarity], at + Vector2(-70, 6), 12)
+	await _capture(root, size, "styles.png")
 
 
 func _sheet_max_zoom() -> void:
