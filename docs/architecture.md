@@ -42,6 +42,7 @@ func set_building_enabled(building_id: int, enabled: bool) -> CommandResult
 func select_recipe(building_id: int, recipe_id: StringName) -> CommandResult
 func set_protected_stock(resource_id: StringName, amount: int) -> CommandResult
 func collect_spot(spot_id: int) -> CommandResult
+func equip_style(villager_id: int, slot: StringName, value: int) -> CommandResult
 
 func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult
 func check_upgrade(building_id: int) -> CommandResult
@@ -63,10 +64,31 @@ func get_feeding_report(building_id: int) -> Dictionary
 func get_household_report(building_id: int) -> Dictionary
 func get_service_report(service_id: StringName) -> Dictionary
 func get_gathering_spots() -> Array[Dictionary]
+func get_storage_report(building_id: int) -> Dictionary
+func get_village_overview() -> Dictionary
+func get_happiness_permille() -> int
+func get_build_preview(definition_id: StringName) -> Dictionary
+func get_cargo_in_transit() -> Array[Dictionary]
+func get_reach_preview(definition_id: StringName, cell: Vector2i) -> Dictionary
+func get_style_options(villager_id: int) -> Dictionary
+func get_requests() -> Array[Dictionary]
 func get_water_cells() -> Array[Vector2i]
 func get_mountain_cells() -> Array[Vector2i]
 func find_invariant_violations() -> PackedStringArray
 ```
+
+Cada recurso declara em `storage_id` a construção que o guarda. O saldo é único; os limites de todos os armazéns e depósitos se somam, e o último de cada não pode ser demolido.
+
+`get_storage_report` devolve `storage_id`, `level` e `resources` (`id -> {amount, reserved, capacity, own_capacity, incoming}`); vazio se a construção não guarda nada. `get_village_overview` devolve `population`, `housing_capacity`, `professions`, `households_by_level`, `comfort`, `happiness`, `health`, `people_fed`, `stock_minutes`, `foods` e `needs`. `get_build_preview` devolve `people_fed_full_staff`; vazio se a construção não produz comida.
+
+As consultas abaixo já existem e devolvem vazio até a mecânica chegar:
+
+- `get_cargo_in_transit`: `{id, from_building_id, to_building_id, resource_id, amount, departure_ms, arrival_ms}`
+- `get_reach_preview`: `{cells, household_ids, people}`
+- `get_style_options`: `{villager_id, slots}`, com `slots` de `slot -> {equipped, owned}`
+- `get_requests`: `{id, villager_id, kind, target_id, created_ms, reward, happiness, is_fulfilled}`
+
+`equip_style` devolve `NOT_ALLOWED` e `get_happiness_permille` devolve 0 até o bem-estar existir.
 
 `get_population_summary` devolve: `total`, `unassigned`, `active`, `idle`, `total_slots`, `occupied_slots`, `housing_capacity`, `housed`, `camping`, `without_winter_clothes` e `professions` (`id -> {assigned, active, idle, slots}`). `idle` conta apenas quem tem profissão e está sem posto.
 

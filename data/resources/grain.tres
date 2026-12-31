@@ -7,6 +7,7 @@
 script = ExtResource("1_res")
 id = &"grain"
 name_key = "resource.grain"
+storage_id = &"warehouse"
 category = &"food"
 initial_amount = 120
 base_capacity = 100

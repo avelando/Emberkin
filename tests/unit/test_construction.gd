@@ -137,7 +137,7 @@ func test_demolition_refunds_and_respects_residents() -> void:
 
 func test_losing_capacity_keeps_the_surplus_valid() -> void:
 	var custom := catalog.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameCatalog
-	custom.get_building(&"warehouse").is_demolishable = true
+	custom.get_building(&"warehouse").keeps_one = false
 	var simulation := VillageSimulation.create_new(custom, 1)
 	stock_up(simulation, [&"grain"])
 	assert_ok(simulation.demolish_building(building_of(simulation, &"warehouse").id), "demolish storage")

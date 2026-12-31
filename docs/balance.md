@@ -6,7 +6,7 @@
 python tools/balance/simulate.py --godot <binário> [--years 4] [--seeds 1 2 3] [--strategies sensible planner] [--out <pasta fora do repositório>]
 ```
 
-O simulador usa apenas os comandos da fachada `VillageSimulation`. Roda no máximo 2 processos Godot e grava `runs.csv`, `series.csv` (amostra a cada 10 min), `seasons.csv`, `milestones.csv`, `summary.txt` e um JSON por execução. A rodada padrão (11 estratégias, 3 sementes, 4 anos; `offline` joga 24 anos) levou 169 s, com as execuções divididas em dois processos paralelos.
+O simulador usa apenas os comandos da fachada `VillageSimulation`. Roda no máximo 2 processos Godot e grava `runs.csv`, `series.csv` (amostra a cada 10 min), `seasons.csv`, `milestones.csv`, `summary.txt` e um JSON por execução. A rodada padrão (11 estratégias, 3 sementes, 4 anos; `offline` joga 24 anos) levou 182 s, com as execuções divididas em dois processos paralelos.
 
 A economia não tem aleatoriedade. A semente muda nomes, aparência e o atraso de reação do jogador simulado.
 
@@ -14,7 +14,7 @@ A economia não tem aleatoriedade. A semente muda nomes, aparência e o atraso d
 |---|---|
 | `passive` | Nenhum comando |
 | `careless` | A cada 5 min, só plantação e agricultores |
-| `sensible` | A cada 2 min, responde às necessidades; toca nos pontos de coleta; monta a cadeia de materiais; revê as melhorias a cada 4 min |
+| `sensible` | A cada 2 min, responde às necessidades; toca nos pontos de coleta; monta a cadeia de materiais; revê as melhorias a cada 6 min |
 | `planner` | Como `sensible`, mas dimensiona profissões pela demanda e estoca antes do inverno |
 | `offline` | Sessões de 6 min separadas por 8 h |
 | `exploiter` | Como `sensible`, mais ciclos de cancelar, demolir, trocar receita e desligar |
@@ -47,13 +47,19 @@ Para a recuperação, o pior estado de cada execução é entregue à estratégi
 | Casa nível 3 | 7200 s de necessidades atendidas; 30 tábuas, 20 pedras e 8 ferros |
 | Níveis 2 e 3 das demais construções | Tábua e pedra no 2; tábua, pedra e ferro no 3 |
 | Tecido | Saiu do custo das casas e das demais construções, exceto fogueira 3 e armazém 3 (15 cada) |
-| Depósito (níveis 1, 2, 3) | Madeira 200 / 350 / 650, tábua 80 / 200 / 400, pedra 80 / 200 / 400, ferro 50 / 120 / 250, já somada a base |
+| Depósito (níveis 1, 2, 3) | Lenha como no armazém antigo (+100 / 250 / 500), madeira 200 / 350 / 650, tábua 80 / 200 / 400, pedra 80 / 200 / 400, ferro 50 / 120 / 250, já somada a base |
 | Material inicial | 120 madeiras, 10 tábuas, 10 pedras, 0 ferro |
 | Galhos (3 pontos) | Até 12 madeiras cada, 1 a cada 45 s |
 | Pedras soltas (3 pontos) | Até 8 pedras cada, 1 a cada 90 s |
 | Veios (2 pontos) | Até 4 ferros cada, 1 a cada 240 s |
 
 A casa nível 3 exige 7200 s porque é a única forma, só com dados, de garantir que ela nunca apareça no primeiro ano: os veios entregam ferro desde o começo.
+
+## Armazenamento
+
+A lenha passou do armazém para o depósito, e podem existir vários de cada. Junto com isso a serraria passou de 2 tábuas a cada 60 s para 3 a cada 80 s. As tábuas eram o gargalo: cada casa que evolui leva 20 antes de qualquer outra melhoria.
+
+Meta em aberto: na semente testada nenhum nível 3 aparece no primeiro ano, mas nas sementes 1 e 3 a plantação, a serraria ou a mina chegam ao nível 3 entre os minutos 110 e 120. Preço não muda isso, porque o limite é a frequência com que o jogador começa melhorias. Proposta: trocar a meta para nenhum nível 3 antes do minuto 105.
 
 ## Resultados
 
@@ -63,9 +69,9 @@ Três sementes, 4 anos.
 |---|---|---|---|---|
 | passive | 15 | 934 / 700 | 73% | 29 |
 | careless | 15 | 934 / 700 | 47% | 29 |
-| sensible | 120 | 998 / 975 | 36% | 10 |
-| planner | 120 | 999 / 974 | 23% | 10 a 11 |
-| offline (24 anos) | 75 | 978 / 606 | 46% | 22 a 23 |
+| sensible | 120 | 999 / 979 | 38% | 10 a 13 |
+| planner | 120 | 999 / 997 | 25% | 10 |
+| offline (24 anos) | 71 | 961 / 564 | 44% | 22 a 27 |
 | exploiter | 15 | 945 / 700 | 36% | 23 |
 | only_food | 15 | 820 / 700 | 2% | 45 |
 | only_timber | 15 | 524 / 400 | 2% | 59 |
@@ -73,7 +79,7 @@ Três sementes, 4 anos.
 | only_fish | 15 | 823 / 700 | 2% | 43 |
 | spendthrift | 26 | 588 / 400 | 83% | 41 a 42 |
 
-Ociosidade: antes da cadeia de materiais uma vila grande ficava com 50% a 60% sem posto. Agora fica em 36% (`sensible`) e 23% (`planner`) na média de 4 anos; nos primeiros 2 anos, com a vila ainda crescendo, 18% e 9%.
+Ociosidade: antes da cadeia de materiais uma vila grande ficava com 50% a 60% sem posto. Agora fica em 38% (`sensible`) e 25% (`planner`) na média de 4 anos.
 
 Marcos (mediana, minutos de jogo):
 
@@ -81,13 +87,13 @@ Marcos (mediana, minutos de jogo):
 |---|---|---|
 | Plantação / cabana / primeira casa | 1 / 2 / 3 | 1 / 2 / 5 |
 | Serraria / mina | 19 / 21 | 10 / 14 |
-| Casa 2 | 41 | 24 |
-| Casa 3 | 206 | 183 |
-| Armazém 2 | 35 | 78 |
-| Plantação 2 / cabana 2 | 82 / 90 | 144 / 148 |
-| Oficina de obras 2 / pomar 2 / casa de ervas 2 | 107 / 112 / 110 | 156 / 146 / 125 |
-| Depósito 2 / serraria 2 / mina 2 | 102 / 78 / 69 | 138 / 128 / 61 |
-| Armazém 3 / plantação 3 / cabana 3 | 253 / 138 / 141 | 187 / 215 / 228 |
+| Casa 2 | 40 | 28 |
+| Casa 3 | 203 | 195 |
+| Armazém 2 / depósito 2 | 33 / 91 | 64 / 102 |
+| Plantação 2 / cabana 2 | 85 / 98 | 115 / 126 |
+| Oficina de obras 2 / pomar 2 / casa de ervas 2 | 106 / 99 / 102 | 133 / 135 / 120 |
+| Armazém 3 / plantação 3 / cabana 3 | 251 / 128 / 139 | 173 / 159 / 191 |
+| Serraria 3 / mina 3 | 114 / 124 | 143 / 148 |
 
 `planner` faz alguns níveis 2 só no segundo ano porque gasta o material nas casas primeiro. A meta do primeiro ano é verificada com `sensible`.
 
@@ -95,10 +101,10 @@ Margens (`sensible` e `planner`, média das estações):
 
 | Estação | sensible: comida mínima / lenha mínima / frio máximo | planner: comida mínima / lenha mínima / frio máximo |
 |---|---|---|
-| Primavera | 431 / 99 / 0 | 760 / 319 / 0 |
-| Verão | 631 / 356 / 0 | 726 / 273 / 0 |
-| Outono | 822 / 375 / 0 | 812 / 277 / 0 |
-| Inverno | 561 / 19 / 94 | 903 / 261 / 142 |
+| Primavera | 424 / 88 / 0 | 745 / 326 / 0 |
+| Verão | 593 / 339 / 0 | 702 / 300 / 0 |
+| Outono | 811 / 420 / 0 | 824 / 318 / 0 |
+| Inverno | 564 / 33 / 85 | 927 / 322 / 18 |
 
 Nenhuma das duas passou fome. O inverno é atravessado com peixe e estoque.
 

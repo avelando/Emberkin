@@ -258,6 +258,19 @@ func test_the_river_never_cuts_the_village_off() -> void:
 	assert_equal(reached.size(), map.size.x * map.size.y - water.size(), "every dry cell is reachable")
 
 
+func test_a_farm_growing_flax_and_a_planned_building_still_describe_their_food() -> void:
+	var simulation := new_simulation()
+	simulation.set_building_enabled(building_of(simulation, &"campfire").id, false)
+	var farm := spawn(simulation, &"farm")
+	assert_ok(simulation.select_recipe(farm.id, &"grow_flax"), "flax")
+	assert_ok(simulation.set_profession_count(&"farmer", 4), "farmers")
+	var report := simulation.get_feeding_report(farm.id)
+	assert_equal([report["food_id"], report["people_fed_now"]], [&"grain", 0], "no food now")
+	assert_true(report["people_fed_full_staff"] > 0, "what it could feed")
+	assert_equal(simulation.get_build_preview(&"farm")["people_fed_full_staff"], report["people_fed_full_staff"], "preview matches")
+	assert_equal(simulation.get_build_preview(&"house"), {}, "not a producer")
+
+
 func test_orchard_rests_in_winter_and_fishing_continues() -> void:
 	var produced := {}
 	for season in [0, 3]:

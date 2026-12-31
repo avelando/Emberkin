@@ -59,7 +59,7 @@ func _plan_construction() -> void:
 			actions.place(definition_id)
 	if actions.count_sites() >= 2 or actions.count(&"farm") == 0 or actions.count(&"lumber_hut") == 0:
 		return
-	if _decisions % 2 == 0 and actions.get_need_severity(&"food") < 1 and _upgrade_something():
+	if _decisions % 3 == 0 and actions.get_need_severity(&"food") < 1 and _upgrade_something():
 		return
 	if _needs_house():
 		actions.place(&"house")

@@ -68,6 +68,21 @@ func get_feeding_report(building_id: int) -> Dictionary:
 	}
 
 
+func get_build_preview(definition_id: StringName) -> Dictionary:
+	var definition := _context.get_building_definition(definition_id)
+	if definition == null:
+		return {}
+	var planned := BuildingState.new()
+	planned.definition_id = definition_id
+	planned.level = 1
+	var recipe := _find_food_recipe(planned)
+	if recipe == null:
+		return {}
+	var comfort := NeedsSystem.compute_comfort_permille(_context)
+	var milli := _get_meal_milli(planned, recipe, definition.get_level(1).worker_slots, _context.get_season(), comfort)
+	return {"people_fed_full_staff": milli / SimulationContext.PERMILLE}
+
+
 func _count_producers() -> Dictionary[int, int]:
 	var producers: Dictionary[int, int] = {}
 	var builders: Dictionary[int, int] = {}
@@ -109,7 +124,8 @@ func _find_food_recipe(building: BuildingState) -> RecipeDefinition:
 	var chosen := building.active_recipe_id if building.active_recipe_id != &"" else building.selected_recipe_id
 	if chosen != &"":
 		var recipe := _context.get_recipe(chosen)
-		return recipe if _context.get_food_output(recipe) != &"" else null
+		if _context.get_food_output(recipe) != &"":
+			return recipe
 	for recipe_id in _context.get_level_definition(building).recipe_ids:
 		var recipe := _context.get_recipe(recipe_id)
 		if _context.get_food_output(recipe) != &"":

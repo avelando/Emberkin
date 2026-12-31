@@ -94,7 +94,7 @@ func test_build_panel_highlights_what_is_missing() -> void:
 	assert_true(card.button.disabled, "unavailable")
 	assert_equal(card.get_status_text(), "Not enough resources.\nMissing: Wood 20", "reason")
 	assert_equal(card.cost.chip_texts(), PackedStringArray(["Wood 30 (−20)"]), "cost")
-	assert_false(interface.build_panel.cards[&"warehouse"].visible, "permanent buildings are hidden")
+	assert_false(interface.build_panel.cards[&"campfire"].visible, "unique buildings already standing are hidden")
 	assert_false(interface.build_panel.cards.has(&"missing"), "only catalog")
 	set_amount(session.simulation, &"wood", 80)
 	interface.refresh()

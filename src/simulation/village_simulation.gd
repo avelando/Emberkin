@@ -23,6 +23,7 @@ var _meals: MealSystem
 var _households: HouseholdSystem
 var _food_reports: FoodReportSystem
 var _gathering: GatheringSystem
+var _reports: StorageReportSystem
 
 
 func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
@@ -39,6 +40,7 @@ func _init(game_catalog: GameCatalog, village_state: VillageState) -> void:
 	_households = HouseholdSystem.new(_context, _population, ServiceSystem.new(_context, _workforce), _workforce, _ledger)
 	_food_reports = FoodReportSystem.new(_context, _ledger, _workforce, _production)
 	_gathering = GatheringSystem.new(_context, _ledger, _production)
+	_reports = StorageReportSystem.new(_context, _ledger)
 
 
 static func create_new(game_catalog: GameCatalog, random_seed: int) -> VillageSimulation:
@@ -101,6 +103,10 @@ func set_protected_stock(resource_id: StringName, amount: int) -> CommandResult:
 
 func collect_spot(spot_id: int) -> CommandResult:
 	return _finish_command(_gathering.collect(spot_id))
+
+
+func equip_style(_villager_id: int, _slot: StringName, _value: int) -> CommandResult:
+	return CommandResult.failure(CommandResult.Code.NOT_ALLOWED)
 
 
 func check_placement(definition_id: StringName, cell: Vector2i) -> CommandResult:
@@ -202,6 +208,55 @@ func get_mountain_cells() -> Array[Vector2i]:
 
 func get_gathering_spots() -> Array[Dictionary]:
 	return _gathering.get_spots()
+
+
+func get_storage_report(building_id: int) -> Dictionary:
+	return _reports.get_storage_report(building_id)
+
+
+func get_village_overview() -> Dictionary:
+	var population := _population.get_summary(_workforce)
+	var levels := {}
+	for household in _population.get_households():
+		levels[household.level] = levels.get(household.level, 0) + 1
+	var food := _food_reports.get_food_report()
+	return {
+		"population": population["total"],
+		"housing_capacity": population["housing_capacity"],
+		"professions": population["professions"],
+		"households_by_level": levels,
+		"comfort": _needs.get_comfort_permille(),
+		"happiness": get_happiness_permille(),
+		"health": 0,
+		"people_fed": food["people_fed"],
+		"stock_minutes": food["stock_minutes"],
+		"foods": food["foods"],
+		"needs": get_needs(),
+	}
+
+
+func get_happiness_permille() -> int:
+	return 0
+
+
+func get_build_preview(definition_id: StringName) -> Dictionary:
+	return _food_reports.get_build_preview(definition_id)
+
+
+func get_cargo_in_transit() -> Array[Dictionary]:
+	return []
+
+
+func get_reach_preview(_definition_id: StringName, _cell: Vector2i) -> Dictionary:
+	return {}
+
+
+func get_style_options(_villager_id: int) -> Dictionary:
+	return {}
+
+
+func get_requests() -> Array[Dictionary]:
+	return []
 
 
 func find_invariant_violations() -> PackedStringArray:

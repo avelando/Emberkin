@@ -189,6 +189,11 @@ func collect_spot(spot_id: int) -> CommandResult:
 		return simulation.collect_spot(spot_id))
 
 
+func equip_style(villager_id: int, slot: StringName, value: int) -> CommandResult:
+	return _run_command(&"equip_style", false, func() -> CommandResult:
+		return simulation.equip_style(villager_id, slot, value))
+
+
 func select_recipe(building_id: int, recipe_id: StringName) -> CommandResult:
 	return _run_command(&"select_recipe", false, func() -> CommandResult:
 		return simulation.select_recipe(building_id, recipe_id))

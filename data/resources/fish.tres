@@ -6,6 +6,7 @@
 script = ExtResource("1_res")
 id = &"fish"
 name_key = "resource.fish"
+storage_id = &"warehouse"
 category = &"food"
 base_capacity = 100
 automatic_priority = 4

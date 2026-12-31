@@ -116,7 +116,36 @@ func test_materials_live_in_the_stockyard_and_full_stock_halts_production() -> v
 	assert_equal([simulation.get_amount(&"plank"), simulation.get_amount(&"wood")], [79, wood], "no batch is wasted")
 	set_amount(simulation, &"plank", 70)
 	simulation.advance(20 * MINUTE)
-	assert_equal([simulation.get_amount(&"plank"), simulation.get_amount(&"wood")], [80, wood - 20], "stops at the limit")
+	assert_equal([simulation.get_amount(&"plank"), simulation.get_amount(&"wood")], [79, wood - 12], "three whole batches and no more")
+
+
+func test_every_resource_names_the_storage_that_holds_it() -> void:
+	for resource in catalog.resources:
+		var expected := &"stockyard" if [&"wood", &"firewood", &"plank", &"stone", &"iron"].has(resource.id) else &"warehouse"
+		assert_equal(resource.storage_id, expected, String(resource.id))
+	var broken := catalog.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as GameCatalog
+	broken.get_building(&"warehouse").get_level(1).storage_bonus[&"wood"] = 1
+	assert_true(ProgressionValidator.new(broken).find_violations().has("warehouse level 1 holds wood, which belongs elsewhere"), "misplaced")
+
+
+func test_several_storages_add_their_limits_and_the_extra_one_may_go() -> void:
+	var simulation := _idle_village()
+	var capacity := simulation.get_capacity(&"firewood")
+	var first := building_of(simulation, &"stockyard")
+	var second := spawn(simulation, &"stockyard")
+	assert_equal(simulation.get_capacity(&"firewood"), capacity + 100, "limits add up")
+	var report := simulation.get_storage_report(second.id)
+	assert_equal([report["storage_id"], report["level"], report["resources"].keys()], [&"stockyard", 1, [&"wood", &"firewood", &"plank", &"stone", &"iron"]], "report")
+	assert_equal([report["resources"][&"wood"]["capacity"], report["resources"][&"wood"]["own_capacity"]], [350, 150], "shared pool")
+	assert_equal(simulation.get_storage_report(building_of(simulation, &"campfire").id), {}, "stores nothing")
+	assert_ok(simulation.demolish_building(first.id), "extra storage")
+	assert_code(simulation.demolish_building(second.id), CommandResult.Code.NOT_ALLOWED, "the last one stays")
+
+
+func test_the_village_overview_sums_the_village() -> void:
+	var overview := new_simulation().get_village_overview()
+	assert_equal([overview["population"], overview["households_by_level"], overview["comfort"]], [15, {}, 1000], "overview")
+	assert_equal(overview["foods"].keys(), [&"grain", &"fish", &"fruit"], "foods")
 
 
 func test_the_mine_needs_the_mountain() -> void:
