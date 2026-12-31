@@ -406,7 +406,7 @@ func _mood_of(actor: VillagerActor) -> StringName:
 	if animation == &"sleep":
 		return &"sleeping"
 	if animation == &"sit":
-		return &"happy" if reacting else &"sleeping"
+		return &"happy" if reacting else &"neutral"
 	if reacting and animation == &"work":
 		return &"effort"
 	if reacting and animation == &"carry":
