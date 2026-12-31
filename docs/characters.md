@@ -55,11 +55,11 @@ Um acessório pode não aparecer com o penteado atual (`excluded_hair`). Quem so
 
 ## Tamanho no mundo
 
-`villager_scale`, em `villager_settings.gd`, multiplica o tamanho de todos. O padrão é 1.0; 0.7 é o valor planejado para as construções maiores.
+`villager_scale`, em `villager_settings.gd`, multiplica o tamanho de todos. O padrão é 0.7.
 
 ## Regras de combinação
 
-- Com chapéu, os acessórios do espaço `head` somem, os enfeites altos do penteado (coques e chumaços) ficam escondidos e o cabelo é cortado na borda do chapéu por `villager_hair.gdshader`, sem arte extra.
+- Com chapéu, os acessórios do espaço `head` somem, os enfeites altos do penteado (coques e chumaços) ficam escondidos e o cabelo é cortado na borda do chapéu por `villager.gdshader`, sem arte extra.
 - Com roupa de inverno, o cachecol substitui os acessórios do espaço `neck`.
 - Cada acessório lista em `excluded_hair` os penteados com os quais não aparece.
 
@@ -85,7 +85,7 @@ Um acessório pode não aparecer com o penteado atual (`excluded_hair`). Quem so
 | Cabeleireiro | `hairdresser` | `comb` | preparo |
 | Estilista | `stylist` | `hanger` | segurar o cabide |
 
-No inverno o casaco tem o mesmo corte para todos, com cores por profissão em `winter_coats`, `winter_scarves` e `winter_hats`. A arte é cinza e `villager_winter.gdshader` colore apenas as áreas neutras, preservando contorno, barras e botões. Carpinteiro e minerador têm chapéus de inverno próprios (`winter_hat`); os demais usam o gorro.
+No inverno o casaco tem o mesmo corte para todos, com cores por profissão em `winter_coats`, `winter_scarves` e `winter_hats`. A arte é cinza e `villager.gdshader` colore apenas as áreas neutras, preservando contorno, barras e botões. Carpinteiro e minerador têm chapéus de inverno próprios (`winter_hat`); os demais usam o gorro.
 
 ## Animações
 
@@ -105,7 +105,9 @@ As coordenadas são em células a partir da célula da construção: `GridProjec
 | Sentar | `play(&"sit")` | ponto; subtrair `height` se o assento for elevado |
 | Deitar | `lie_down(feet, cor_da_coberta)` | ponto de descanso menos `Vector2(0, height)` |
 
-Na cama a origem do nó é o travesseiro. `feet` (1, 0) aponta os pés para baixo e à direita; (0, 1), para baixo e à esquerda. Deitado, o desenho usa 0,7 da escala normal. Qualquer outra animação levanta o habitante.
+Na cama a origem do nó é o travesseiro. `feet` (1, 0) aponta os pés para baixo e à direita; (0, 1), para baixo e à esquerda. Deitado, o desenho usa `sleeping_scale` (0,54) da escala normal, ajustado às camas. Qualquer outra animação levanta o habitante.
+
+Sentado, o quadril desce até o chão e, de frente, as pernas passam à frente do tronco, abertas, com os pés apontados para quem olha.
 
 ## Zoom distante
 
@@ -115,9 +117,25 @@ Todas as peças têm mipmaps. Abaixo de `far_zoom` (0,3), o diretor passa a atua
 
 Bocas e pálpebras têm uma camada de realce (`_accent`), colorida por `lip_accent_of` e `lid_accent_of`. Ela é invisível nas peles claras e aparece aos poucos nas escuras, entre `accent_fade_from` e `accent_full_at`.
 
+## Atlas e chamadas de desenho
+
+`VillagerPartLibrary` recorta cada peça na primeira vez em que ela é usada e a copia para uma de duas páginas de `VillagerAtlas`: uma colorida (RGBA8) e outra de luminância (LA8) para cabelo, sobrancelhas, íris e realces. As páginas têm 1024 px de largura, crescem em altura conforme necessário e têm mipmaps. Todas as peças juntas ocupam cerca de 1024 × 2560 por página, abaixo do limite de 4096 px de aparelhos Android antigos.
+
+Todos os sprites usam a mesma textura e o mesmo material (`villager.gdshader`), por isso o renderizador junta a vila inteira em poucas chamadas de desenho: 120 habitantes lado a lado custam uma. No renderizador de compatibilidade, qualquer diferença de `modulate` ou `self_modulate` entre sprites quebra o lote. Por isso o modo de pintura e a cor de cada sprite viajam na parte inteira de `region_rect.x` e as cores ficam numa textura de 256 × 1. O shader não usa uniformes por instância.
+
+Ao criar um sprite novo, use `region_of` e o material compartilhado, sem `modulate`. Ícones de `set_carried` são a exceção e têm textura própria.
+
 ## Memória de texturas
 
-`VillagerPartLibrary` recorta cada peça e guarda cabelo, sobrancelhas, íris e realces como luminância (LA8). As cores quentes do cabelo voltam no shader. Com 120 habitantes aleatórios são cerca de 16 MB no verão e 17,5 MB depois do inverno; o teste `test_texture_memory_of_a_full_random_village` mede e limita esse valor.
+Com 120 habitantes aleatórios são cerca de 16 MB no verão e 17,4 MB depois do inverno. Com todas as peças carregadas, as duas páginas somam 18,5 MB. O teste `test_texture_memory_of_a_full_random_village` limita o primeiro caso a 17,5 MB.
+
+As páginas só recebem as peças usadas. Cada quadro em que entram peças novas reenvia a página inteira à placa de vídeo, o que pode custar até cerca de 30 ms no computador de desenvolvimento, em geral só na carga e na troca de estação.
+
+`tests/visual/villager_stress.gd` mede chamadas de desenho, tempo de quadro, passo de pose e memória com 120 habitantes:
+
+```
+godot --path . --script res://tests/visual/villager_stress.gd -- --output=<pasta>
+```
 
 ## Folhas de revisão
 
