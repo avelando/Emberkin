@@ -17,6 +17,17 @@
 [ext_resource type="Texture2D" path="res://assets/world/decor.svg" id="decor"]
 [ext_resource type="Texture2D" path="res://assets/world/water_ripple.svg" id="ripple"]
 [ext_resource type="Texture2D" path="res://assets/world/river_wall.svg" id="river_wall"]
+[ext_resource type="Script" path="res://src/presentation/map/road_style.gd" id="road_script"]
+[ext_resource type="Texture2D" path="res://assets/world/path.svg" id="path"]
+[ext_resource type="Texture2D" path="res://assets/world/path_winter.svg" id="path_winter"]
+[ext_resource type="Texture2D" path="res://assets/world/road_stone.svg" id="road_stone"]
+[ext_resource type="Texture2D" path="res://assets/world/road_stone_winter.svg" id="road_stone_winter"]
+[ext_resource type="Texture2D" path="res://assets/world/road_asphalt.svg" id="road_asphalt"]
+[ext_resource type="Texture2D" path="res://assets/world/road_asphalt_winter.svg" id="road_asphalt_winter"]
+[ext_resource type="Texture2D" path="res://assets/world/road_kerb_stone.svg" id="kerb_stone"]
+[ext_resource type="Texture2D" path="res://assets/world/road_kerb_stone_winter.svg" id="kerb_stone_winter"]
+[ext_resource type="Texture2D" path="res://assets/world/road_kerb_asphalt.svg" id="kerb_asphalt"]
+[ext_resource type="Texture2D" path="res://assets/world/road_kerb_asphalt_winter.svg" id="kerb_asphalt_winter"]
 [ext_resource type="Texture2D" path="res://assets/world/shore_fringe.svg" id="shore_fringe"]
 [ext_resource type="Texture2D" path="res://assets/world/rock_face.svg" id="rock_face"]
 [ext_resource type="Texture2D" path="res://assets/world/mountain_ledges.svg" id="mountain_ledges"]
@@ -36,6 +47,31 @@
 [ext_resource type="Texture2D" path="res://assets/world/sea.svg" id="sea_tex"]
 [ext_resource type="Texture2D" path="res://assets/world/beach.svg" id="beach_tex"]
 [ext_resource type="Texture2D" path="res://assets/world/surf.svg" id="surf_tex"]
+
+[sub_resource type="Resource" id="road_dirt"]
+script = ExtResource("road_script")
+id = &"dirt"
+surface = ExtResource("path")
+winter_surface = ExtResource("path_winter")
+edge = ExtResource("shore_fringe")
+winter_edge = ExtResource("shore_fringe")
+edge_follows_ground = true
+
+[sub_resource type="Resource" id="road_stone"]
+script = ExtResource("road_script")
+id = &"stone"
+surface = ExtResource("road_stone")
+winter_surface = ExtResource("road_stone_winter")
+edge = ExtResource("kerb_stone")
+winter_edge = ExtResource("kerb_stone_winter")
+
+[sub_resource type="Resource" id="road_asphalt"]
+script = ExtResource("road_script")
+id = &"asphalt"
+surface = ExtResource("road_asphalt")
+winter_surface = ExtResource("road_asphalt_winter")
+edge = ExtResource("kerb_asphalt")
+winter_edge = ExtResource("kerb_asphalt_winter")
 
 [node name="VillageScene" type="Node2D"]
 script = ExtResource("scene")
@@ -71,6 +107,7 @@ tree_snow_texture = ExtResource("snow_tree")
 art_scale = 0.5
 tree_layer_scale = 1.3333334
 tree_styles = Array[TreeStyle]([ExtResource("style_oak"), ExtResource("style_pine"), ExtResource("style_birch"), ExtResource("style_maple"), ExtResource("style_willow"), ExtResource("style_palm")])
+road_styles = Array[RoadStyle]([SubResource("road_dirt"), SubResource("road_stone"), SubResource("road_asphalt")])
 tile_overlap = 2.0
 building_art_offset = Vector2(0, 8)
 tree_art_offset = Vector2(0, -8)

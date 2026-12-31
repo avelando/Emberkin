@@ -5,6 +5,7 @@ import holdings
 import homestead
 import icons
 import imports
+import roads
 import services
 import interiors
 import trees
@@ -41,6 +42,7 @@ if __name__ == "__main__":
 	for level in (2, 3):
 		buildings.house(level)
 	terrain.build_terrain()
+	roads.build_roads()
 	world.build_world()
 	spots.build_spots()
 	interiors.build_interiors()
