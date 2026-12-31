@@ -26,7 +26,7 @@ construction_work_seconds = 240
 worker_slots = 6
 productivity_permille = 1150
 recipe_ids = Array[StringName]([&"grow_grain", &"grow_flax"])
-art_path = "res://assets/buildings/farm/level_1"
+art_path = "res://assets/buildings/farm/level_2"
 door_point = Vector2(1.2, 2.15)
 work_points = Array[Vector2]([Vector2(2.95, 4.8), Vector2(2.95, 3.8), Vector2(4.8, 2.95), Vector2(3.8, 2.95), Vector2(2.95, 1.6), Vector2(1.6, 2.95)])
 rest_points = Array[Dictionary]([])
@@ -45,9 +45,9 @@ recipe_ids = Array[StringName]([&"grow_grain", &"grow_flax"])
 required_building_levels = Dictionary[StringName, int]({
 &"warehouse": 2
 })
-art_path = "res://assets/buildings/farm/level_1"
+art_path = "res://assets/buildings/farm/level_3"
 door_point = Vector2(1.2, 2.15)
-work_points = Array[Vector2]([Vector2(2.95, 4.8), Vector2(2.95, 3.8), Vector2(4.8, 2.95), Vector2(3.8, 2.95), Vector2(2.95, 1.6), Vector2(1.6, 2.95)])
+work_points = Array[Vector2]([Vector2(2.95, 4.8), Vector2(2.95, 3.8), Vector2(4.8, 2.95), Vector2(3.8, 2.95), Vector2(2.95, 1.6), Vector2(1.6, 2.95), Vector2(2.95, 5.3), Vector2(5.3, 2.95)])
 rest_points = Array[Dictionary]([])
 
 [resource]

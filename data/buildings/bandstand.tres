@@ -11,6 +11,10 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 120
 worker_slots = 1
 service_capacity_per_worker = 16
+art_path = "res://assets/buildings/bandstand/level_1"
+door_point = Vector2(2, 3.5)
+work_points = Array[Vector2]([Vector2(2.3, 1.4)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_2"]
 script = ExtResource("1_lvl")
@@ -21,6 +25,10 @@ cost = Dictionary[StringName, int]({
 construction_work_seconds = 240
 worker_slots = 2
 service_capacity_per_worker = 20
+art_path = "res://assets/buildings/bandstand/level_2"
+door_point = Vector2(2, 3.5)
+work_points = Array[Vector2]([Vector2(2.3, 1.4), Vector2(1.4, 2.3)])
+rest_points = Array[Dictionary]([])
 
 [sub_resource type="Resource" id="level_3"]
 script = ExtResource("1_lvl")
@@ -35,6 +43,10 @@ service_capacity_per_worker = 24
 required_building_levels = Dictionary[StringName, int]({
 &"warehouse": 2
 })
+art_path = "res://assets/buildings/bandstand/level_3"
+door_point = Vector2(2, 3.5)
+work_points = Array[Vector2]([Vector2(2.3, 1.4), Vector2(1.4, 2.3), Vector2(2.25, 2.25)])
+rest_points = Array[Dictionary]([])
 
 [resource]
 script = ExtResource("2_bld")
