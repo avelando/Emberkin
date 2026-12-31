@@ -29,7 +29,6 @@ const LOAD_CANVAS: Vector2 = Vector2(160.0, 128.0)
 const HEAD_CENTRE: Vector2 = Vector2(0.0, -34.0)
 const LYING_HEAD: Vector2 = Vector2(0.0, -6.0)
 const LYING_DEGREES: float = 52.0
-const LYING_SCALE: float = 0.7
 const LOAD_SCALE: float = 1.3
 const HAIR_STEP: float = 0.25
 const UPRIGHT_EFFECT_SHIFT: Vector2 = Vector2(0.0, 66.0)
@@ -66,6 +65,7 @@ var _is_lying: bool = false
 var _is_holding: bool = false
 var _pose := VillagerPose.new()
 var _blanket_color: Color = BLANKET_COLOR
+var _lying_scale: float = VillagerSettings.DEFAULT_SLEEPING_SCALE
 var _variety: int = 0
 var _behind: Node2D
 var _arm_near_joint: Node2D
@@ -82,6 +82,7 @@ var _leg_near_pivot: Vector2
 var _leg_far_pivot: Vector2
 var _torso_pivot: Vector2
 var _leg_length: float = 1.0
+var _is_seated: bool = false
 var _hair_offset: float = 0.0
 
 
@@ -192,8 +193,9 @@ func set_load(id: StringName) -> void:
 	_apply_pose()
 
 
-func lie_down(feet: Vector2, blanket_color: Color = BLANKET_COLOR) -> void:
+func lie_down(feet: Vector2, blanket_color: Color = BLANKET_COLOR, lying_scale: float = VillagerSettings.DEFAULT_SLEEPING_SCALE) -> void:
 	_blanket_color = blanket_color
+	_lying_scale = lying_scale
 	set_facing(Facing.FRONT, feet.x > feet.y)
 	play(&"sleep")
 	_tint_blanket()
@@ -412,6 +414,10 @@ func _order_joints() -> void:
 		order.push_front(&"carry")
 	else:
 		order.insert(4, &"carry")
+	if _is_seated and _facing == Facing.FRONT:
+		for leg: StringName in [&"leg_far", &"leg_near"]:
+			order.erase(leg)
+			order.insert(order.find(&"arm_near"), leg)
 	if _facing == Facing.FRONT:
 		order.push_front(&"behind")
 	else:
@@ -512,7 +518,8 @@ func _apply_pose() -> void:
 	if holding and animation != &"carry":
 		VillagerAnimator.carry_arms(pose_state, 0.0)
 	var raised := pose_state.raises_arm and not holding and (_facing == Facing.FRONT or animation == &"wave")
-	if holding != _is_holding or raised != _is_arm_raised:
+	if holding != _is_holding or raised != _is_arm_raised or pose_state.is_seated != _is_seated:
+		_is_seated = pose_state.is_seated
 		_is_holding = holding
 		_is_arm_raised = raised
 		_order_joints()
@@ -522,9 +529,9 @@ func _apply_pose() -> void:
 	_behind.rotation_degrees = pose_state.head_tilt + pose_state.hair_angle
 	_arm_far_joint.position = _arm_far_pivot + upper
 	_arm_far_joint.rotation_degrees = pose_state.arm_far
-	_leg_far_joint.position = _leg_far_pivot + Vector2(0.0, drop - pose_state.leg_far_lift)
+	_leg_far_joint.position = _leg_far_pivot + Vector2(pose_state.leg_spread * direction, drop - pose_state.leg_far_lift)
 	_leg_far_joint.rotation_degrees = pose_state.leg_far
-	_leg_near_joint.position = _leg_near_pivot + Vector2(0.0, drop - pose_state.leg_near_lift)
+	_leg_near_joint.position = _leg_near_pivot + Vector2(-pose_state.leg_spread * direction, drop - pose_state.leg_near_lift)
 	_leg_near_joint.rotation_degrees = pose_state.leg_near
 	_torso_joint.position = _torso_pivot + upper
 	_torso_joint.scale = Vector2(1.0 + pose_state.squash, 1.0 - pose_state.squash)
@@ -566,6 +573,7 @@ func _set_lying(lying: bool) -> void:
 	_is_lying = lying
 	_is_holding = false
 	_is_arm_raised = false
+	_is_seated = false
 	_hair_offset = 0.0
 	for joint_name: StringName in [&"arm_far", &"leg_far", &"leg_near", &"torso", &"arm_near", &"neck"]:
 		_joints[joint_name].visible = not lying
@@ -592,7 +600,7 @@ func _apply_lying_pose() -> void:
 		_joints[joint_name].rotation = angle
 	_joints[&"bed"].scale = Vector2(1.0, 1.0 + 0.02 * breath)
 	_rig.rotation = 0.0
-	_rig.scale = Vector2(-LYING_SCALE if _mirrored else LYING_SCALE, LYING_SCALE)
+	_rig.scale = Vector2(-_lying_scale if _mirrored else _lying_scale, _lying_scale)
 	_show_expression(&"sleeping")
 	var effect := _sprites[&"effect"]
 	effect.rotation = -angle

@@ -1,9 +1,12 @@
 class_name VillagerSettings
 extends Resource
 
+const DEFAULT_SLEEPING_SCALE := 0.54
+
 @export_group("Appearance")
 @export var villager_scale := 0.7
 @export var headwear_level := 2
+@export var sleeping_scale := DEFAULT_SLEEPING_SCALE
 @export var blanket_colors: Array[Color] = [
 	Color("#8fb8d8"), Color("#e59aa6"), Color("#a7cf8c"), Color("#c3a6e0"), Color("#f0c27a"),
 ]

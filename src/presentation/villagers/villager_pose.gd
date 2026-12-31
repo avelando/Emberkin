@@ -16,6 +16,8 @@ var leg_far := 0.0
 var leg_near_lift := 0.0
 var leg_far_lift := 0.0
 var leg_length := 1.0
+var leg_spread := 0.0
+var is_seated := false
 var hair_angle := 0.0
 var hair_drop := 0.0
 var raises_arm := false
@@ -37,6 +39,8 @@ func reset(rest_tool_angle: float) -> void:
 	leg_near_lift = 0.0
 	leg_far_lift = 0.0
 	leg_length = 1.0
+	leg_spread = 0.0
+	is_seated = false
 	hair_angle = 0.0
 	hair_drop = 0.0
 	raises_arm = false
