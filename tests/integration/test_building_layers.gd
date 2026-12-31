@@ -20,6 +20,11 @@ func after_each() -> void:
 	map.free()
 
 
+func _path(texture: Texture2D) -> String:
+	var cropped := texture as AtlasTexture
+	return texture.resource_path if cropped == null else cropped.atlas.resource_path
+
+
 func _sync(level: int, stages: int = -1) -> BuildingView:
 	var state := VillageState.new()
 	var building := MapFixtures.building(1, &"house", CELL, level)
@@ -33,8 +38,8 @@ func _sync(level: int, stages: int = -1) -> BuildingView:
 func test_a_finished_building_shows_both_layers() -> void:
 	var view := _sync(1)
 	assert_true(view.is_layered(), "layers found beside the level texture")
-	assert_equal(view.get_back_texture().resource_path, HOUSE + "_back.svg", "back")
-	assert_equal(view.get_front_texture().resource_path, HOUSE + "_front.svg", "front")
+	assert_equal(_path(view.get_back_texture()), HOUSE + "_back.svg", "back")
+	assert_equal(_path(view.get_front_texture()), HOUSE + "_front.svg", "front")
 
 
 func test_art_of_another_footprint_keeps_the_single_texture() -> void:
@@ -74,21 +79,41 @@ func test_selecting_or_zooming_in_fades_the_front() -> void:
 
 
 func test_construction_walks_through_the_stages() -> void:
-	var expected: Array[String] = ["stage_3_lot", "stage_3_foundation", "stage_3_frame_back"]
+	var expected: Array[String] = ["lot", "foundation", "frame"]
 	for stage in expected.size():
 		var view := _sync(0, stage)
-		assert_true(view.get_back_texture().resource_path.contains(expected[stage]), expected[stage])
+		assert_equal(view.get_stage(), expected[stage], "stage")
+		assert_true(view.get_stage_parts().size() > 4, "built from parts")
 	var walls := _sync(0, 3)
-	assert_true(walls.get_front_texture().resource_path.ends_with("level_1_walls.svg"), "walls without roof")
+	assert_true(_path(walls.get_front_texture()).ends_with("level_1_walls.svg"), "walls without roof")
+	assert_true(walls.get_stage_parts().is_empty(), "parts removed")
 	var done := _sync(1)
-	assert_true(done.get_front_texture().resource_path.ends_with("level_1_front.svg"), "finished")
+	assert_true(_path(done.get_front_texture()).ends_with("level_1_front.svg"), "finished")
+
+
+func test_the_six_wide_stage_repeats_the_same_few_textures() -> void:
+	var textures: Dictionary[Texture2D, bool] = {}
+	for stage: String in ["lot", "foundation", "frame", "scaffold"]:
+		for plan in StagePlan.compose(stage, Vector2i(6, 6), false):
+			textures[plan.texture] = true
+	var bytes := 0
+	for texture in textures:
+		var stored: Texture2D = (texture as AtlasTexture).atlas
+		bytes += stored.get_width() * stored.get_height() * 4
+	assert_true(bytes < 1024 * 1024, "all stages of every size under 1 MB: %d" % bytes)
 
 
 func test_an_upgrade_adds_scaffolding_over_the_current_building() -> void:
 	var view := _sync(1, 1)
-	assert_true(view.get_scaffold_layer() != null, "scaffold")
-	assert_true(view.get_back_texture().resource_path.ends_with("level_1_back.svg"), "building stays")
-	assert_equal(_sync(1).get_scaffold_layer(), null, "removed when done")
+	assert_true(not view.get_scaffold_parts().is_empty(), "scaffold")
+	assert_true(_path(view.get_back_texture()).ends_with("level_1_back.svg"), "building stays")
+	assert_true(_sync(1).get_scaffold_parts().is_empty(), "removed when done")
+
+
+func test_a_level_without_a_texture_is_found_by_name() -> void:
+	catalog.buildings[0].levels[0].texture = null
+	var view := _sync(1)
+	assert_true(view.is_layered(), "art found from the building id")
 
 
 func test_winter_swaps_the_layers() -> void:
@@ -97,15 +122,15 @@ func test_winter_swaps_the_layers() -> void:
 	winter.id = &"winter"
 	winter.requires_winter_clothes = true
 	map.set_season(winter, true)
-	assert_true(view.get_front_texture().resource_path.ends_with("_front_winter.svg"), "snowy roof")
+	assert_true(_path(view.get_front_texture()).ends_with("_front_winter.svg"), "snowy roof")
 
 
 func test_farm_layers_change_with_the_season() -> void:
 	var level := BuildingLevelDefinition.new()
 	level.texture = load("res://assets/buildings/farm/level_1.svg")
 	var spring := BuildingArt.layers_of(level, &"farm", 1, Vector2i(6, 6), "_spring")
-	assert_true(spring.back.resource_path.ends_with("back_spring.svg"), "sprouts")
-	assert_true(spring.front.resource_path.ends_with("front.svg"), "barn does not change")
+	assert_true(_path(spring.back).ends_with("back_spring.svg"), "sprouts")
+	assert_true(_path(spring.front).ends_with("front.svg"), "barn does not change")
 	assert_true(spring.front_rect.size.x < 3.0, "only the barn hides villagers")
 
 
@@ -114,9 +139,10 @@ func test_the_exported_door_point_lies_on_the_drawn_door() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BuildingArt.DATA_PATH))
 	var door: Array = data["house"]["1"]["door_point"]
 	var rect := view.get_art_rect()
-	var image := view.get_front_texture().get_image()
+	var front := view.get_front_texture() as AtlasTexture
+	var image := front.atlas.get_image()
 	var spot := GridProjection.grid_to_screen(Vector2(CELL) + Vector2(door[0], door[1]))
 	var local := spot - view.position - Vector2(0.0, 40.0) - rect.position
-	var pixel := Vector2i(local / rect.size * Vector2(image.get_size()))
+	var pixel := Vector2i(local / rect.size * front.get_size() - front.margin.position)
 	var colour := image.get_pixelv(pixel)
 	assert_true(colour.r - colour.g > 0.15, "door wood rather than plaster: %s" % colour)

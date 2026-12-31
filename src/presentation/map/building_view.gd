@@ -28,8 +28,10 @@ var _front_texture: Texture2D
 var _front_rect := Rect2()
 var _back_strips: Array[Sprite2D] = []
 var _front_strips: Array[Sprite2D] = []
-var _scaffold_strips: Array[Sprite2D] = []
-var _scaffold_layer: Texture2D
+var _scaffold_parts: Array[Sprite2D] = []
+var _stage_parts: Array[Sprite2D] = []
+var _stage := ""
+var _scaffold_key := ""
 
 
 func _ready() -> void:
@@ -41,8 +43,12 @@ func _process(delta: float) -> void:
 
 
 func show_layers(back: Texture2D, front: Texture2D, front_rect: Rect2) -> void:
+	_clear_parts(_stage_parts)
+	_stage = ""
 	if back == _back_texture and front == _front_texture and front_rect == _front_rect:
+		y_sort_enabled = is_layered()
 		return
+	_opacity_masks.clear()
 	_back_texture = back
 	_front_texture = front
 	_front_rect = front_rect
@@ -60,24 +66,38 @@ func show_layers(back: Texture2D, front: Texture2D, front_rect: Rect2) -> void:
 	queue_redraw()
 
 
-func show_scaffold_layer(layer: Texture2D) -> void:
-	if layer == _scaffold_layer:
+func show_stage(stage: String, winter: bool) -> void:
+	show_layers(null, null, Rect2())
+	_stage = stage
+	y_sort_enabled = true
+	_stage_parts = _add_parts(StagePlan.compose(stage, footprint, winter))
+	queue_redraw()
+
+
+func show_scaffold(is_shown: bool, winter: bool) -> void:
+	var key := "%s%s" % [footprint, winter] if is_shown and is_layered() else ""
+	if key == _scaffold_key:
 		return
-	_scaffold_layer = layer
-	for strip in _scaffold_strips:
-		remove_child(strip)
-		strip.queue_free()
-	_scaffold_strips.clear()
-	if layer != null and is_layered():
-		_scaffold_strips = _add_strips(layer, Rect2(Vector2.ZERO, footprint), true)
+	_scaffold_key = key
+	_clear_parts(_scaffold_parts)
+	if not key.is_empty():
+		_scaffold_parts = _add_parts(StagePlan.compose("scaffold", footprint, winter))
 
 
-func get_scaffold_layer() -> Texture2D:
-	return _scaffold_layer
+func get_stage() -> String:
+	return _stage
+
+
+func get_stage_parts() -> Array[Sprite2D]:
+	return _stage_parts
+
+
+func get_scaffold_parts() -> Array[Sprite2D]:
+	return _scaffold_parts
 
 
 func is_layered() -> bool:
-	return _back_texture != null or _front_texture != null
+	return _back_texture != null or _front_texture != null or not _stage.is_empty()
 
 
 func get_back_texture() -> Texture2D:
@@ -107,7 +127,7 @@ func get_art_rect() -> Rect2:
 	var reference := _back_texture if _back_texture != null else _front_texture
 	if reference == null:
 		return super()
-	var size := reference.get_size() / BuildingArt.LAYER_SCALE
+	var size := reference.get_size() / BuildingArt.layer_scale(footprint)
 	var bottom_centre := DepthOrder.art_origin(footprint) + art_offset
 	return Rect2(bottom_centre - Vector2(size.x / 2.0, size.y), size)
 
@@ -121,7 +141,7 @@ func contains_point(world_position: Vector2) -> bool:
 	var rect := get_art_rect()
 	if _front_texture == null or not rect.has_point(local):
 		return false
-	return _is_opaque_in(_front_texture, Vector2i((local - rect.position) * BuildingArt.LAYER_SCALE))
+	return _is_opaque_in(_front_texture, Vector2i((local - rect.position) * BuildingArt.layer_scale(footprint)))
 
 
 func _add_strips(layer: Texture2D, rect: Rect2, is_front: bool) -> Array[Sprite2D]:
@@ -131,6 +151,38 @@ func _add_strips(layer: Texture2D, rect: Rect2, is_front: bool) -> Array[Sprite2
 	for strip in strips:
 		add_child(strip)
 	return strips
+
+
+func _add_parts(plans: Array[StagePlan]) -> Array[Sprite2D]:
+	var centre := GridProjection.grid_to_screen(Vector2(footprint) / 2.0)
+	var whole := LayerStrips.corners(Rect2(Vector2.ZERO, footprint), footprint)
+	var backmost := INF
+	for point in whole:
+		backmost = minf(backmost, point.y)
+	var sprites: Array[Sprite2D] = []
+	for plan in plans:
+		var spot := GridProjection.grid_to_screen(plan.at) - centre
+		var depth := spot.y if plan.is_front else backmost
+		var size := plan.scale / BuildingArt.PART_SCALE
+		var sprite := Sprite2D.new()
+		sprite.texture = plan.texture
+		sprite.centered = false
+		sprite.scale = Vector2(-size if plan.is_mirrored else size, size)
+		sprite.position = Vector2(spot.x, depth)
+		sprite.offset = (
+			StagePlan.ORIGIN * BuildingArt.PART_SCALE
+			+ Vector2(0.0, (spot.y - plan.lift - depth) / size)
+		)
+		add_child(sprite)
+		sprites.append(sprite)
+	return sprites
+
+
+func _clear_parts(sprites: Array[Sprite2D]) -> void:
+	for sprite in sprites:
+		remove_child(sprite)
+		sprite.queue_free()
+	sprites.clear()
 
 
 func _target_opacity() -> float:

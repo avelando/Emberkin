@@ -12,9 +12,9 @@ from homestead import (
 )
 from kit import block, walls, stone_base, crate, lantern, post, plank_stack, stone_stack, ROOFS
 
-LAYER_SCALE = 1.5
+LAYER_SCALES = {3: 1.5, 4: 1.25, 6: 1.25}
 DOOR_HEIGHT = 98
-HEIGHTS = {3: 420, 4: 470, 6: 580}
+HEIGHTS = {3: 420, 4: 472, 6: 580}
 WALL = 116
 FLOOR_WOOD = "#C6935F"
 BLANKETS = ("#C8505A", "#4F93A0", "#8E6BA8", "#D99A3E")
@@ -25,13 +25,13 @@ records = {}
 
 
 def canvas(size, winter):
-	svg = Building(size, HEIGHTS[size], LAYER_SCALE)
+	svg = Building(size, HEIGHTS[size], LAYER_SCALES[size])
 	svg.winter = winter
 	return svg
 
 
 def save(svg, relative):
-	svg.save(f"{relative}{'_winter' if svg.winter else ''}.svg")
+	svg.save(f"{relative}{'_winter' if svg.winter else ''}.svg", crop=True)
 
 
 def grid(size, u, v):
@@ -445,107 +445,6 @@ def textile_walls(winter=False):
 	save(svg, "buildings/textile_workshop/level_1_walls")
 
 
-def stage_plan(size):
-	return (0.35, size - 0.35, 0.35, size - 0.35)
-
-
-def cleared(svg, rng, size):
-	ground_patch(svg, (size / 2, size / 2), size / 2 - 0.04, "#C3A070", rng, "#D3B483", 10 * size)
-
-
-def stake(svg, u, v):
-	post(svg, u, v, 26, "#C9925F", 0.035)
-	x, y = at(u, v, 26)
-	svg.path(f"M{x} {y - 2} L{x + 14} {y - 8} L{x} {y - 14} Z", "#D9654F", "#6E2730", 1.6)
-
-
-def stage_lot(size, winter):
-	svg = canvas(size, winter)
-	rng = seeded(f"lot{size}")
-	cleared(svg, rng, size)
-	u0, u1, v0, v1 = stage_plan(size)
-	for a, b in (((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0)), ((u0, v0), (u1, v0))):
-		svg.iso_line([(*a, 18), (*b, 18)], INK, 3.4)
-		svg.iso_line([(*a, 18), (*b, 18)], "#FFF0CF", 1.6)
-	for u, v in ((u1, v1), (u0, v1), (u1, v0), (u0, v0)):
-		stake(svg, u, v)
-	plank_stack(svg, rng, u0 + 0.2, u0 + 1.1, u0 + 0.15, 2, 0.1, 3)
-	stone_stack(svg, rng, size - 1.2, size - 1.4, 3, 2)
-	drifts(svg, ((0.6, size - 0.6, 0, 16), (size - 0.6, 0.6, 0, 16), (size / 2, size / 2, 0, 22)))
-	save(svg, f"world/stage_{size}_lot")
-
-
-def stage_foundation(size, winter):
-	svg = canvas(size, winter)
-	rng = seeded(f"foundation{size}")
-	cleared(svg, rng, size)
-	u0, u1, v0, v1 = stage_plan(size)
-	contact_shadow(svg, u0, u1, v0, v1)
-	stone_base(svg, rng, u0, u1, v0, v1, 0, 15, 1)
-	svg.iso_poly([(u0, v0, 15), (u1, v0, 15), (u1, v1, 15), (u0, v1, 15)], "#B7ADAB", INK, 1.8)
-	svg.iso_poly([(u0 + 0.2, v0 + 0.2, 15), (u1 - 0.2, v0 + 0.2, 15), (u1 - 0.2, v1 - 0.2, 15), (u0 + 0.2, v1 - 0.2, 15)], "#9A8468", INK, 1.6)
-	count = round((v1 - v0 - 0.4) / 0.4)
-	for i in range(count):
-		v = v0 + 0.3 + i * 0.4
-		box3(svg, u0 + 0.22 if i < count / 2 else (u0 + u1) / 2, u1 - 0.22, v, v + 0.1, 15, 21, "#C9925F", INK, 1.4)
-	plank_stack(svg, rng, 0.1, 0.9, 0.04, 2, 0.08, 3)
-	drifts(svg, ((u1, v1, 15, 12), (u0, v1, 15, 12), (size / 2, size / 2, 15, 20)))
-	save(svg, f"world/stage_{size}_foundation")
-
-
-def frame_posts(svg, size, sides, height):
-	u0, u1, v0, v1 = stage_plan(size)
-	spans = max(2, round((u1 - u0) / 1.2))
-	for axis, fixed in sides:
-		points = [u0 + (u1 - u0) * i / spans for i in range(spans + 1)]
-		place = (lambda t: (t, fixed)) if axis == "u" else (lambda t: (fixed, t))
-		for t in reversed(points):
-			post(svg, *place(t), height, "#C9925F", 0.055)
-		svg.beam((*place(u1), height), (*place(u0), height), 9, "#B5754A", INK)
-		for i in range(spans):
-			svg.iso_line([(*place(points[i]), 14), (*place(points[i + 1]), height - 10)], INK, 6.0)
-			svg.iso_line([(*place(points[i]), 14), (*place(points[i + 1]), height - 10)], "#A56A43", 3.4)
-
-
-def stage_frame(size, winter):
-	u0, u1, v0, v1 = stage_plan(size)
-	back = canvas(size, winter)
-	rng = seeded(f"frame{size}")
-	cleared(back, rng, size)
-	stone_base(back, rng, u0, u1, v0, v1, 0, 10, 1)
-	plank_floor(back, rng, (u0, u1, v0, v1), "#B99066", 0.4)
-	frame_posts(back, size, (("u", v1), ("v", u1)), WALL)
-	drifts(back, ((u1, v1, WALL, 10), (u0, v1, WALL, 10), (size / 2, size / 2, 0, 20)))
-	save(back, f"world/stage_{size}_frame_back")
-	front = canvas(size, winter)
-	frame_posts(front, size, (("u", v0), ("v", u0)), WALL)
-	drifts(front, ((u1, v0, WALL, 10), (u0, v0, WALL, 10)))
-	save(front, f"world/stage_{size}_frame_front")
-
-
-def scaffold(size, winter):
-	svg = canvas(size, winter)
-	rng = seeded(f"scaffold{size}")
-	low, high = 0.12, size - 0.12
-	spans = max(2, round((high - low) / 1.1))
-	points = [low + (high - low) * i / spans for i in range(spans + 1)]
-	for place in ((lambda t: (t, low)), (lambda t: (low, t))):
-		for t in reversed(points):
-			post(svg, *place(t), 128, "#C9925F", 0.03)
-		for h in (62, 122):
-			svg.beam((*place(high), h), (*place(low), h), 8, "#D9AA70", INK)
-		for i in range(spans):
-			svg.iso_line([(*place(points[i]), 6), (*place(points[i + 1]), 60)], INK, 4.6)
-			svg.iso_line([(*place(points[i]), 6), (*place(points[i + 1]), 60)], "#A56A43", 2.6)
-	for k in range(2):
-		a, b = at(low + 0.06 + k * 0.16, low, 0), at(low + 0.06 + k * 0.16, low + 0.34, 128)
-		svg.line([a, b], INK, 5.4)
-		svg.line([a, b], "#C9925F", 3.0)
-	plank_stack(svg, rng, size - 1.1, size - 0.3, 0.0, 2, 0.08, 3)
-	drifts(svg, tuple((t, low, 126, 9) for t in points))
-	save(svg, f"world/scaffold_{size}")
-
-
 def build_interiors():
 	records.clear()
 	for winter in (False, True):
@@ -559,11 +458,6 @@ def build_interiors():
 		textile_back(winter)
 		textile_front(winter)
 		textile_walls(winter)
-		for size in (3, 4, 6):
-			stage_lot(size, winter)
-			stage_foundation(size, winter)
-			stage_frame(size, winter)
-			scaffold(size, winter)
 	record("house", 1, 3, HOUSE_PLAN, (1.99, 0.35), rest=(
 		(2.34, 2.35, 31, "u"), (1.24, 2.35, 31, "u"), (2.33, 1.24, 31, "v"), (2.33, 1.24, 89, "v"),
 	))

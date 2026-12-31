@@ -11,7 +11,7 @@ BARK = ("#B87E54", "#935C3B", "#5E3626")
 
 
 def plant_canvas():
-	svg = Svg(-88, -200, 176, 224, 2)
+	svg = Svg(-48, -72, 96, 96, 2)
 	svg.weight = (1.0, 1.7)
 	return svg
 

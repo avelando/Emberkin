@@ -1,0 +1,290 @@
+{
+	"res://assets/buildings/farm/level_1_back.svg": [
+		20,
+		105,
+		980,
+		725
+	],
+	"res://assets/buildings/farm/level_1_back_spring.svg": [
+		20,
+		105,
+		980,
+		725
+	],
+	"res://assets/buildings/farm/level_1_back_summer.svg": [
+		20,
+		105,
+		980,
+		725
+	],
+	"res://assets/buildings/farm/level_1_back_winter.svg": [
+		20,
+		105,
+		980,
+		725
+	],
+	"res://assets/buildings/farm/level_1_front.svg": [
+		305,
+		25,
+		980,
+		725
+	],
+	"res://assets/buildings/farm/level_1_front_winter.svg": [
+		305,
+		25,
+		980,
+		725
+	],
+	"res://assets/buildings/farm/level_1_walls.svg": [
+		330,
+		180,
+		980,
+		725
+	],
+	"res://assets/buildings/farm/level_1_walls_winter.svg": [
+		330,
+		180,
+		980,
+		725
+	],
+	"res://assets/buildings/house/level_1_back.svg": [
+		45,
+		174,
+		600,
+		630
+	],
+	"res://assets/buildings/house/level_1_back_winter.svg": [
+		45,
+		174,
+		600,
+		630
+	],
+	"res://assets/buildings/house/level_1_front.svg": [
+		42,
+		75,
+		600,
+		630
+	],
+	"res://assets/buildings/house/level_1_front_winter.svg": [
+		42,
+		75,
+		600,
+		630
+	],
+	"res://assets/buildings/house/level_1_walls.svg": [
+		60,
+		291,
+		600,
+		630
+	],
+	"res://assets/buildings/house/level_1_walls_winter.svg": [
+		60,
+		291,
+		600,
+		630
+	],
+	"res://assets/buildings/textile_workshop/level_1_back.svg": [
+		35,
+		125,
+		660,
+		590
+	],
+	"res://assets/buildings/textile_workshop/level_1_back_winter.svg": [
+		35,
+		125,
+		660,
+		590
+	],
+	"res://assets/buildings/textile_workshop/level_1_front.svg": [
+		175,
+		40,
+		660,
+		590
+	],
+	"res://assets/buildings/textile_workshop/level_1_front_winter.svg": [
+		175,
+		40,
+		660,
+		590
+	],
+	"res://assets/buildings/textile_workshop/level_1_walls.svg": [
+		85,
+		185,
+		660,
+		590
+	],
+	"res://assets/buildings/textile_workshop/level_1_walls_winter.svg": [
+		85,
+		185,
+		660,
+		590
+	],
+	"res://assets/world/stage/floor_cell.svg": [
+		0,
+		168,
+		204,
+		294
+	],
+	"res://assets/world/stage/floor_cell_winter.svg": [
+		0,
+		168,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_cell.svg": [
+		0,
+		144,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_cell_winter.svg": [
+		0,
+		144,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_edge.svg": [
+		0,
+		186,
+		204,
+		294
+	],
+	"res://assets/world/stage/foundation_edge_winter.svg": [
+		0,
+		183,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_beam.svg": [
+		0,
+		201,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_beam_winter.svg": [
+		0,
+		201,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_brace.svg": [
+		0,
+		63,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_brace_winter.svg": [
+		0,
+		63,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_post.svg": [
+		87,
+		87,
+		204,
+		294
+	],
+	"res://assets/world/stage/frame_post_winter.svg": [
+		84,
+		75,
+		204,
+		294
+	],
+	"res://assets/world/stage/ladder.svg": [
+		75,
+		42,
+		204,
+		294
+	],
+	"res://assets/world/stage/ladder_winter.svg": [
+		75,
+		42,
+		204,
+		294
+	],
+	"res://assets/world/stage/logs.svg": [
+		18,
+		192,
+		204,
+		294
+	],
+	"res://assets/world/stage/logs_winter.svg": [
+		18,
+		192,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_cell.svg": [
+		0,
+		171,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_cell_winter.svg": [
+		0,
+		171,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_string.svg": [
+		0,
+		186,
+		204,
+		294
+	],
+	"res://assets/world/stage/lot_string_winter.svg": [
+		0,
+		186,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_bay.svg": [
+		0,
+		18,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_bay_winter.svg": [
+		0,
+		18,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_post.svg": [
+		90,
+		69,
+		204,
+		294
+	],
+	"res://assets/world/stage/scaffold_post_winter.svg": [
+		87,
+		60,
+		204,
+		294
+	],
+	"res://assets/world/stage/stake.svg": [
+		90,
+		204,
+		204,
+		294
+	],
+	"res://assets/world/stage/stake_winter.svg": [
+		87,
+		204,
+		204,
+		294
+	],
+	"res://assets/world/stage/stones.svg": [
+		57,
+		153,
+		204,
+		294
+	],
+	"res://assets/world/stage/stones_winter.svg": [
+		57,
+		153,
+		204,
+		294
+	]
+}

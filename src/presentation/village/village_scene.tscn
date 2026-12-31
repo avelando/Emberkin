@@ -11,8 +11,6 @@
 [ext_resource type="Texture2D" path="res://assets/world/tree_trunk.svg" id="trunk"]
 [ext_resource type="Texture2D" path="res://assets/world/tree_canopy.svg" id="canopy"]
 [ext_resource type="Texture2D" path="res://assets/world/snow_tree.svg" id="snow_tree"]
-[ext_resource type="Texture2D" path="res://assets/world/snow_house.svg" id="snow_house"]
-[ext_resource type="Texture2D" path="res://assets/world/snow_house_level_3.svg" id="snow_house_3"]
 [ext_resource type="Texture2D" path="res://assets/world/ground_tufts.svg" id="ground_tufts"]
 [ext_resource type="Texture2D" path="res://assets/world/ground_clover.svg" id="ground_clover"]
 [ext_resource type="Texture2D" path="res://assets/world/ground_patch.svg" id="ground_patch"]
@@ -76,9 +74,9 @@ tree_canopy_texture = ExtResource("canopy")
 tree_snow_texture = ExtResource("snow_tree")
 tree_canopy_variants = Array[Texture2D]([ExtResource("tree_canopy_b"), ExtResource("tree_canopy_c")])
 tree_snow_variants = Array[Texture2D]([ExtResource("snow_tree_b"), ExtResource("snow_tree_c")])
-building_snow_textures = Dictionary[String, Texture2D]({
-"house_2": ExtResource("snow_house"),
-"house_3": ExtResource("snow_house_3")
+building_snow_paths = Dictionary[String, String]({
+"house_2": "res://assets/world/snow_house.svg",
+"house_3": "res://assets/world/snow_house_level_3.svg"
 })
 art_scale = 0.5
 tree_layer_scale = 1.3333334

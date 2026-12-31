@@ -1,14 +1,19 @@
 class_name BuildingArt
 extends RefCounted
 
-const LAYER_SCALE := 1.5
+const SMALL_LAYER_SCALE := 1.5
+const LARGE_LAYER_SCALE := 1.25
+const LARGEST_SMALL_FOOTPRINT := 3
+const PART_SCALE := 1.5
 const MARGIN := 8.0
 const DATA_PATH := "res://assets/buildings/interiors.json"
-const STAGE_PATH := "res://assets/world/stage_%d_%s%s.svg"
-const SCAFFOLD_PATH := "res://assets/world/scaffold_%d%s.svg"
+const CROPS_PATH := "res://assets/crops.json"
+const LEVEL_PATH := "res://assets/buildings/%s/level_%d"
 const STAGES: Array[String] = ["lot", "foundation", "frame", "walls"]
 
 static var _data: Dictionary = {}
+static var _crops: Dictionary = {}
+static var _wrapped: Dictionary[String, WeakRef] = {}
 
 var back: Texture2D
 var front: Texture2D
@@ -22,7 +27,7 @@ static func layers_of(
 	footprint: Vector2i,
 	suffix: String
 ) -> BuildingArt:
-	var base := base_path(level)
+	var base := base_path(level, building_id, number)
 	if base.is_empty():
 		return null
 	var art := BuildingArt.new()
@@ -34,21 +39,29 @@ static func layers_of(
 	return art
 
 
-static func base_path(level: BuildingLevelDefinition) -> String:
+static func base_path(
+	level: BuildingLevelDefinition, building_id: StringName, number: int
+) -> String:
 	if level == null:
 		return ""
 	var declared: Variant = level.get(&"art_path")
 	if declared is String and not declared.is_empty():
 		return declared
-	if level.texture == null or level.texture.resource_path.is_empty():
+	if level.texture == null:
+		return LEVEL_PATH % [building_id, number]
+	if level.texture.resource_path.is_empty():
 		return ""
 	return level.texture.resource_path.get_basename()
 
 
 static func walls_of(
-	level: BuildingLevelDefinition, footprint: Vector2i, suffix: String
+	level: BuildingLevelDefinition,
+	building_id: StringName,
+	number: int,
+	footprint: Vector2i,
+	suffix: String
 ) -> Texture2D:
-	var base := base_path(level)
+	var base := base_path(level, building_id, number)
 	return null if base.is_empty() else _fitting(base + "_walls", suffix, footprint)
 
 
@@ -57,20 +70,27 @@ static func stage_name(stages_consumed: int, stage_count: int) -> String:
 	return STAGES[clampi(index, 0, STAGES.size() - 1)]
 
 
-static func stage_texture(footprint: Vector2i, stage: String, suffix: String) -> Texture2D:
-	for ending: String in [suffix, ""]:
-		var path := STAGE_PATH % [footprint.x, stage, ending]
-		if ResourceLoader.exists(path):
-			return load(path)
-	return null
+static func texture_at(path: String) -> Texture2D:
+	var cached: WeakRef = _wrapped.get(path)
+	if cached != null and cached.get_ref() != null:
+		return cached.get_ref()
+	var source: Texture2D = load(path)
+	if _crops.is_empty() and ResourceLoader.exists(CROPS_PATH):
+		_crops = (load(CROPS_PATH) as JSON).data
+	if not _crops.has(path):
+		return source
+	var crop: Array = _crops[path]
+	var whole := AtlasTexture.new()
+	whole.atlas = source
+	whole.region = Rect2(Vector2.ZERO, source.get_size())
+	whole.margin = Rect2(Vector2(crop[0], crop[1]), Vector2(crop[2], crop[3]) - source.get_size())
+	whole.filter_clip = true
+	_wrapped[path] = weakref(whole)
+	return whole
 
 
-static func scaffold_texture(footprint: Vector2i, suffix: String) -> Texture2D:
-	for ending: String in [suffix, ""]:
-		var path := SCAFFOLD_PATH % [footprint.x, ending]
-		if ResourceLoader.exists(path):
-			return load(path)
-	return null
+static func layer_scale(footprint: Vector2i) -> float:
+	return SMALL_LAYER_SCALE if footprint.x <= LARGEST_SMALL_FOOTPRINT else LARGE_LAYER_SCALE
 
 
 static func logical_width(footprint: Vector2i) -> float:
@@ -92,8 +112,8 @@ static func _fitting(path: String, suffix: String, footprint: Vector2i) -> Textu
 		var full := path + ending + ".svg"
 		if not ResourceLoader.exists(full):
 			continue
-		var texture: Texture2D = load(full)
-		if is_equal_approx(texture.get_width(), logical_width(footprint) * LAYER_SCALE):
+		var texture := texture_at(full)
+		if is_equal_approx(texture.get_width(), logical_width(footprint) * layer_scale(footprint)):
 			return texture
 		return null
 	return null

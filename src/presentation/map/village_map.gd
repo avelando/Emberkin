@@ -36,7 +36,7 @@ const SCREE_COLUMNS := 3
 @export var waterfront_texture_front_winter: Texture2D
 @export var waterfront_texture_back: Texture2D
 @export var waterfront_texture_back_winter: Texture2D
-@export var building_snow_textures: Dictionary[String, Texture2D] = {}
+@export var building_snow_paths: Dictionary[String, String] = {}
 @export var construction_textures: Array[Texture2D] = []
 
 @export_group("Missing texture colors")
@@ -503,28 +503,22 @@ func _dress_layers(
 	)
 	if art == null:
 		view.show_layers(null, null, Rect2())
+		view.show_scaffold(false, _is_snowy)
 		return
-	var whole := Rect2(Vector2.ZERO, footprint)
 	var is_building := building.is_under_construction()
 	if is_building and building.level == 0:
 		var stage := BuildingArt.stage_name(view.construction_stage, view.stage_count)
-		var walls := BuildingArt.walls_of(level_definition, footprint, suffix)
-		match stage:
-			"walls" when walls != null:
-				view.show_layers(art.back, walls, art.front_rect)
-			"frame", "walls":
-				view.show_layers(
-					BuildingArt.stage_texture(footprint, "frame_back", suffix),
-					BuildingArt.stage_texture(footprint, "frame_front", suffix),
-					whole
-				)
-			_:
-				view.show_layers(BuildingArt.stage_texture(footprint, stage, suffix), null, whole)
+		var walls := BuildingArt.walls_of(
+			level_definition, building.definition_id, number, footprint, suffix
+		)
+		if stage == "walls" and walls != null:
+			view.show_layers(art.back, walls, art.front_rect)
+		else:
+			view.show_stage("frame" if stage == "walls" else stage, _is_snowy)
+		view.show_scaffold(false, _is_snowy)
 		return
 	view.show_layers(art.back, art.front, art.front_rect)
-	view.show_scaffold_layer(
-		BuildingArt.scaffold_texture(footprint, suffix) if is_building else null
-	)
+	view.show_scaffold(is_building, _is_snowy)
 
 
 func _sync_buildings(buildings: Array[BuildingState]) -> void:
@@ -767,7 +761,9 @@ func _snow_for(building: BuildingState) -> Texture2D:
 
 
 func _snow_for_key(key: String) -> Texture2D:
-	return building_snow_textures.get(key) if _is_snowy else null
+	if not _is_snowy or not building_snow_paths.has(key):
+		return null
+	return load(building_snow_paths[key])
 
 
 func _discard(node: Node) -> void:

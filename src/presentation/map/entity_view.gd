@@ -55,6 +55,9 @@ func _is_opaque(pixel: Vector2i) -> bool:
 
 
 func _is_opaque_in(source: Texture2D, pixel: Vector2i) -> bool:
+	var cropped := source as AtlasTexture
+	if cropped != null:
+		return _is_opaque_in(cropped.atlas, pixel - Vector2i(cropped.margin.position))
 	if not _opacity_masks.has(source):
 		var image := source.get_image()
 		if image == null:

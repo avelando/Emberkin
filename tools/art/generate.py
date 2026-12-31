@@ -6,6 +6,8 @@ import interiors
 import trees
 import outfits
 import spots
+import stages
+import svg
 import terrain
 import workshops
 import world
@@ -37,5 +39,7 @@ if __name__ == "__main__":
 	world.build_world()
 	spots.build_spots()
 	interiors.build_interiors()
+	stages.build_stages()
 	trees.build_trees()
 	icons.build_icons()
+	svg.write_crops()
