@@ -164,8 +164,9 @@ func _spread(cells: Dictionary[Vector2i, bool]) -> Dictionary[Vector2i, bool]:
 	var spread := cells.duplicate()
 	if cells.is_empty():
 		return spread
-	for y in range(-surround_cells, size.y + surround_cells):
-		for x in range(-surround_cells, size.x + surround_cells):
+	var reach := surround_cells + 1
+	for y in range(-reach, size.y + reach):
+		for x in range(-reach, size.x + reach):
 			var cell := Vector2i(x, y)
 			if not area.has_point(cell) and cells.has(cell.clamp(Vector2i.ZERO, size - Vector2i.ONE)):
 				spread[cell] = true
