@@ -18,6 +18,7 @@ const FAR_BANK := -0.12
 @export var has_banks := true
 
 var shape: RiverShape
+var bounds := Rect2()
 
 var _texture: Texture2D
 var _wall_texture: Texture2D
@@ -46,6 +47,23 @@ static func to_screen(points: PackedVector2Array) -> PackedVector2Array:
 	for point in points:
 		screen.append(GridProjection.grid_to_screen(point))
 	return screen
+
+
+static func runs_within(points: PackedVector2Array, area: Rect2) -> Array[PackedVector2Array]:
+	if not area.has_area():
+		return [points]
+	var runs: Array[PackedVector2Array] = []
+	var run := PackedVector2Array()
+	for point in points:
+		if area.has_point(point):
+			run.append(point)
+			continue
+		if run.size() > 1:
+			runs.append(run)
+		run = PackedVector2Array()
+	if run.size() > 1:
+		runs.append(run)
+	return runs
 
 
 static func water_side(from: Vector2, to: Vector2) -> Vector2:
@@ -120,7 +138,8 @@ func _draw_fringes() -> void:
 		return
 	var batch := TriangleBatch.new()
 	for shore in shape.shores:
-		_add_fringe(to_screen(shore), batch)
+		for run in runs_within(shore, bounds):
+			_add_fringe(to_screen(run), batch)
 	batch.draw(self, _texture)
 
 

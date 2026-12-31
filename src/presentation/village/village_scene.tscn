@@ -39,6 +39,9 @@
 [ext_resource type="Resource" path="res://src/presentation/map/trees/maple.tres" id="style_maple"]
 [ext_resource type="Resource" path="res://src/presentation/map/trees/willow.tres" id="style_willow"]
 [ext_resource type="Resource" path="res://src/presentation/map/trees/palm.tres" id="style_palm"]
+[ext_resource type="Texture2D" path="res://assets/world/sea.svg" id="sea_tex"]
+[ext_resource type="Texture2D" path="res://assets/world/beach.svg" id="beach_tex"]
+[ext_resource type="Texture2D" path="res://assets/world/surf.svg" id="surf_tex"]
 
 [node name="VillageScene" type="Node2D"]
 script = ExtResource("scene")
@@ -63,6 +66,9 @@ waterfront_texture_front_winter = ExtResource("jetty_front_winter")
 waterfront_texture_back = ExtResource("jetty_back")
 waterfront_texture_back_winter = ExtResource("jetty_back_winter")
 water_texture = ExtResource("water")
+sea_texture = ExtResource("sea_tex")
+beach_texture = ExtResource("beach_tex")
+surf_texture = ExtResource("surf_tex")
 sapling_texture = ExtResource("sapling")
 stump_texture = ExtResource("stump")
 tree_trunk_texture = ExtResource("trunk")

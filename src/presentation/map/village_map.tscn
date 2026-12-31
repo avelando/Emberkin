@@ -25,6 +25,16 @@ density = 110
 jitter = Vector2(40, 20)
 salt = 11
 
+[node name="Beach" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+has_banks = false
+
+[node name="BeachGrass" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+is_fringe = true
+
 [node name="River" type="Node2D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("3")
@@ -43,6 +53,20 @@ parity = 1
 unique_name_in_owner = true
 script = ExtResource("3")
 is_fringe = true
+
+[node name="Sea" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+has_banks = false
+
+[node name="Surf" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+is_fringe = true
+
+[node name="SeaRipples" type="Node2D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("5")
 
 [node name="Decor" type="Node2D" parent="."]
 unique_name_in_owner = true

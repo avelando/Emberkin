@@ -10,6 +10,8 @@ GRASS_LIGHT = "#FFFFFF"
 WATER_BASE = "#57A0C2"
 WATER_DEEP = "#4A8CB4"
 FOAM = "#F4FBFF"
+SEA_BASE = "#3C86B4"
+SAND_BASE = "#EFD9A4"
 SEAMLESS = 256
 
 
@@ -269,8 +271,64 @@ def ripples():
 	svg.save("world/water_ripple.svg")
 
 
+def sea():
+	svg = sheet(SEA_BASE)
+	rng = seeded("sea")
+	for _ in range(20):
+		x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(26, 52)
+		color = rng.choice(("#2F729F", "#2F729F", "#4C9BC4"))
+		wrapped(lambda px, py: svg.glow(px, py, rx, rx * 0.4, color, 0.75), x, y)
+	for _ in range(16):
+		x, y, half = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(10, 20)
+		wrapped(lambda px, py: svg.curve([(px - half, py + 2), (px - half * 0.4, py - 2), (px + half * 0.3, py + 1), (px + half, py - 2)], "#7FC0DA", 2.4, 0.75), x, y)
+	svg.save("world/sea.svg")
+
+
+def beach():
+	svg = sheet(SAND_BASE)
+	rng = seeded("beach")
+	for _ in range(24):
+		x, y, rx = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.uniform(18, 40)
+		color = rng.choice(("#E4C98E", "#F8E8BC"))
+		wrapped(lambda px, py: svg.glow(px, py, rx, rx * 0.45, color, 0.7), x, y)
+	for _ in range(260):
+		x, y, color = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS), rng.choice(("#C9A870", "#FFF4D6", "#D6B880"))
+		radius = rng.uniform(0.7, 1.5)
+		wrapped(lambda px, py: svg.ellipse(px, py, radius * 1.3, radius, color), x, y)
+	for _ in range(9):
+		x, y = rng.uniform(0, SEAMLESS), rng.uniform(0, SEAMLESS)
+		color = rng.choice(("#F4B6A8", "#FFF1E0", "#D9C2D8"))
+
+		def shell(px, py):
+			svg.ellipse(px + 1, py + 2, 4.5, 2.4, "#9C7E52", opacity=0.35)
+			svg.path(f"M{px - 4.5} {py + 1} Q{px} {py - 6} {px + 4.5} {py + 1} Q{px} {py + 3.5} {px - 4.5} {py + 1} Z", color, "#A9855F", 1.0)
+			svg.line([(px, py - 2), (px, py + 2)], "#A9855F", 0.8)
+		wrapped(shell, x, y)
+	svg.save("world/beach.svg")
+
+
+def surf():
+	svg = Svg(0, 0, SEAMLESS, 32, 1)
+	step = SEAMLESS / 8
+
+	def scallop(base, reach):
+		d = f"M0 {base}"
+		for i in range(8):
+			d += f" Q{(i + 0.5) * step} {base + (reach if i % 2 else reach * 0.45)} {(i + 1) * step} {base}"
+		return d
+
+	svg.path(scallop(12, -5) + f" L{SEAMLESS} 2 L0 2 Z", "#C9A870", opacity=0.55)
+	svg.path(scallop(12, 9) + f" L{SEAMLESS} 7 L0 7 Z", FOAM, opacity=0.92)
+	svg.path(scallop(22, 8), "none", FOAM, 2.6, 0.7)
+	svg.path(scallop(28, 4), "none", "#9ED6E6", 2.0, 0.55)
+	svg.save("world/surf.svg")
+
+
 def build_terrain():
 	rock_soft()
+	sea()
+	beach()
+	surf()
 	ledges()
 	water()
 	river_wall()

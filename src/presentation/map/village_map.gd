@@ -11,6 +11,9 @@ const SCREE_COLUMNS := 3
 @export var ground_variant_textures: Array[Texture2D] = []
 @export var ground_patch_texture: Texture2D
 @export var ground_decor_texture: Texture2D
+@export var sea_texture: Texture2D
+@export var beach_texture: Texture2D
+@export var surf_texture: Texture2D
 @export var water_texture: Texture2D
 @export var water_ripple_texture: Texture2D
 @export var river_wall_texture: Texture2D
@@ -39,6 +42,8 @@ const SCREE_COLUMNS := 3
 @export_group("Missing texture colors")
 @export var ground_color := Color("e8efdc")
 @export var water_color := Color("6fa8c9")
+@export var sea_color := Color("3c86b4")
+@export var beach_color := Color("efd9a4")
 @export var tree_color := Color("3f7a55")
 @export var spot_color := Color("b59a6a")
 @export var building_color := Color("c98b5b")
@@ -71,6 +76,8 @@ var _villagers: Dictionary[int, Node2D] = {}
 var _building_cells: Dictionary[Vector2i, int] = {}
 var _tree_cells: Dictionary[Vector2i, int] = {}
 var _water_cells: Dictionary[Vector2i, bool] = {}
+var _sea_cells: Dictionary[Vector2i, bool] = {}
+var _beach_cells: Dictionary[Vector2i, bool] = {}
 var _camp_cells: Dictionary[Vector2i, bool] = {}
 var _mountain_tiles: Dictionary[Vector2i, MountainTile] = {}
 var _mountain_cells: Dictionary[Vector2i, bool] = {}
@@ -84,6 +91,11 @@ var _spot_views: Dictionary[int, SpotView] = {}
 var _spot_cells: Dictionary[Vector2i, int] = {}
 
 @onready var _ground: TileLayer = %Ground
+@onready var _beach: RiverLayer = %Beach
+@onready var _beach_grass: RiverLayer = %BeachGrass
+@onready var _sea: RiverLayer = %Sea
+@onready var _surf: RiverLayer = %Surf
+@onready var _sea_ripples: RippleLayer = %SeaRipples
 @onready var _river_water: RiverLayer = %River
 @onready var _river_grass: RiverLayer = %RiverGrass
 @onready var _foot_rocks: FootLayer = %FootRocks
@@ -111,8 +123,75 @@ func configure(game_catalog: GameCatalog) -> void:
 	_camp_cells.clear()
 	for cell in catalog.map.camp_cells:
 		_camp_cells[cell] = true
+	_read_coast(catalog.map)
 	set_water_cells(catalog.map.water_cells)
 	set_mountain_cells(MountainShape.cells_of(catalog.map))
+
+
+func set_coast_cells(sea: Array[Vector2i], beach: Array[Vector2i]) -> void:
+	_sea_cells = _cells_within(sea)
+	_beach_cells = _cells_within(beach)
+	var river: Array[Vector2i] = []
+	river.assign(_water_cells.keys())
+	set_water_cells(river)
+
+
+func _read_coast(map: MapDefinition) -> void:
+	var sea: Array[Vector2i] = []
+	var beach: Array[Vector2i] = []
+	var declared_sea: Variant = map.get(&"sea_cells")
+	var declared_beach: Variant = map.get(&"beach_cells")
+	if declared_sea != null:
+		sea.assign(declared_sea)
+	if declared_beach != null:
+		beach.assign(declared_beach)
+	_sea_cells = _cells_within(sea)
+	_beach_cells = _cells_within(beach)
+
+
+func _cells_within(cells: Array[Vector2i]) -> Dictionary[Vector2i, bool]:
+	var area := Rect2i(Vector2i.ZERO, catalog.map.size)
+	var within: Dictionary[Vector2i, bool] = {}
+	for cell in cells:
+		if area.has_point(cell):
+			within[cell] = true
+	return within
+
+
+func _spread(cells: Dictionary[Vector2i, bool]) -> Dictionary[Vector2i, bool]:
+	var size := catalog.map.size
+	var area := Rect2i(Vector2i.ZERO, size)
+	var spread := cells.duplicate()
+	if cells.is_empty():
+		return spread
+	for y in range(-surround_cells, size.y + surround_cells):
+		for x in range(-surround_cells, size.x + surround_cells):
+			var cell := Vector2i(x, y)
+			if not area.has_point(cell) and cells.has(cell.clamp(Vector2i.ZERO, size - Vector2i.ONE)):
+				spread[cell] = true
+	return spread
+
+
+func _show_coast(sea: Dictionary[Vector2i, bool], sand: Dictionary[Vector2i, bool]) -> void:
+	var shore := RiverShape.new(sand)
+	_beach.show_river(shore, beach_texture, null, beach_color)
+	_beach_grass.show_river(shore, shore_fringe_texture)
+	var open_water := RiverShape.new(sea)
+	_surf.bounds = Rect2(Vector2.ZERO, catalog.map.size).grow(surround_cells - 1)
+	_sea.show_river(open_water, sea_texture, null, sea_color)
+	_surf.show_river(open_water, surf_texture)
+
+
+func _mouth_of(
+	river: Dictionary[Vector2i, bool], sea: Dictionary[Vector2i, bool]
+) -> Dictionary[Vector2i, bool]:
+	var mouth: Dictionary[Vector2i, bool] = {}
+	for cell in river:
+		for corner in RiverShape.CORNERS:
+			for near: Vector2i in [cell + corner, cell - corner]:
+				if sea.has(near):
+					mouth[near] = true
+	return mouth
 
 
 func set_water_cells(cells: Array[Vector2i]) -> void:
@@ -123,17 +202,24 @@ func set_water_cells(cells: Array[Vector2i]) -> void:
 		if area.has_point(cell):
 			_water_cells[cell] = true
 	var flowing := RiverShape.extended(cells, size, surround_cells)
+	var sea := _spread(_sea_cells)
+	flowing.merge(_mouth_of(flowing, sea))
 	_river = RiverShape.new(flowing)
+	var sand := _spread(_beach_cells)
+	sand.merge(sea)
+	_show_coast(sea, sand)
+	var wet_ground := flowing.duplicate()
+	wet_ground.merge(sand)
 	var all_cells: Array[Vector2i] = []
 	var dry: Array[Vector2i] = []
 	for y in range(-surround_cells, size.y + surround_cells):
 		for x in range(-surround_cells, size.x + surround_cells):
 			var cell := Vector2i(x, y)
 			all_cells.append(cell)
-			if not flowing.has(cell):
+			if not wet_ground.has(cell):
 				dry.append(cell)
 	var open: Array[Vector2i] = []
-	open.assign(dry.filter(func(cell: Vector2i) -> bool: return not _touches(cell, flowing)))
+	open.assign(dry.filter(func(cell: Vector2i) -> bool: return not _touches(cell, wet_ground)))
 	_ground.show_tiles(all_cells, ground_texture, ground_color, tile_overlap, ground_variant_textures)
 	_patches.show_scatter(open, ground_patch_texture)
 	_decor.show_scatter(open.filter(area.has_point), ground_decor_texture)
@@ -141,8 +227,11 @@ func set_water_cells(cells: Array[Vector2i]) -> void:
 	_river_grass.show_river(_river, shore_fringe_texture)
 	for layer in _ripples:
 		var wet: Array[Vector2i] = []
-		wet.assign(flowing.keys())
+		wet.assign(flowing.keys().filter(func(cell: Vector2i) -> bool: return not sea.has(cell)))
 		layer.show_ripples(wet, water_ripple_texture)
+	var open_sea: Array[Vector2i] = []
+	open_sea.assign(sea.keys())
+	_sea_ripples.show_ripples(open_sea, water_ripple_texture)
 	_grow_surroundings()
 
 
@@ -274,7 +363,9 @@ func find_building_at(world_position: Vector2) -> int:
 func is_cell_blocked(cell: Vector2i) -> bool:
 	if catalog == null or not Rect2i(Vector2i.ZERO, catalog.map.size).has_point(cell):
 		return true
-	if _water_cells.has(cell) or _camp_cells.has(cell) or _mountain_cells.has(cell):
+	if _water_cells.has(cell) or _sea_cells.has(cell):
+		return true
+	if _camp_cells.has(cell) or _mountain_cells.has(cell):
 		return true
 	return _tree_cells.has(cell) or _building_cells.has(cell) or _spot_cells.has(cell)
 
@@ -381,12 +472,11 @@ func _is_beside_water(cell: Vector2i) -> bool:
 
 
 func _is_flowing(cell: Vector2i) -> bool:
-	if _water_cells.has(cell):
-		return true
 	var size := catalog.map.size
-	if Rect2i(Vector2i.ZERO, size).has_point(cell):
-		return false
-	return _water_cells.has(cell.clamp(Vector2i.ZERO, size - Vector2i.ONE))
+	var nearest := cell
+	if not Rect2i(Vector2i.ZERO, size).has_point(cell):
+		nearest = cell.clamp(Vector2i.ZERO, size - Vector2i.ONE)
+	return _water_cells.has(nearest) or _sea_cells.has(nearest) or _beach_cells.has(nearest)
 
 
 func _art_suffix() -> String:
@@ -620,12 +710,14 @@ func _apply_tint() -> void:
 	_ground.self_modulate = _tint.ground
 	_patches.self_modulate = _tint.ground
 	_river_grass.self_modulate = _tint.ground
+	_beach_grass.self_modulate = _tint.ground
 	_foot_grass.self_modulate = _tint.ground
 	for id in _tree_views:
 		_tint_tree(_tree_views[id])
 	for layer in _surroundings:
 		layer.set_foliage(_tint.foliage)
-	RenderingServer.set_default_clear_color(_tint.ground * _tint.ambient)
+	var horizon := _tint.ground if _sea_cells.is_empty() else sea_color
+	RenderingServer.set_default_clear_color(horizon * _tint.ambient)
 
 
 func _tint_tree(view: TreeView) -> void:
