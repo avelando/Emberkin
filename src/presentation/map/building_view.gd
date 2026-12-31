@@ -5,6 +5,8 @@ const NO_CONSTRUCTION := -1
 const PROGRESS_DARKENING := 0.25
 const UPGRADE_MARK_SCALE := 0.35
 const PLANNED_OPACITY := 0.3
+const REVEALED_OPACITY := 0.16
+const FADE_SECONDS := 0.25
 
 var building_id: int
 var level: int
@@ -17,6 +19,127 @@ var art_key := ""
 var winter_texture: Texture2D
 var waterfront_side := Waterfront.NONE
 var waterfront_texture: Texture2D
+var front_opacity := 1.0
+var is_revealed := false
+var art_suffix := ""
+
+var _back_texture: Texture2D
+var _front_texture: Texture2D
+var _front_rect := Rect2()
+var _back_strips: Array[Sprite2D] = []
+var _front_strips: Array[Sprite2D] = []
+var _scaffold_strips: Array[Sprite2D] = []
+var _scaffold_layer: Texture2D
+
+
+func _ready() -> void:
+	set_process(front_opacity != _target_opacity())
+
+
+func _process(delta: float) -> void:
+	advance_fade(delta)
+
+
+func show_layers(back: Texture2D, front: Texture2D, front_rect: Rect2) -> void:
+	if back == _back_texture and front == _front_texture and front_rect == _front_rect:
+		return
+	_back_texture = back
+	_front_texture = front
+	_front_rect = front_rect
+	for strip in _back_strips + _front_strips:
+		remove_child(strip)
+		strip.queue_free()
+	_back_strips.clear()
+	_front_strips.clear()
+	y_sort_enabled = is_layered()
+	if back != null:
+		_back_strips = _add_strips(back, Rect2(Vector2.ZERO, footprint), false)
+	if front != null:
+		_front_strips = _add_strips(front, front_rect, true)
+	_apply_opacity()
+	queue_redraw()
+
+
+func show_scaffold_layer(layer: Texture2D) -> void:
+	if layer == _scaffold_layer:
+		return
+	_scaffold_layer = layer
+	for strip in _scaffold_strips:
+		remove_child(strip)
+		strip.queue_free()
+	_scaffold_strips.clear()
+	if layer != null and is_layered():
+		_scaffold_strips = _add_strips(layer, Rect2(Vector2.ZERO, footprint), true)
+
+
+func get_scaffold_layer() -> Texture2D:
+	return _scaffold_layer
+
+
+func is_layered() -> bool:
+	return _back_texture != null or _front_texture != null
+
+
+func get_back_texture() -> Texture2D:
+	return _back_texture
+
+
+func get_front_texture() -> Texture2D:
+	return _front_texture
+
+
+func get_front_strips() -> Array[Sprite2D]:
+	return _front_strips
+
+
+func set_revealed(revealed: bool) -> void:
+	is_revealed = revealed
+	set_process(front_opacity != _target_opacity())
+
+
+func advance_fade(delta: float) -> void:
+	front_opacity = move_toward(front_opacity, _target_opacity(), delta / FADE_SECONDS)
+	_apply_opacity()
+	set_process(front_opacity != _target_opacity())
+
+
+func get_art_rect() -> Rect2:
+	var reference := _back_texture if _back_texture != null else _front_texture
+	if reference == null:
+		return super()
+	var size := reference.get_size() / BuildingArt.LAYER_SCALE
+	var bottom_centre := DepthOrder.art_origin(footprint) + art_offset
+	return Rect2(bottom_centre - Vector2(size.x / 2.0, size.y), size)
+
+
+func contains_point(world_position: Vector2) -> bool:
+	if not is_layered():
+		return super(world_position)
+	var local := world_position - position
+	if Geometry2D.is_point_in_polygon(local, DepthOrder.local_polygon(footprint)):
+		return true
+	var rect := get_art_rect()
+	if _front_texture == null or not rect.has_point(local):
+		return false
+	return _is_opaque_in(_front_texture, Vector2i((local - rect.position) * BuildingArt.LAYER_SCALE))
+
+
+func _add_strips(layer: Texture2D, rect: Rect2, is_front: bool) -> Array[Sprite2D]:
+	var strips := LayerStrips.build(
+		layer, get_art_rect(), LayerStrips.corners(rect, footprint), is_front
+	)
+	for strip in strips:
+		add_child(strip)
+	return strips
+
+
+func _target_opacity() -> float:
+	return REVEALED_OPACITY if is_revealed else 1.0
+
+
+func _apply_opacity() -> void:
+	for strip in _front_strips:
+		strip.modulate.a = front_opacity if construction_stage == NO_CONSTRUCTION or level > 0 else 1.0
 
 
 func get_scaffold_rect() -> Rect2:
@@ -29,6 +152,8 @@ func get_scaffold_rect() -> Rect2:
 
 
 func _draw() -> void:
+	if is_layered():
+		return
 	if level == 0 and planned_texture != null:
 		_draw_diamond(1.0, fallback_color)
 		_draw_planned()

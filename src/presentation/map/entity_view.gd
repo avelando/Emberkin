@@ -51,14 +51,18 @@ func _draw_diamond(scale_factor: float, color: Color) -> void:
 
 
 func _is_opaque(pixel: Vector2i) -> bool:
-	if not _opacity_masks.has(texture):
-		var image := texture.get_image()
+	return _is_opaque_in(texture, pixel)
+
+
+func _is_opaque_in(source: Texture2D, pixel: Vector2i) -> bool:
+	if not _opacity_masks.has(source):
+		var image := source.get_image()
 		if image == null:
 			return true
 		if image.is_compressed():
 			image.decompress()
 		var mask := BitMap.new()
 		mask.create_from_image_alpha(image)
-		_opacity_masks[texture] = mask
-	var bits := _opacity_masks[texture]
+		_opacity_masks[source] = mask
+	var bits := _opacity_masks[source]
 	return Rect2i(Vector2i.ZERO, bits.get_size()).has_point(pixel) and bits.get_bitv(pixel)

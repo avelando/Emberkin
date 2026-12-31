@@ -155,6 +155,7 @@ func _on_tapped(world_position: Vector2) -> void:
 		var villager_depth := _map.get_villager_node(villager_id).position.y
 		if _map.get_building_view(building_id).position.y > villager_depth:
 			villager_id = VillageMap.NOTHING
+	_map.set_selected_building(building_id if villager_id == VillageMap.NOTHING else VillageMap.NOTHING)
 	if villager_id != VillageMap.NOTHING:
 		villager_selected.emit(villager_id)
 	elif building_id != VillageMap.NOTHING:

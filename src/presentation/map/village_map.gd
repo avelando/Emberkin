@@ -3,6 +3,7 @@ extends Node2D
 
 const NOTHING := -1
 const WINTER_SUFFIX := "_winter.svg"
+const WINTER_ENDING := "_winter"
 const SCREE_COLUMNS := 3
 
 @export_group("World textures")
@@ -56,6 +57,7 @@ const SCREE_COLUMNS := 3
 @export var mountain_joined_buildings: Array[StringName] = [&"mine"]
 @export_range(0.0, 1.0) var young_tree_from_ratio := 0.5
 @export var season_blend_seconds := 3.0
+@export var reveal_zoom := 1.3
 
 var catalog: GameCatalog
 
@@ -73,6 +75,10 @@ var _mountain_tiles: Dictionary[Vector2i, MountainTile] = {}
 var _mountain_cells: Dictionary[Vector2i, bool] = {}
 var _joined_footprints: Array[Rect2i] = []
 var _river: RiverShape
+var _season_id: StringName
+var _view_zoom := 1.0
+var _selected_building := NOTHING
+var _buildings: Array[BuildingState] = []
 var _spot_views: Dictionary[int, SpotView] = {}
 var _spot_cells: Dictionary[Vector2i, int] = {}
 
@@ -90,6 +96,9 @@ var _spot_cells: Dictionary[Vector2i, int] = {}
 
 func _ready() -> void:
 	set_process(false)
+	var watcher := ZoomWatcher.new()
+	watcher.zoom_changed.connect(set_view_zoom)
+	add_child(watcher)
 
 
 func _process(delta: float) -> void:
@@ -181,12 +190,26 @@ func sync(state: VillageState) -> void:
 	_sync_trees(state.trees)
 
 
+func set_view_zoom(zoom: float) -> void:
+	_view_zoom = zoom
+	_apply_reveal()
+
+
+func set_selected_building(building_id: int) -> void:
+	_selected_building = building_id
+	_apply_reveal()
+
+
 func set_season(season: SeasonDefinition, immediate: bool = false) -> void:
 	_tint.start(season, immediate or not _has_season)
 	_has_season = true
+	var changed_season := _season_id != season.id
+	_season_id = season.id
 	_set_snowy(season.requires_winter_clothes)
 	_apply_tint()
 	set_process(not _tint.is_finished())
+	if changed_season and catalog != null:
+		_sync_buildings(_buildings)
 
 
 func advance_season_blend(delta: float) -> void:
@@ -365,7 +388,54 @@ func _is_flowing(cell: Vector2i) -> bool:
 	return _water_cells.has(cell.clamp(Vector2i.ZERO, size - Vector2i.ONE))
 
 
+func _art_suffix() -> String:
+	if _is_snowy:
+		return WINTER_ENDING
+	return "" if _season_id.is_empty() else "_%s" % _season_id
+
+
+func _apply_reveal() -> void:
+	for id in _building_views:
+		_building_views[id].set_revealed(id == _selected_building or _view_zoom >= reveal_zoom)
+
+
+func _dress_layers(
+	view: BuildingView, building: BuildingState, definition: BuildingDefinition, footprint: Vector2i
+) -> void:
+	var suffix := _art_suffix()
+	var number := maxi(building.level, 1)
+	var level_definition := definition.get_level(number) if definition != null else null
+	var art := BuildingArt.layers_of(
+		level_definition, building.definition_id, number, footprint, suffix
+	)
+	if art == null:
+		view.show_layers(null, null, Rect2())
+		return
+	var whole := Rect2(Vector2.ZERO, footprint)
+	var is_building := building.is_under_construction()
+	if is_building and building.level == 0:
+		var stage := BuildingArt.stage_name(view.construction_stage, view.stage_count)
+		var walls := BuildingArt.walls_of(level_definition, footprint, suffix)
+		match stage:
+			"walls" when walls != null:
+				view.show_layers(art.back, walls, art.front_rect)
+			"frame", "walls":
+				view.show_layers(
+					BuildingArt.stage_texture(footprint, "frame_back", suffix),
+					BuildingArt.stage_texture(footprint, "frame_front", suffix),
+					whole
+				)
+			_:
+				view.show_layers(BuildingArt.stage_texture(footprint, stage, suffix), null, whole)
+		return
+	view.show_layers(art.back, art.front, art.front_rect)
+	view.show_scaffold_layer(
+		BuildingArt.scaffold_texture(footprint, suffix) if is_building else null
+	)
+
+
 func _sync_buildings(buildings: Array[BuildingState]) -> void:
+	_buildings = buildings
 	var present: Dictionary[int, bool] = {}
 	_building_cells.clear()
 	for building in buildings:
@@ -411,6 +481,7 @@ func _update_building(
 		and view.construction_stage == stage
 		and view.texture == texture
 		and view.scaffold_texture == scaffold
+		and view.art_suffix == _art_suffix()
 	)
 	if is_unchanged:
 		return
@@ -423,6 +494,11 @@ func _update_building(
 	view.snow_texture = _snow_for(building)
 	view.winter_texture = _winter_for(texture)
 	_dress_waterfront(view, building, footprint)
+	view.art_suffix = _art_suffix()
+	_dress_layers(view, building, definition, footprint)
+	view.set_revealed(
+		building.id == _selected_building or _view_zoom >= reveal_zoom
+	)
 	view.queue_redraw()
 	if is_new:
 		_entities.add_child(view)
