@@ -847,11 +847,30 @@ PROFESSIONS = [
 	farmer, tailor, fisher, healer, entertainer, carpenter, miner, herder, optometrist, hairdresser, stylist, unassigned,
 ]
 
+def eraser(svg):
+	body = poly_d([(20, 76), (72, 24), (112, 64), (76, 100), (44, 100)])
+	solid(svg, body, ROSE, ROOF_LINE, ROOF, lower_half(70))
+	solid(svg, poly_d([(20, 76), (44, 52), (84, 92), (76, 100), (44, 100)]), CREAM, LINE)
+	svg.line([(24, 116), (110, 116)], LINE, W)
+
+
+def move(svg):
+	for points in (
+		[(64, 8), (84, 34), (72, 34), (72, 56), (94, 56), (94, 44), (120, 64), (94, 84), (94, 72), (72, 72), (72, 94), (84, 94), (64, 120), (44, 94), (56, 94), (56, 72), (34, 72), (34, 84), (8, 64), (34, 44), (34, 56), (56, 56), (56, 34), (44, 34)],
+	):
+		solid(svg, poly_d(points), AMBER, LINE, EMBER, lower_half(64))
+
+
+def island(svg):
+	svg.circle(64, 64, 56, BLUE, BLUE_LINE, W)
+	solid(svg, poly_d([(64, 30), (104, 64), (64, 98), (24, 64)]), LEAF, LEAF_LINE, LEAF_DARK, right_half(64))
+
+
 INTERFACE = [
 	villagers, villager, idle, housing, happiness, health, comfort, hunger, cold, spring, summer, autumn, winter,
 	cat_food, cat_materials, cat_storage, cat_services, cat_beauty, cat_roads, build, campfire, settings, close,
 	back, confirm, cancel, upgrade, demolish, pause, resume, automatic, locate, info, lock, time, worker, reach,
-	speed, music, language, warning, critical, footprint, plus, minus, full, bed, chart,
+	speed, music, language, warning, critical, footprint, plus, minus, full, bed, chart, eraser, move, island,
 ]
 
 ALIASES = {

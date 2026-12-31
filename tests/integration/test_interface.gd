@@ -14,7 +14,7 @@ func test_hud_shows_the_real_numbers() -> void:
 	assert_false(interface.hud.stats.has(&"grain"), "separate foods stay in the warehouse")
 	assert_equal(interface.hud.get_stat_text(&"villagers"), "15", "population")
 	assert_false(interface.hud.stats[&"happiness"].visible, "hidden until the simulation offers it")
-	assert_false(interface.hud.toolbar_buttons[Hud.ROADS].visible, "roads wait for the simulation")
+	assert_true(interface.hud.toolbar_buttons[Hud.ROADS].visible, "roads are offered")
 	assert_equal(interface.hud.season_chip.get_value_text(), "Spring", "season")
 	assert_equal(interface.hud.season_chip.entry["title"], "Spring · Year 1", "year")
 	assert_true(interface.hud.season_chip.entry["hint"].begins_with("Summer in 30 min."), "next season")
@@ -159,12 +159,14 @@ func test_build_categories_follow_what_buildings_do() -> void:
 	for id in expected:
 		assert_equal(UiContent.build_category(catalog, catalog.get_building(id)), expected[id], String(id))
 	for id: StringName in UiContent.CATEGORIES:
-		if not panel.tabs.is_shown(id):
+		if id == UiContent.ROADS or not panel.tabs.is_shown(id):
 			continue
 		panel.tabs.buttons[id].pressed.emit()
 		assert_false(panel.get_listed_ids().is_empty(), "%s has cards" % id)
-	assert_false(panel.tabs.is_shown(&"roads"), "roads stay hidden")
 	assert_false(panel.tabs.is_shown(&"beauty"), "beauty stays hidden")
+	panel.tabs.buttons[UiContent.ROADS].pressed.emit()
+	assert_true(interface.is_road_tool_open(), "roads open their own tool")
+	assert_equal(interface.get_open_panel(), &"", "the menu makes room")
 
 
 func test_build_options_agree_with_the_simulation() -> void:

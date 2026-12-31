@@ -30,3 +30,7 @@ const RING_SIZE := 112
 const BAR_HEIGHT := 84
 const COUNT_WIDTH := 44
 const GUIDE_WIDTH := 600
+const ROAD_WIDTH := 156
+const ROAD_HEIGHT := 164
+const SWATCH_HEIGHT := 56
+const FINGER_CLEARANCE := 64

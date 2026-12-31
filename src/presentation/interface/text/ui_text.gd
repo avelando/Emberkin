@@ -109,5 +109,10 @@ static func need(catalog: GameCatalog, entry: Dictionary) -> String:
 	return translate(key, values)
 
 
+static func multiplier(permille: int) -> String:
+	var number := String.num(float(permille) / float(SimulationContext.PERMILLE), 2)
+	return "×" + number.replace(".", translate("number.decimal"))
+
+
 static func percent(permille: int) -> int:
 	return permille / PERMILLE_PER_PERCENT

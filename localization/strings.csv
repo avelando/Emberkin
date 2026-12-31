@@ -403,3 +403,16 @@ info.profession_counts,"{about} Working: {active}. Idle: {idle}. Posts: {slots}.
 road.dirt,Dirt road,Estrada de terra
 road.stone,Stone road,Estrada de pedra
 road.asphalt,Asphalt road,Estrada asfaltada
+road.bar.eraser,Erase,Apagar
+road.bar.move,Move,Mover
+road.bar.close,Close,Fechar
+road.bar.free,Free,Grátis
+road.details.free,"Speed {speed}. Free.","Velocidade {speed}. Grátis."
+road.details.price,"Speed {speed}. {list} every {cells} tile(s).","Velocidade {speed}. {list} a cada {cells} espaço(s)."
+road.skip.out_of_bounds,Off the map,Fora do mapa
+road.skip.overlaps_building,A building is there,Há uma construção
+road.skip.blocked_terrain,Ground blocked,Terreno bloqueado
+road.skip.insufficient_resources,Not enough material,Falta material
+road.skip.other,Not allowed,Não permitido
+road.nothing,No road here,Sem estrada aqui
+number.decimal,.,","

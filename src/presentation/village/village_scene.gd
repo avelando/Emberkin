@@ -9,6 +9,7 @@ var director: VillagerDirector
 var _elapsed_since_sync := 0.0
 var _shown_roads: Dictionary[Vector2i, StringName] = {}
 var _season_id: StringName = &""
+var _road_tool: StringName = &""
 
 @onready var map: VillageMap = %VillageMap
 @onready var camera: VillageCamera = %VillageCamera
@@ -24,6 +25,8 @@ func _ready() -> void:
 	if interface == null:
 		interface = ManagementInterface.new()
 	interface.session = session
+	for style in map.road_styles:
+		interface.road_swatches[style.id] = style.surface
 	_connect_interface()
 	add_child(interface)
 	if session.simulation != null and map.catalog == null:
@@ -55,6 +58,9 @@ func _connect_interface() -> void:
 	interface.placement_accepted.connect(_on_placement_accepted)
 	interface.placement_cancelled.connect(interaction.cancel_placement)
 	interface.building_focus_requested.connect(_on_building_focus_requested)
+	interface.road_tool_changed.connect(_on_road_tool_changed)
+	interaction.road_previewed.connect(interface.show_road_plan)
+	interaction.road_released.connect(interface.apply_road)
 	interaction.placement_changed.connect(_on_placement_changed)
 	interaction.placement_confirmed.connect(_on_placement_confirmed)
 	interaction.placement_cancelled.connect(interface.cancel_placement)
@@ -112,6 +118,19 @@ func _on_placement_changed(_cell: Vector2i, result: CommandResult) -> void:
 func _on_placement_confirmed(_definition_id: StringName, cell: Vector2i) -> void:
 	if not interface.confirm_placement(cell).is_ok():
 		interface.cancel_placement()
+
+
+func _on_road_tool_changed(tool_id: StringName, is_moving: bool) -> void:
+	if tool_id == &"":
+		_road_tool = &""
+		interaction.end_road()
+		return
+	var planner := func(stroke: Array[Vector2i]) -> RoadPlan:
+		return RoadPlan.make(session.simulation, tool_id, stroke)
+	if not interaction.is_drawing_road() or _road_tool != tool_id:
+		_road_tool = tool_id
+		interaction.begin_road(planner)
+	interaction.set_road_moving(is_moving)
 
 
 func _on_building_focus_requested(building_id: int) -> void:

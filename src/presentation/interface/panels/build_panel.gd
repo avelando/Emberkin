@@ -2,6 +2,7 @@ class_name BuildPanel
 extends SidePanel
 
 signal placement_requested(definition_id: StringName)
+signal roads_requested
 
 var tabs: TabStrip
 var detail: BuildDetail
@@ -31,6 +32,9 @@ func _init() -> void:
 
 
 func show_category(id: StringName) -> void:
+	if id == UiContent.ROADS:
+		roads_requested.emit()
+		return
 	category = id
 	selected_id = &""
 	scroll_to_top()

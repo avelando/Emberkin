@@ -7,6 +7,8 @@ signal ground_tapped(cell: Vector2i)
 signal placement_changed(cell: Vector2i, result: CommandResult)
 signal placement_confirmed(definition_id: StringName, cell: Vector2i)
 signal placement_cancelled
+signal road_previewed(plan: RoadPlan, screen_position: Vector2)
+signal road_released(plan: RoadPlan, screen_position: Vector2)
 
 @export var confirm_on_ghost_tap := true
 
@@ -17,16 +19,26 @@ var _definition_id: StringName
 var _validator: Callable
 var _result: CommandResult
 var _grab_offset: Vector2
+var _planner: Callable
+var _preview: RoadPreview
+var _is_moving := false
+var _has_stroke := false
+var _stroke_start: Vector2i
+var _stroke_end: Vector2i
+var _is_x_first := false
+var _stroke_plan: RoadPlan
 
 
 func setup(map: VillageMap, camera: VillageCamera) -> void:
 	_map = map
 	_camera = camera
 	_camera.set_map_size(map.catalog.map.size)
-	_camera.claim_check = _is_on_ghost
+	_camera.claim_check = _claims_drag
 	_camera.tapped.connect(_on_tapped)
 	_camera.claimed_drag_started.connect(_on_drag_started)
 	_camera.claimed_drag_moved.connect(_on_drag_moved)
+	_camera.claimed_drag_finished.connect(_on_drag_finished)
+	_camera.claimed_drag_cancelled.connect(_on_drag_cancelled)
 
 
 func begin_placement(definition_id: StringName, validator: Callable) -> bool:
@@ -63,6 +75,37 @@ func get_placement_result() -> CommandResult:
 
 func get_ghost() -> PlacementGhost:
 	return _ghost
+
+
+func begin_road(planner: Callable) -> void:
+	cancel_placement()
+	end_road()
+	_planner = planner
+	_preview = RoadPreview.new()
+	_map.add_child(_preview)
+
+
+func end_road() -> void:
+	_has_stroke = false
+	_planner = Callable()
+	_is_moving = false
+	if _preview == null:
+		return
+	_map.remove_child(_preview)
+	_preview.queue_free()
+	_preview = null
+
+
+func is_drawing_road() -> bool:
+	return _preview != null
+
+
+func set_road_moving(is_moving: bool) -> void:
+	_is_moving = is_moving
+
+
+func get_road_preview() -> RoadPreview:
+	return _preview
 
 
 func refresh_placement() -> void:
@@ -133,12 +176,25 @@ func _is_on_ghost(world_position: Vector2) -> bool:
 	return is_placing() and _ghost.contains_point(world_position)
 
 
+func _claims_drag(world_position: Vector2) -> bool:
+	if is_drawing_road():
+		return not _is_moving
+	return _is_on_ghost(world_position)
+
+
 func _on_drag_started(world_position: Vector2) -> void:
+	if is_drawing_road():
+		if not _is_moving:
+			_start_stroke(GridProjection.screen_to_cell(world_position))
+		return
 	if is_placing():
 		_grab_offset = Vector2(_ghost.cell) - GridProjection.screen_to_grid(world_position)
 
 
 func _on_drag_moved(world_position: Vector2) -> void:
+	if _has_stroke:
+		_extend_stroke(world_position)
+		return
 	if not is_placing():
 		return
 	var cell := _snap(GridProjection.screen_to_grid(world_position) + _grab_offset)
@@ -146,7 +202,58 @@ func _on_drag_moved(world_position: Vector2) -> void:
 		_move_ghost(cell)
 
 
+func _on_drag_finished(world_position: Vector2) -> void:
+	if _has_stroke:
+		_release_stroke(world_position)
+
+
+func _on_drag_cancelled() -> void:
+	if not _has_stroke:
+		return
+	_has_stroke = false
+	_preview.clear()
+	road_previewed.emit(null, Vector2.ZERO)
+
+
+func _start_stroke(cell: Vector2i) -> void:
+	_has_stroke = true
+	_stroke_start = cell
+	_stroke_end = cell
+	_show_stroke(_camera.world_to_screen(GridProjection.cell_centre(cell)))
+
+
+func _extend_stroke(world_position: Vector2) -> void:
+	var cell := GridProjection.screen_to_cell(world_position)
+	if cell == _stroke_end:
+		return
+	if _stroke_end == _stroke_start:
+		var step := cell - _stroke_start
+		_is_x_first = absi(step.x) >= absi(step.y)
+	_stroke_end = cell
+	_show_stroke(_camera.world_to_screen(world_position))
+
+
+func _show_stroke(screen_position: Vector2) -> void:
+	_stroke_plan = _planner.call(RoadPlan.line(_stroke_start, _stroke_end, _is_x_first))
+	_preview.show_plan(_stroke_plan)
+	road_previewed.emit(_stroke_plan, screen_position)
+
+
+func _release_stroke(world_position: Vector2) -> void:
+	_extend_stroke(world_position)
+	_has_stroke = false
+	_show_stroke(_camera.world_to_screen(world_position))
+	var plan := _stroke_plan
+	_preview.keep_skipped()
+	road_released.emit(plan, _camera.world_to_screen(world_position))
+
+
 func _on_tapped(world_position: Vector2) -> void:
+	if is_drawing_road():
+		if not _is_moving:
+			_start_stroke(GridProjection.screen_to_cell(world_position))
+			_release_stroke(world_position)
+		return
 	if is_placing():
 		_tap_while_placing(world_position)
 		return

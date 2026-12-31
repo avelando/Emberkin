@@ -94,6 +94,24 @@ static func expand(node: Control) -> Control:
 	return node
 
 
+static func fill_pairs(line: HBoxContainer, parts: Array[Dictionary]) -> void:
+	while line.get_child_count() < parts.size() * 2:
+		var picture_node := picture(UiMetrics.ICON_SMALL)
+		line.add_child(picture_node)
+		var text_node := label()
+		text_node.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		line.add_child(text_node)
+	for index in line.get_child_count() / 2:
+		var is_used := index < parts.size()
+		var picture_node := line.get_child(index * 2) as TextureRect
+		var text_node := line.get_child(index * 2 + 1) as Label
+		picture_node.visible = is_used and parts[index]["icon"] != null
+		text_node.visible = is_used and not String(parts[index]["text"]).is_empty()
+		if is_used:
+			picture_node.texture = parts[index]["icon"]
+			text_node.text = parts[index]["text"]
+
+
 static func set_lines(container: VBoxContainer, lines: PackedStringArray, variation: StringName) -> void:
 	while container.get_child_count() < lines.size():
 		container.add_child(label(variation, true))

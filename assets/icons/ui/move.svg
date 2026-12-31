@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs><clipPath id="c1"><path d="M64 8 L84 34 L72 34 L72 56 L94 56 L94 44 L120 64 L94 84 L94 72 L72 72 L72 94 L84 94 L64 120 L44 94 L56 94 L56 72 L34 72 L34 84 L8 64 L34 44 L34 56 L56 56 L56 34 L44 34 Z"/></clipPath></defs>
+<path d="M64 8 L84 34 L72 34 L72 56 L94 56 L94 44 L120 64 L94 84 L94 72 L72 72 L72 94 L84 94 L64 120 L44 94 L56 94 L56 72 L34 72 L34 84 L8 64 L34 44 L34 56 L56 56 L56 34 L44 34 Z" fill="#FFB347"/>
+<g clip-path="url(#c1)">
+<path d="M-10 64 L140 64 L140 140 L-10 140 Z" fill="#F2703D"/>
+</g>
+<path d="M64 8 L84 34 L72 34 L72 56 L94 56 L94 44 L120 64 L94 84 L94 72 L72 72 L72 94 L84 94 L64 120 L44 94 L56 94 L56 72 L34 72 L34 84 L8 64 L34 44 L34 56 L56 56 L56 34 L44 34 Z" fill="none" stroke="#5B3B3A" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

@@ -5,6 +5,7 @@ signal tapped(world_position: Vector2)
 signal claimed_drag_started(world_position: Vector2)
 signal claimed_drag_moved(world_position: Vector2)
 signal claimed_drag_finished(world_position: Vector2)
+signal claimed_drag_cancelled
 
 const MOUSE_POINTER_INDEX := 0
 
@@ -31,6 +32,7 @@ func _init() -> void:
 	gesture.claim_started.connect(_on_claim_started)
 	gesture.claim_moved.connect(_on_claim_moved)
 	gesture.claim_finished.connect(_on_claim_finished)
+	gesture.claim_cancelled.connect(func() -> void: claimed_drag_cancelled.emit())
 
 
 func _ready() -> void:
