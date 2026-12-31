@@ -11,6 +11,10 @@ signal road_previewed(plan: RoadPlan, screen_position: Vector2)
 signal road_released(plan: RoadPlan, screen_position: Vector2)
 
 @export var confirm_on_ghost_tap := true
+@export var edge_margin := 110.0
+@export var edge_speed := 700.0
+@export var ghost_width_share := 0.55
+@export var ghost_height_share := 0.45
 
 var _map: VillageMap
 var _camera: VillageCamera
@@ -27,6 +31,7 @@ var _stroke_start: Vector2i
 var _stroke_end: Vector2i
 var _is_x_first := false
 var _stroke_plan: RoadPlan
+var _drag_screen := Vector2.INF
 
 
 func setup(map: VillageMap, camera: VillageCamera) -> void:
@@ -56,6 +61,7 @@ func begin_placement(definition_id: StringName, validator: Callable) -> bool:
 	_ghost.art_offset = _map.building_art_offset
 	_ghost.art_scale = _map.art_scale
 	_map.add_child(_ghost)
+	_fit_ghost()
 	var view_cell := GridProjection.screen_to_grid(_camera.position)
 	_move_ghost(_snap(view_cell - Vector2(definition.footprint) / 2.0))
 	return true
@@ -87,6 +93,7 @@ func begin_road(planner: Callable) -> void:
 
 func end_road() -> void:
 	_has_stroke = false
+	_drag_screen = Vector2.INF
 	_planner = Callable()
 	_is_moving = false
 	if _preview == null:
@@ -141,6 +148,7 @@ func cancel_placement() -> void:
 func _end_placement() -> void:
 	if _ghost == null:
 		return
+	_drag_screen = Vector2.INF
 	_map.remove_child(_ghost)
 	_ghost.queue_free()
 	_ghost = null
@@ -176,6 +184,38 @@ func _is_on_ghost(world_position: Vector2) -> bool:
 	return is_placing() and _ghost.contains_point(world_position)
 
 
+func _process(delta: float) -> void:
+	advance_edge_pan(delta)
+
+
+func advance_edge_pan(delta: float) -> void:
+	if _drag_screen == Vector2.INF:
+		return
+	var view := _camera.get_viewport_rect().size
+	var push := Vector2(_edge_push(_drag_screen.x, view.x), _edge_push(_drag_screen.y, view.y))
+	if push == Vector2.ZERO:
+		return
+	_camera.pan_by_screen(-push * edge_speed * delta)
+	_on_drag_moved(_camera.screen_to_world(_drag_screen))
+
+
+func _edge_push(at: float, length: float) -> float:
+	if at < edge_margin:
+		return -clampf((edge_margin - at) / edge_margin, 0.0, 1.0)
+	return clampf((at - length + edge_margin) / edge_margin, 0.0, 1.0)
+
+
+func _fit_ghost() -> void:
+	var view := _camera.get_viewport_rect().size
+	var span := float(_ghost.footprint.x + _ghost.footprint.y)
+	var fitting := minf(
+		view.x * ghost_width_share / (span * GridProjection.HALF_TILE.x),
+		view.y * ghost_height_share / (span * GridProjection.HALF_TILE.y)
+	)
+	if _camera.zoom.x > fitting:
+		_camera.zoom_at(view / 2.0, fitting / _camera.zoom.x)
+
+
 func _claims_drag(world_position: Vector2) -> bool:
 	if is_drawing_road():
 		return not _is_moving
@@ -183,6 +223,8 @@ func _claims_drag(world_position: Vector2) -> bool:
 
 
 func _on_drag_started(world_position: Vector2) -> void:
+	if not is_drawing_road() or not _is_moving:
+		_drag_screen = _camera.world_to_screen(world_position)
 	if is_drawing_road():
 		if not _is_moving:
 			_start_stroke(GridProjection.screen_to_cell(world_position))
@@ -192,6 +234,8 @@ func _on_drag_started(world_position: Vector2) -> void:
 
 
 func _on_drag_moved(world_position: Vector2) -> void:
+	if _drag_screen != Vector2.INF:
+		_drag_screen = _camera.world_to_screen(world_position)
 	if _has_stroke:
 		_extend_stroke(world_position)
 		return
@@ -203,11 +247,13 @@ func _on_drag_moved(world_position: Vector2) -> void:
 
 
 func _on_drag_finished(world_position: Vector2) -> void:
+	_drag_screen = Vector2.INF
 	if _has_stroke:
 		_release_stroke(world_position)
 
 
 func _on_drag_cancelled() -> void:
+	_drag_screen = Vector2.INF
 	if not _has_stroke:
 		return
 	_has_stroke = false

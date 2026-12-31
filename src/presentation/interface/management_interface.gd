@@ -8,6 +8,7 @@ signal placement_confirmed(building_id: int)
 signal building_focus_requested(building_id: int)
 signal selection_cleared
 signal view_changed
+signal view_requested(view: StringName)
 signal road_tool_changed(tool_id: StringName, is_moving: bool)
 
 const THEME_PATH := "res://src/presentation/interface/theme/ember_theme.tres"
@@ -269,6 +270,10 @@ func cancel_placement() -> void:
 	placement_cancelled.emit()
 
 
+func get_free_width() -> float:
+	return safe_area.get_global_rect().end.x - safe_area.right_margin() - UiMetrics.DRAWER_WIDTH
+
+
 func show_reach(people: int) -> void:
 	placement_bar.show_reach(people)
 	building_panel.reach_people = people
@@ -347,6 +352,7 @@ func _build_tree() -> void:
 	hud = Hud.new()
 	hud.bind(session)
 	hud.panel_requested.connect(toggle_panel)
+	hud.view_requested.connect(func(view: StringName) -> void: view_requested.emit(view))
 	stage.add_child(hud)
 	_build_panels(stage)
 	_build_overlays(stage)

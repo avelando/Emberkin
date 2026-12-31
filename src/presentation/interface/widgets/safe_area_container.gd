@@ -20,6 +20,10 @@ func refresh_safe_area() -> void:
 	apply_insets(insets)
 
 
+func right_margin() -> int:
+	return get_theme_constant(&"margin_right")
+
+
 func apply_insets(insets: Vector4) -> void:
 	for index in SIDES.size():
 		add_theme_constant_override(SIDES[index], UiMetrics.SCREEN_MARGIN + ceili(insets[index]))

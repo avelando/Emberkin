@@ -2,12 +2,19 @@ class_name Hud
 extends Control
 
 signal panel_requested(panel: StringName)
+signal view_requested(view: StringName)
 
 const VILLAGERS := &"villagers"
 const VILLAGE := &"village"
 const BUILD := &"build"
 const ROADS := &"roads"
 const SETTINGS := &"settings"
+const HOME := &"home"
+const ISLAND := &"island"
+const VIEW_ICONS: Dictionary[StringName, StringName] = {
+	HOME: &"locate",
+	ISLAND: &"island",
+}
 const TOOLBAR: Array[StringName] = [BUILD, ROADS, VILLAGERS, VILLAGE, SETTINGS]
 const TOOLBAR_ICONS: Dictionary[StringName, StringName] = {
 	BUILD: &"build",
@@ -26,6 +33,7 @@ var alerts: AlertColumn
 var toolbar: HBoxContainer
 var toolbar_buttons: Dictionary[StringName, Button] = {}
 var top_bar: HBoxContainer
+var view_buttons: Dictionary[StringName, Button] = {}
 
 
 func _init() -> void:
@@ -34,6 +42,7 @@ func _init() -> void:
 	_build_top_bar()
 	_build_alerts()
 	_build_toolbar()
+	_build_view_buttons()
 
 
 func bind(village_session: VillageSession) -> void:
@@ -54,6 +63,8 @@ func refresh() -> void:
 	toolbar_buttons[ROADS].visible = simulation.has_method(UiContent.ROAD_COMMAND)
 	for panel: StringName in toolbar_buttons:
 		UiBuild.caption(toolbar_buttons[panel], UiText.translate("hud." + String(panel)))
+	for view: StringName in view_buttons:
+		view_buttons[view].tooltip_text = UiText.translate("hud.view." + String(view))
 
 
 func get_stat_text(id: StringName) -> String:
@@ -148,3 +159,17 @@ func _build_toolbar() -> void:
 		button.pressed.connect(func() -> void: panel_requested.emit(panel))
 		toolbar.add_child(button)
 		toolbar_buttons[panel] = button
+
+
+func _build_view_buttons() -> void:
+	var views := UiBuild.column()
+	views.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	views.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	views.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	views.offset_top = UiMetrics.TOP_BAR_HEIGHT + UiMetrics.SCREEN_MARGIN
+	add_child(views)
+	for view: StringName in VIEW_ICONS:
+		var button := UiBuild.icon_button(UiIcons.interface(VIEW_ICONS[view]))
+		button.pressed.connect(func() -> void: view_requested.emit(view))
+		views.add_child(button)
+		view_buttons[view] = button

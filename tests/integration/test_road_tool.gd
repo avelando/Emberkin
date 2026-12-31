@@ -298,3 +298,56 @@ func test_reach_preview_stays_cheap_while_dragging() -> void:
 	print("PERF of which the reach query: average %.2f ms" % ((Time.get_ticks_usec() - asked) / 40000.0))
 	print("PERF ghost move with reach over %d cells: average %.2f ms, worst %.2f ms; unchanged check %d us" % [reached, total / 40000.0, worst / 1000.0, idle])
 	assert_true(total / 40 < 50_000, "a move stays under 50 ms")
+
+
+func test_the_view_buttons_show_home_and_the_whole_island() -> void:
+	_open()
+	var camera := _scene.camera
+	var zoom := camera.zoom.x
+	_scene.interface.hud.view_buttons[Hud.ISLAND].pressed.emit()
+	assert_equal(camera.zoom.x, camera.minimum_zoom, "farthest")
+	var island := catalog.map.size
+	for corner: Vector2 in [Vector2.ZERO, Vector2(island.x, 0), Vector2(island), Vector2(0, island.y)]:
+		assert_true(camera.get_viewport_rect().grow(1.0).has_point(camera.world_to_screen(GridProjection.grid_to_screen(corner))), "%s is shown" % corner)
+	_scene.interface.hud.view_buttons[Hud.HOME].pressed.emit()
+	assert_equal(camera.zoom.x, zoom, "usual zoom")
+	assert_equal(camera.position, GridProjection.cell_centre(catalog.map.campfire_cell), "at the campfire")
+
+
+func test_the_panel_leaves_its_building_in_sight() -> void:
+	var simulation := _open()
+	var warehouse := spawn(simulation, &"warehouse")
+	_scene.synchronize()
+	var footprint := catalog.get_building(&"warehouse").footprint
+	var middle := Vector2(warehouse.cell) + Vector2(footprint) / 2.0
+	_scene.camera.focus_on(warehouse.cell)
+	_scene.camera.pan_by_screen(Vector2(400, 0))
+	_scene.interface.open_building(warehouse.id)
+	var shown := _scene.camera.world_to_screen(GridProjection.grid_to_screen(middle))
+	var half := (footprint.x + footprint.y) * GridProjection.HALF_TILE.x / 2.0 * _scene.camera.zoom.x
+	assert_true(shown.x + half <= _scene.interface.get_free_width() + 1.0, "left of the panel")
+	assert_true(shown.x - half >= -1.0, "on screen")
+
+
+func test_a_large_ghost_starts_whole_and_the_view_follows_it_to_the_edge() -> void:
+	_open()
+	var camera := _scene.camera
+	camera.zoom = Vector2(camera.maximum_zoom, camera.maximum_zoom)
+	_scene.interface.begin_placement(&"warehouse")
+	var ghost := _scene.interaction.get_ghost()
+	var view := camera.get_viewport_rect()
+	for corner in GridProjection.footprint_polygon(ghost.cell, ghost.footprint):
+		assert_true(view.has_point(camera.world_to_screen(corner)), "corner %s in view" % corner)
+	var grab := camera.world_to_screen(GridProjection.cell_centre(ghost.cell + ghost.footprint / 2))
+	_driver.touch(0, grab, true)
+	_driver.drag(0, Vector2(view.size.x - 5.0, view.size.y / 2.0))
+	var before_position := camera.position
+	var before_cell := _scene.interaction.get_placement_cell()
+	for frame in 30:
+		_scene.interaction.advance_edge_pan(1.0 / 60.0)
+	assert_true(camera.position.x > before_position.x, "view pans towards the finger")
+	assert_true(_scene.interaction.get_placement_cell() != before_cell, "the ghost comes along")
+	_driver.touch(0, Vector2(view.size.x - 5.0, view.size.y / 2.0), false)
+	var released := camera.position
+	_scene.interaction.advance_edge_pan(1.0)
+	assert_equal(camera.position, released, "stops on release")
