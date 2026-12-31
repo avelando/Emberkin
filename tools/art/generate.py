@@ -4,6 +4,7 @@ import characters
 import faces
 import hair
 import icons
+import loads
 import outfits
 import world
 
@@ -16,6 +17,7 @@ def build_characters():
 		outfits.build_outfits(view)
 	faces.faces()
 	outfits.tools()
+	loads.build_loads()
 
 
 if __name__ == "__main__":

@@ -90,6 +90,10 @@ func greet(villager_id: int) -> void:
 	_start_task(actor, _brain.wave(actor))
 
 
+func pose_interval_for(zoom: float) -> float:
+	return settings.far_pose_interval if zoom < settings.far_zoom else VillagerVisual.POSE_INTERVAL
+
+
 func _ready() -> void:
 	set_process(_simulation != null)
 
@@ -456,9 +460,11 @@ func _pause_hidden_animation() -> void:
 	var viewport := _map.get_viewport()
 	var to_local := (viewport.get_canvas_transform() * _map.get_global_transform()).affine_inverse()
 	var view := (to_local * viewport.get_visible_rect()).grow(settings.culling_margin)
+	var interval := pose_interval_for(viewport.get_canvas_transform().get_scale().x)
 	for id in _actors:
 		var actor := _actors[id]
 		actor.visual.set_process(view.has_point(actor.position))
+		actor.visual.pose_interval = interval
 
 
 func _on_simulation_event(event: SimulationEvent) -> void:

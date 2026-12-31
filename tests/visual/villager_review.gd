@@ -35,7 +35,7 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_output)
-	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes", &"styles", &"max_zoom"]:
+	for sheet: StringName in [&"starters", &"turnaround", &"faces", &"hair", &"accessories", &"professions", &"expressions", &"crowd", &"eyes_checkpoint", &"hair_detail", &"readability", &"clothes", &"styles", &"max_zoom", &"walk", &"idle", &"loads", &"work_front", &"work_back", &"rest", &"scale", &"far"]:
 		if _only.is_empty() or _only.has(sheet):
 			await call("_sheet_" + sheet)
 	get_tree().quit()
@@ -181,7 +181,7 @@ func _sheet_professions() -> void:
 			if row == 4:
 				visual.set_winter_layer(false)
 				visual.set_tool(PROFESSIONS[column][1])
-				visual.pose(&"work", VillagerVisual.WORK_PERIOD * 0.4)
+				visual.pose(&"work", VillagerAnimator.period_of(DATA.work_style_of(PROFESSIONS[column][1])) * 0.65)
 		for zoomed in 2:
 			var small := _add(root, [3, 0, 0, 0, 0, 0], Vector2(100 + column * 250 + zoomed * 90, 1710), [0.75, 1.0][zoomed], PROFESSIONS[column][0])
 			small.set_winter_layer(true)
@@ -368,3 +368,149 @@ func _sheet_max_zoom() -> void:
 		var visual := _add(root, values, Vector2(150 + index * 300, 440), 3.0, PROFESSIONS[index + 1][0] if index % 2 == 1 else &"")
 		visual.set_winter_layer(index == 3)
 	await _capture(root, size, "max_zoom.png")
+
+
+const FRAMES := 6
+const LOADS: Array[StringName] = [&"crate", &"sack", &"basket", &"log", &"fish", &"planks", &"stone"]
+const BED_HALF_WIDTH := 16.0
+
+
+func _sheet_walk() -> void:
+	var size := Vector2i(190 * 8 + 120, 1180)
+	var root := _page(size)
+	var styles: Array[int] = [5, 2, 3, 6]
+	for row in 4:
+		_label(root, DATA.hair_styles[styles[row]], Vector2(8, 120 + row * 280), 18)
+		for column in 8:
+			var visual := _add(root, [row * 2 + 1, styles[row], row + 3, row, row, 0], Vector2(180 + column * 190, 280 + row * 280), 2.0)
+			if row == 3:
+				visual.set_facing(VillagerVisual.Facing.BACK)
+			visual.pose(&"walk", VillagerAnimator.WALK_PERIOD * column / 8.0)
+	await _capture(root, size, "walk.png")
+
+
+func _sheet_idle() -> void:
+	var size := Vector2i(190 * FRAMES + 120, 280 * VillagerAnimator.IDLE_VARIANTS + 40)
+	var root := _page(size)
+	for row in VillagerAnimator.IDLE_VARIANTS:
+		_label(root, "variant %d" % row, Vector2(8, 120 + row * 280), 18)
+		for column in FRAMES:
+			var visual := _add(root, [2, 1, 3, 0, 0, 0], Vector2(200 + column * 190, 280 + row * 280), 2.0)
+			var cycle := 0
+			while posmod(cycle * 7 + visual._variety, VillagerAnimator.IDLE_VARIANTS) != row:
+				cycle += 1
+			visual.pose(&"idle", cycle * VillagerAnimator.IDLE_CYCLE + VillagerAnimator.IDLE_START + VillagerAnimator.IDLE_LENGTH * (column + 0.5) / FRAMES)
+	await _capture(root, size, "idle.png")
+
+
+func _sheet_loads() -> void:
+	var size := Vector2i(220 * LOADS.size() + 40, 1180)
+	var root := _page(size)
+	for column in LOADS.size():
+		_label(root, LOADS[column], Vector2(90 + column * 220, 8))
+		for row in 3:
+			var visual := _add(root, [column, 1, column, 0, 0, 0], Vector2(140 + column * 220, 300 + row * 280), 2.3)
+			visual.set_load(LOADS[column])
+			if row == 1:
+				visual.set_facing(VillagerVisual.Facing.BACK)
+			visual.pose(&"carry", VillagerAnimator.WALK_PERIOD * [0.0, 0.25, 0.25][row])
+			if row == 2:
+				visual.set_winter_layer(true)
+		for zoomed in 2:
+			var small := _add(root, [column, 1, column, 0, 0, 0], Vector2(110 + column * 220 + zoomed * 80, 1140), [0.75, 1.0][zoomed])
+			small.set_load(LOADS[column])
+	await _capture(root, size, "loads.png")
+
+
+func _sheet_work(facing: VillagerVisual.Facing, file_name: String) -> void:
+	var size := Vector2i(200 * FRAMES + 180, 250 * PROFESSIONS.size() + 40)
+	var root := _page(size)
+	for row in PROFESSIONS.size():
+		var style := DATA.work_style_of(PROFESSIONS[row][1])
+		_label(root, "%s\n%s" % [PROFESSIONS[row][0], style], Vector2(8, 110 + row * 250), 18)
+		for column in FRAMES:
+			var visual := _add(root, [row % 10, 1, (row + 2) % 7, 0, 0, 0], Vector2(260 + column * 200, 250 + row * 250), 1.9, PROFESSIONS[row][0])
+			visual.set_facing(facing)
+			visual.set_tool(PROFESSIONS[row][1])
+			visual.pose(&"work", VillagerAnimator.period_of(style) * (column + 0.4) / FRAMES)
+	await _capture(root, size, file_name)
+
+
+func _sheet_work_front() -> void:
+	await _sheet_work(VillagerVisual.Facing.FRONT, "work_front.png")
+
+
+func _sheet_work_back() -> void:
+	await _sheet_work(VillagerVisual.Facing.BACK, "work_back.png")
+
+
+func _bed(root: Node2D, pillow: Vector2, feet: Vector2, zoom: float) -> void:
+	var axis := GridProjection.grid_to_screen(feet).normalized()
+	var across := Vector2(-axis.x, axis.y)
+	var parts: Array = [[-15.0, 56.0, 1.0, Color("#8e5d3e")], [-13.0, 54.0, 0.85, Color("#fff3dc")], [-11.0, 9.0, 0.65, Color.WHITE]]
+	for part: Array in parts:
+		var polygon := Polygon2D.new()
+		polygon.color = part[3]
+		var width: float = BED_HALF_WIDTH * part[2]
+		polygon.polygon = PackedVector2Array([
+			pillow + (axis * part[0] - across * width) * zoom, pillow + (axis * part[1] - across * width) * zoom,
+			pillow + (axis * part[1] + across * width) * zoom, pillow + (axis * part[0] + across * width) * zoom,
+		])
+		root.add_child(polygon)
+
+
+func _sheet_rest() -> void:
+	var size := Vector2i(1800, 1000)
+	var root := _page(size)
+	var styles: Array[int] = [0, 3, 10, 5]
+	for column in 4:
+		var feet := Vector2(0, 1) if column % 2 == 0 else Vector2(1, 0)
+		for row in 2:
+			var zoom: float = [3.6, 1.4][row]
+			var at := Vector2(260 + column * 420, [220.0, 500.0][row])
+			_bed(root, at, feet, zoom)
+			var visual := _add(root, [column * 3, styles[column], column + 1, column, 0, 0, [0, 1, 0, 3][column]], at, zoom * 0.7)
+			visual.lie_down(feet, [Color("#8fb8d8"), Color("#e8a0a8"), Color("#a8cf8e"), Color("#c3a6e0")][column])
+			visual.pose(&"sleep", 0.5)
+	for column in 6:
+		var visual := _add(root, [column, column * 2, column, 0, 0, 0], Vector2(180 + column * 280, 900), 2.3, PROFESSIONS[column][0] if column > 2 else &"")
+		visual.set_winter_layer(column == 5)
+		visual.pose(&"sit", column * 0.7)
+	await _capture(root, size, "rest.png")
+
+
+func _sheet_scale() -> void:
+	var size := Vector2i(1280, 520)
+	var root := _page(size, GRASS)
+	for row in 2:
+		var scale_value: float = [1.0, 0.7][row]
+		var y := 210.0 + row * 240
+		_label(root, "villager_scale %.1f, door 98 px" % scale_value, Vector2(10, y - 190), 18)
+		var door := Polygon2D.new()
+		door.color = Color("#80503a")
+		door.polygon = PackedVector2Array([Vector2(40, y), Vector2(40, y - 98), Vector2(96, y - 98), Vector2(96, y)])
+		root.add_child(door)
+		for index in 11:
+			var outfit: StringName = PROFESSIONS[index][0] if index % 2 == 0 else &""
+			var values := [index % 10, (index * 5) % 16, index % 12, index % 9, index % 8, index % 10, [0, 1, 0, 10, 3][index % 5]]
+			var visual := _add(root, values, Vector2(150 + index * 100, y), scale_value, outfit)
+			visual.set_winter_layer(index > 8)
+	await _capture(root, size, "scale.png")
+
+
+const FAR_ZOOMS: Array[float] = [0.156, 0.3, 0.5]
+const FAR_SCALE := 0.7
+
+
+func _sheet_far() -> void:
+	var size := Vector2i(720, 300)
+	var root := _page(size, GRASS)
+	for row in FAR_ZOOMS.size():
+		var zoom := FAR_ZOOMS[row]
+		_label(root, str(zoom), Vector2(4, 40 + row * 90), 14)
+		for index in 24:
+			var values := [index % 10, (index * 5) % 16, (index * 7) % 12, index % 9, index % 8, index % 10, [0, 0, 1, 10][index % 4], index % 7]
+			var outfit: StringName = PROFESSIONS[index % PROFESSIONS.size()][0] if index % 3 == 0 else &""
+			var visual := _add(root, values, Vector2(70 + index * 27, 80 + row * 95), FAR_SCALE * zoom, outfit)
+			visual.set_winter_layer(index >= 18)
+	await _capture(root, size, "far_zoom.png")

@@ -279,13 +279,17 @@ tool_aliases = Dictionary[StringName, StringName]({
 &"clothes_hanger": &"hanger"
 })
 work_styles = Dictionary[StringName, StringName]({
-&"scissors": &"fiddle",
-&"herbs": &"fiddle",
-&"lute": &"play",
-&"rod": &"hold",
+&"hoe": &"till",
+&"axe": &"chop",
+&"hammer": &"hammer",
+&"pickaxe": &"mine",
 &"saw": &"saw",
-&"crook": &"hold",
-&"lens": &"fiddle",
-&"comb": &"fiddle",
-&"hanger": &"hold"
+&"scissors": &"stitch",
+&"rod": &"fish",
+&"herbs": &"grind",
+&"lute": &"play",
+&"crook": &"herd",
+&"lens": &"inspect",
+&"comb": &"groom",
+&"hanger": &"present"
 })

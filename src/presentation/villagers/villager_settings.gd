@@ -15,6 +15,8 @@ extends Resource
 @export var paths_per_frame := 4
 @export var culling_interval := 0.25
 @export var culling_margin := 160.0
+@export var far_zoom := 0.3
+@export var far_pose_interval := 0.25
 @export var path_cache_limit := 600
 
 @export_group("Recovery")

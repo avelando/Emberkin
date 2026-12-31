@@ -148,7 +148,7 @@ func tool_art_of(tool_id: StringName) -> StringName:
 
 
 func work_style_of(tool_art: StringName) -> StringName:
-	return work_styles.get(tool_art, &"strike")
+	return work_styles.get(tool_art, &"stitch")
 
 
 func _pick(options: Array[StringName], appearance: Dictionary[StringName, int], feature: StringName, seed_value: int, fallback: StringName) -> StringName:

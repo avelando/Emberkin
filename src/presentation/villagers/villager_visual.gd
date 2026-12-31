@@ -19,28 +19,32 @@ const LEG_NEAR: Vector2 = Vector2(-5.5, -18.0)
 const LEG_FAR: Vector2 = Vector2(5.0, -18.5)
 const HAND_NEAR: Vector2 = Vector2(-17.25, -24.5)
 const TOOL_REST_DEGREES: float = -32.0
-const WALK_PERIOD: float = 0.6
+const WALK_PERIOD: float = VillagerAnimator.WALK_PERIOD
 const WORK_PERIOD: float = 0.9
-const IDLE_PERIOD: float = 2.4
 const BLINK_PERIOD: float = 3.2
 const BLINK_LENGTH: float = 0.14
 const POSE_INTERVAL: float = 1.0 / 30.0
-const SIT_PERIOD: float = 3.0
-const WARM_PERIOD: float = 0.7
-const CHAT_PERIOD: float = 2.2
-const WAVE_PERIOD: float = 0.5
-const WALK_LEAN_DEGREES: float = 3.5
-const SIT_DROP: float = 9.0
-const WAVE_REACH: float = 4.0
-const CARRY_POSITION: Vector2 = Vector2(7.0, -25.0)
-const CARRY_POSITION_BACK: Vector2 = Vector2(16.0, -27.0)
-const CARRY_SIZE: float = 30.0
+const CARRY_POSITION: Vector2 = Vector2(0.0, -23.0)
+const CARRY_POSITION_BACK: Vector2 = Vector2(0.0, -25.0)
+const CARRY_SIZE: float = 26.0
+const LOAD_CANVAS: Vector2 = Vector2(160.0, 128.0)
+const HEAD_CENTRE: Vector2 = Vector2(0.0, -34.0)
+const LYING_HEAD: Vector2 = Vector2(0.0, -6.0)
+const LYING_DEGREES: float = 52.0
+const LYING_SCALE: float = 0.7
+const LOAD_SCALE: float = 1.3
+const HAIR_STEP: float = 0.25
+const UPRIGHT_EFFECT_SHIFT: Vector2 = Vector2(0.0, 66.0)
+const BLANKET_ORIGIN: Vector2 = Vector2(-96.0, -24.0)
+const BLANKET_WIDTH: float = 112.0
+const BLANKET_COLOR: Color = Color("#8fb8d8")
 
 static var _winter_material: ShaderMaterial
 static var _hair_materials: Dictionary[bool, ShaderMaterial] = {}
 
 var animation: StringName = &"idle"
 var playing: bool = true
+var pose_interval: float = POSE_INTERVAL
 
 var _time: float = 0.0
 var _look: VillagerLook = VillagerLook.new()
@@ -62,10 +66,27 @@ var _carry_sprite: Sprite2D
 var _carried: Texture2D
 var _pose_wait: float = 0.0
 var _is_arm_raised: bool = false
-var _arm_near_angle: float = 0.0
-var _arm_far_angle: float = 0.0
-var _leg_near_angle: float = 0.0
-var _leg_far_angle: float = 0.0
+var _is_lying: bool = false
+var _is_holding: bool = false
+var _pose := VillagerPose.new()
+var _blanket_color: Color = BLANKET_COLOR
+var _variety: int = 0
+var _behind: Node2D
+var _arm_near_joint: Node2D
+var _arm_far_joint: Node2D
+var _leg_near_joint: Node2D
+var _leg_far_joint: Node2D
+var _torso_joint: Node2D
+var _neck_joint: Node2D
+var _head_joint: Node2D
+var _carry_joint: Node2D
+var _arm_near_pivot: Vector2
+var _arm_far_pivot: Vector2
+var _leg_near_pivot: Vector2
+var _leg_far_pivot: Vector2
+var _torso_pivot: Vector2
+var _leg_length: float = 1.0
+var _hair_offset: float = 0.0
 
 
 func _init() -> void:
@@ -83,7 +104,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_pose_wait -= delta
 	if _pose_wait <= 0.0:
-		_pose_wait = maxf(_pose_wait + POSE_INTERVAL, 0.0)
+		_pose_wait = maxf(_pose_wait + pose_interval, 0.0)
 		_apply_pose()
 
 
@@ -99,6 +120,7 @@ func set_look(look: VillagerLook) -> void:
 	if look.matches(_look):
 		return
 	_look = look.duplicate_look()
+	_variety = posmod(hash([look.skin, look.hair_style, look.hair_color, look.eyes, look.mouth]), 1000)
 	_refresh()
 
 
@@ -151,8 +173,32 @@ func set_carried(texture: Texture2D) -> void:
 	_carried = texture
 	_carry_sprite.texture = texture
 	if texture != null:
+		_carry_sprite.centered = true
+		_carry_sprite.offset = Vector2.ZERO
+		_carry_sprite.position = Vector2.ZERO
 		_carry_sprite.scale = Vector2.ONE * (CARRY_SIZE / maxf(texture.get_width(), 1.0))
 	_apply_pose()
+
+
+func set_load(id: StringName) -> void:
+	if id == &"":
+		set_carried(null)
+		return
+	var part := VillagerPartLibrary.fetch(PARTS_ROOT + "loads/%s.svg" % id)
+	_carried = part.texture
+	_carry_sprite.texture = part.texture
+	_carry_sprite.centered = false
+	_carry_sprite.offset = part.offset
+	_carry_sprite.position = LOAD_CANVAS * UNIT * LOAD_SCALE * -0.5
+	_carry_sprite.scale = Vector2.ONE * (LOAD_CANVAS.x * UNIT * LOAD_SCALE / maxf(part.full_size.x, 1.0))
+	_apply_pose()
+
+
+func lie_down(feet: Vector2, blanket_color: Color = BLANKET_COLOR) -> void:
+	_blanket_color = blanket_color
+	set_facing(Facing.FRONT, feet.x > feet.y)
+	play(&"sleep")
+	_sprites[&"blanket"].self_modulate = blanket_color
 
 
 func set_phase(time: float) -> void:
@@ -236,6 +282,17 @@ func _build_rig() -> void:
 	_joints[&"carry"] = carry_joint
 	_carry_sprite = Sprite2D.new()
 	carry_joint.add_child(_carry_sprite)
+	_add_joint(&"bed", [&"blanket"])
+	_joints[&"bed"].visible = false
+	_behind = _joints[&"behind"]
+	_arm_near_joint = _joints[&"arm_near"]
+	_arm_far_joint = _joints[&"arm_far"]
+	_leg_near_joint = _joints[&"leg_near"]
+	_leg_far_joint = _joints[&"leg_far"]
+	_torso_joint = _joints[&"torso"]
+	_neck_joint = _joints[&"neck"]
+	_head_joint = _joints[&"head"]
+	_carry_joint = _joints[&"carry"]
 
 
 func _add_joint(joint_name: StringName, sprite_names: Array[StringName]) -> void:
@@ -285,7 +342,7 @@ func _set_part(sprite_name: StringName, path: String, tint: Color = Color.WHITE)
 	sprite.texture = part.texture
 	sprite.offset = part.offset
 	sprite.self_modulate = tint
-	if sprite_name != &"tool" and part.full_size.x > 0:
+	if sprite_name != &"tool" and sprite_name != &"blanket" and part.full_size.x > 0:
 		sprite.scale = Vector2.ONE * (UNIT * CANVAS_WIDTH_UNITS / part.full_size.x)
 
 
@@ -311,7 +368,7 @@ func _refresh() -> void:
 	_set_winter_part(&"torso_winter", winter_path + "torso" if _winter else "", DATA.winter_coat_of(_outfit))
 	_set_winter_part(&"scarf", winter_path + "scarf" if _winter else "", DATA.winter_scarf_of(_outfit))
 	_set_part(&"head_skin", "%s/head" % view, _look.skin)
-	var hat_path := _hat_path(outfit_path, winter_path)
+	var hat_path := "" if _is_lying else _hat_path(outfit_path, winter_path)
 	if hat_path == winter_path + "hat":
 		_set_winter_part(&"hat", hat_path, DATA.winter_hat_of(_outfit if _profession_headwear else DATA.default_outfit))
 	else:
@@ -320,25 +377,48 @@ func _refresh() -> void:
 	_is_hatted = _sprites[&"hat"].texture != null
 	_set_hair(view)
 	_set_accessory(view)
-	_set_part(&"tool", "tools/%s" % _tool if _tool != &"" else "")
+	_set_part(&"tool", "tools/%s" % _tool if _tool != &"" and not _is_lying else "")
 	_shown_face = &""
 	_clear_face()
-	_rig.scale.x = -1.0 if _mirrored else 1.0
+	_rig.scale = Vector2(-1.0 if _mirrored else 1.0, 1.0)
 	var is_front := _facing == Facing.FRONT
-	_raise_near_arm(false)
-	_rig.move_child(_joints[&"behind"], 0 if is_front else _rig.get_child_count() - 1)
-	_rig.move_child(_joints[&"carry"], 0)
-	if is_front:
-		_rig.move_child(_joints[&"carry"], _joints[&"neck"].get_index() - 1)
+	_order_joints()
+	_hair_offset = 0.0
 	for joint_name: StringName in _joints:
-		if joint_name == &"carry":
+		if joint_name == &"carry" or joint_name == &"bed":
 			continue
 		var pivot := _pivot(joint_name)
 		for child: Node in _joints[joint_name].get_children():
 			if child is Sprite2D:
 				(child as Sprite2D).position = CANVAS_ORIGIN - pivot
+	_sprites[&"effect"].rotation = 0.0
+	_arm_near_pivot = _pivot(&"arm_near")
+	_arm_far_pivot = _pivot(&"arm_far")
+	_leg_near_pivot = _pivot(&"leg_near")
+	_leg_far_pivot = _pivot(&"leg_far")
+	_torso_pivot = _pivot(&"torso")
 	_tool_joint.position = _sided(HAND_NEAR - ARM_NEAR)
 	_apply_pose()
+
+
+func _order_joints() -> void:
+	var order: Array[StringName] = [&"arm_far", &"leg_far", &"leg_near", &"torso", &"arm_near", &"neck", &"head"]
+	if _is_holding and _facing == Facing.FRONT:
+		order = [&"leg_far", &"leg_near", &"torso", &"carry", &"arm_far", &"arm_near", &"neck", &"head"]
+	elif _is_holding:
+		order.push_front(&"carry")
+	else:
+		order.insert(4, &"carry")
+	if _facing == Facing.FRONT:
+		order.push_front(&"behind")
+	else:
+		order.append(&"behind")
+	if _is_arm_raised:
+		order.erase(&"arm_near")
+		order.insert(order.find(&"head") + 1, &"arm_near")
+	order.append(&"bed")
+	for index in order.size():
+		_rig.move_child(_joints[order[index]], index)
 
 
 func _hat_path(outfit_path: String, winter_path: String) -> String:
@@ -371,7 +451,7 @@ func _set_accessory(view: String) -> void:
 	_set_part(&"accessory", "")
 	_set_part(&"neck_accessory", "")
 	var accessory := _look.accessory
-	if accessory == null or accessory.excluded_hair.has(_look.hair_style):
+	if accessory == null or _is_lying or accessory.excluded_hair.has(_look.hair_style):
 		return
 	if _is_hatted and DATA.slots_hidden_by_hat.has(accessory.slot):
 		return
@@ -409,163 +489,116 @@ func _set_face(expression_id: StringName, blinking: bool) -> void:
 
 
 func _apply_pose() -> void:
+	var lying := animation == &"sleep"
+	if lying != _is_lying:
+		_set_lying(lying)
+		return
+	if _is_lying:
+		_apply_lying_pose()
+		return
 	var direction := 1.0 if _facing == Facing.FRONT else -1.0
-	var bob := 0.0
-	var drop := 0.0
-	var sway := 0.0
-	var squash := 0.0
-	var lean := 0.0
-	var head_tilt := 0.0
-	var tool_world := TOOL_REST_DEGREES * direction
-	var reach := 0.0
-	_arm_near_angle = 0.0
-	_arm_far_angle = 0.0
-	_leg_near_angle = 0.0
-	_leg_far_angle = 0.0
+	var pose_state := _pose
+	pose_state.reset(TOOL_REST_DEGREES * direction)
 	match animation:
-		&"walk", &"carry":
-			var swing := sin(_time / WALK_PERIOD * TAU)
-			var lift := absf(swing)
-			var is_loaded := animation == &"carry"
-			_leg_near_angle = (20.0 if is_loaded else 27.0) * swing
-			_leg_far_angle = -_leg_near_angle
-			_arm_near_angle = -48.0 + 3.0 * swing if is_loaded else -22.0 * swing
-			_arm_far_angle = -62.0 - 3.0 * swing if is_loaded else 26.0 * swing
-			bob = -2.6 * lift + (1.0 if is_loaded else 0.0)
-			squash = 0.045 * (1.0 - lift) * (1.0 - lift)
-			sway = 0.8 * swing
-			lean = -2.0 if is_loaded else WALK_LEAN_DEGREES
-			head_tilt = 2.5 * sin(_time / WALK_PERIOD * TAU - 0.6)
-			tool_world += _arm_near_angle * 0.5
+		&"walk":
+			VillagerAnimator.walk(pose_state, _time, direction, false)
+		&"carry":
+			VillagerAnimator.walk(pose_state, _time, direction, true)
 		&"work":
-			var phase := fposmod(_time / WORK_PERIOD, 1.0)
-			var style := DATA.work_style_of(_tool) if _tool != &"" else &"fiddle"
-			if style == &"play":
-				var strum := sin(phase * TAU * 3.0)
-				_arm_near_angle = (-52.0 + 16.0 * strum) * direction
-				_arm_far_angle = -62.0 * direction
-				tool_world = 48.0 * direction
-				bob = -1.4 * absf(sin(phase * TAU))
-				head_tilt = 6.0 * sin(phase * TAU)
-			elif style == &"hold":
-				var drift := sin(phase * TAU)
-				_arm_near_angle = (-50.0 + 4.0 * drift) * direction
-				_arm_far_angle = (-40.0 + 3.0 * drift) * direction
-				tool_world = (38.0 + 5.0 * drift) * direction
-				bob = 0.5 * drift
-				head_tilt = 3.0 * drift
-			elif style == &"saw":
-				var stroke := sin(phase * TAU * 2.0)
-				_arm_near_angle = (-54.0 + 24.0 * stroke) * direction
-				_arm_far_angle = -48.0 * direction
-				tool_world = (96.0 + 6.0 * stroke) * direction
-				bob = 1.4 * absf(stroke)
-				lean = 6.0
-				head_tilt = 3.0 * stroke
-			elif style == &"fiddle":
-				var fiddle := sin(phase * TAU * 2.0)
-				_arm_near_angle = (-48.0 + 14.0 * fiddle) * direction
-				_arm_far_angle = (-30.0 - 12.0 * fiddle) * direction
-				tool_world = (55.0 + 18.0 * fiddle) * direction
-				bob = 0.8 * absf(fiddle)
-				head_tilt = 4.0 * direction
-				lean = 2.0
-			else:
-				var strike := _strike_curve(phase)
-				var wind_arm := 82.0 if _facing == Facing.FRONT else -84.0
-				var hit_arm := -55.0 if _facing == Facing.FRONT else -45.0
-				var wind_tool := -64.0 if _facing == Facing.FRONT else 62.0
-				_arm_near_angle = lerpf(wind_arm, hit_arm, strike)
-				_arm_far_angle = -35.0 * strike * direction
-				tool_world = lerpf(wind_tool, 112.0, strike)
-				bob = 2.0 * strike
-				squash = 0.05 * strike
-				lean = lerpf(-4.0, 7.0, strike)
-				head_tilt = lerpf(-4.0, 6.0, strike)
+			VillagerAnimator.work(pose_state, DATA.work_style_of(_tool), _time, direction)
 		&"sit":
-			var breath := sin(_time / SIT_PERIOD * TAU)
-			drop = SIT_DROP
-			_leg_near_angle = -72.0
-			_leg_far_angle = -62.0
-			_arm_near_angle = -26.0 + 2.0 * breath
-			_arm_far_angle = -18.0 - 2.0 * breath
-			squash = 0.02 - 0.012 * breath
-			head_tilt = 3.0 * breath
+			VillagerAnimator.sit(pose_state, _time)
 		&"warm":
-			var rub := sin(_time / WARM_PERIOD * TAU)
-			_arm_near_angle = -70.0 + 9.0 * rub
-			_arm_far_angle = -78.0 - 9.0 * rub
-			lean = 5.0
-			bob = 1.0 + 0.4 * rub
-			head_tilt = 3.0
+			VillagerAnimator.warm(pose_state, _time)
 		&"chat":
-			var talk := sin(_time / CHAT_PERIOD * TAU)
-			var gesture := maxf(talk, 0.0)
-			_arm_near_angle = -68.0 * gesture + 6.0 * sin(_time * 9.0) * gesture
-			_arm_far_angle = -55.0 * maxf(-talk, 0.0)
-			bob = -1.2 * absf(sin(_time * 5.0)) * gesture
-			head_tilt = 6.0 * sin(_time / CHAT_PERIOD * TAU * 2.0)
+			VillagerAnimator.chat(pose_state, _time)
 		&"wave":
-			var wave := sin(_time / WAVE_PERIOD * TAU)
-			_arm_near_angle = (78.0 + 16.0 * wave) * direction
-			reach = -WAVE_REACH * direction
-			_arm_far_angle = -4.0
-			bob = -1.0 * absf(wave)
-			head_tilt = -5.0 * direction
+			VillagerAnimator.wave(pose_state, _time, direction)
 		_:
-			var breath := sin(_time / IDLE_PERIOD * TAU)
-			bob = 0.5 * breath
-			squash = -0.012 * breath
-			_arm_near_angle = 2.5 * breath
-			_arm_far_angle = -2.5 * breath
-	if _carried != null and animation != &"carry":
-		_arm_near_angle = -48.0
-		_arm_far_angle = -62.0
-	var upper := Vector2(sway, bob + drop)
-	var lower := Vector2(0.0, drop)
-	_pose_joint(&"behind", upper, head_tilt)
-	_pose_joint(&"arm_far", upper, _arm_far_angle)
-	_pose_joint(&"leg_far", lower, _leg_far_angle)
-	_pose_joint(&"leg_near", lower, _leg_near_angle)
-	_pose_joint(&"torso", upper, 0.0)
-	_pose_joint(&"arm_near", upper + Vector2(reach, 0.0), _arm_near_angle)
-	_pose_joint(&"neck", upper, 0.0)
-	_pose_joint(&"head", upper, head_tilt)
-	_joints[&"torso"].scale = Vector2(1.0 + squash, 1.0 - squash)
-	_joints[&"carry"].position = (CARRY_POSITION if _facing == Facing.FRONT else CARRY_POSITION_BACK) + upper
-	_joints[&"carry"].visible = _carried != null
-	_rig.rotation_degrees = -lean if _mirrored else lean
-	_tool_joint.rotation_degrees = tool_world - _arm_near_angle
-	var expression := DATA.expression_of(_expression)
+			VillagerAnimator.idle(pose_state, _time, direction, _variety)
+	var holding := _carried != null
+	if holding and animation != &"carry":
+		VillagerAnimator.carry_arms(pose_state, 0.0)
+	var raised := pose_state.raises_arm and not holding and (_facing == Facing.FRONT or animation == &"wave")
+	if holding != _is_holding or raised != _is_arm_raised:
+		_is_holding = holding
+		_is_arm_raised = raised
+		_order_joints()
+	var upper := Vector2(pose_state.sway, pose_state.bob + pose_state.drop)
+	var drop := pose_state.drop
+	_behind.position = NECK + upper + Vector2(0.0, pose_state.hair_drop)
+	_behind.rotation_degrees = pose_state.head_tilt + pose_state.hair_angle
+	_arm_far_joint.position = _arm_far_pivot + upper
+	_arm_far_joint.rotation_degrees = pose_state.arm_far
+	_leg_far_joint.position = _leg_far_pivot + Vector2(0.0, drop - pose_state.leg_far_lift)
+	_leg_far_joint.rotation_degrees = pose_state.leg_far
+	_leg_near_joint.position = _leg_near_pivot + Vector2(0.0, drop - pose_state.leg_near_lift)
+	_leg_near_joint.rotation_degrees = pose_state.leg_near
+	_torso_joint.position = _torso_pivot + upper
+	_torso_joint.scale = Vector2(1.0 + pose_state.squash, 1.0 - pose_state.squash)
+	_arm_near_joint.position = _arm_near_pivot + Vector2(upper.x + pose_state.reach, upper.y)
+	_arm_near_joint.rotation_degrees = pose_state.arm_near
+	_neck_joint.position = NECK + upper
+	_head_joint.position = NECK + upper
+	_head_joint.rotation_degrees = pose_state.head_tilt
+	if pose_state.leg_length != _leg_length:
+		_leg_length = pose_state.leg_length
+		_leg_near_joint.scale = Vector2(1.0, _leg_length)
+		_leg_far_joint.scale = Vector2(1.0, _leg_length)
+	if absf(pose_state.hair_drop - _hair_offset) > HAIR_STEP:
+		_sway_hair(pose_state.hair_drop)
+	if holding:
+		_carry_joint.position = (CARRY_POSITION if _facing == Facing.FRONT else CARRY_POSITION_BACK) + upper
+	_carry_joint.visible = holding
+	_rig.rotation_degrees = -pose_state.lean if _mirrored else pose_state.lean
+	if _tool != &"":
+		_tool_joint.rotation_degrees = pose_state.tool_angle - pose_state.arm_near
+	_show_expression(_expression)
+
+
+func _sway_hair(amount: float) -> void:
+	_hair_offset = amount
+	var rest := CANVAS_ORIGIN - NECK
+	_sprites[&"hair_front"].position = rest + Vector2(0.0, amount * 0.6)
+	_sprites[&"hair_top"].position = rest + Vector2(0.0, amount * 1.4)
+
+
+func _show_expression(expression_id: StringName) -> void:
+	var expression := DATA.expression_of(expression_id)
 	var keeps_own_eyes := expression == null or expression.eyes == &""
 	var blinking := keeps_own_eyes and playing and fposmod(_time, BLINK_PERIOD) > BLINK_PERIOD - BLINK_LENGTH
-	_set_face(_expression, blinking)
-	_raise_near_arm(animation == &"wave")
+	_set_face(expression_id, blinking)
 
 
-func _raise_near_arm(raised: bool) -> void:
-	if raised == _is_arm_raised:
-		return
-	_is_arm_raised = raised
-	var arm := _joints[&"arm_near"]
-	var above := _joints[&"head"] if raised else _joints[&"neck"]
-	var target := above.get_index()
-	if not raised and arm.get_index() < target:
-		target -= 1
-	_rig.move_child(arm, target)
+func _set_lying(lying: bool) -> void:
+	_is_lying = lying
+	_is_holding = false
+	_is_arm_raised = false
+	_hair_offset = 0.0
+	for joint_name: StringName in [&"arm_far", &"leg_far", &"leg_near", &"torso", &"arm_near", &"neck"]:
+		_joints[joint_name].visible = not lying
+	_joints[&"carry"].visible = false
+	_joints[&"bed"].visible = lying
+	if lying and _sprites[&"blanket"].texture == null:
+		var blanket := _sprites[&"blanket"]
+		_set_part(&"blanket", "bed/blanket")
+		blanket.position = BLANKET_ORIGIN
+		blanket.scale = Vector2.ONE * (BLANKET_WIDTH / maxf(VillagerPartLibrary.fetch(PARTS_ROOT + "bed/blanket.svg").full_size.x, 1.0))
+		blanket.self_modulate = _blanket_color
+	_refresh()
 
 
-func _pose_joint(joint_name: StringName, offset: Vector2, angle: float) -> void:
-	var joint := _joints[joint_name]
-	joint.position = _pivot(joint_name) + offset
-	joint.rotation_degrees = angle
-
-
-func _strike_curve(phase: float) -> float:
-	if phase < 0.55:
-		return 0.0 if phase < 0.2 else -0.06 * sin((phase - 0.2) / 0.35 * PI)
-	if phase < 0.68:
-		return ease((phase - 0.55) / 0.13, 2.0)
-	if phase < 0.8:
-		return 1.0
-	return 1.0 - smoothstep(0.8, 1.0, phase)
+func _apply_lying_pose() -> void:
+	var breath := sin(_time / VillagerAnimator.SIT_PERIOD * TAU)
+	var angle := deg_to_rad(LYING_DEGREES + 1.5 * breath)
+	var neck := LYING_HEAD - HEAD_CENTRE.rotated(angle)
+	for joint_name: StringName in [&"behind", &"head"]:
+		_joints[joint_name].position = neck
+		_joints[joint_name].rotation = angle
+	_joints[&"bed"].scale = Vector2(1.0, 1.0 + 0.02 * breath)
+	_rig.rotation = 0.0
+	_rig.scale = Vector2(-LYING_SCALE if _mirrored else LYING_SCALE, LYING_SCALE)
+	_show_expression(&"sleeping")
+	var effect := _sprites[&"effect"]
+	effect.rotation = -angle
+	effect.position = (UPRIGHT_EFFECT_SHIFT + CANVAS_ORIGIN - neck).rotated(-angle)
