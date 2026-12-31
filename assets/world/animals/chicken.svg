@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="125" viewBox="-50 -84 104 100">
+<path d="M-13 0 A13 5 0 1 0 13 0 A13 5 0 1 0 -13 0 Z" fill="#3D3A5C" opacity="0.25"/>
+<path d="M-3 -6 L-3 0" fill="none" stroke="#D99A3E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M4 -6 L4 0" fill="none" stroke="#D99A3E" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-13 -16 Q-12 -3 1 -4 Q13 -5 12 -15 Q6 -12 2 -18 Q-6 -12 -13 -22 Z" fill="#FFF3DC" stroke="#5B3B3A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0.5 -21 A7.5 7.5 0 1 0 15.5 -21 A7.5 7.5 0 1 0 0.5 -21 Z" fill="#FFF3DC" stroke="#5B3B3A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 -28 Q8 -34 10 -28 Q13 -31 13 -26 Z" fill="#E0503F" stroke="#5B3B3A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M14 -23 L21 -20 L14 -17 Z" fill="#FFB347" stroke="#5B3B3A" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8.5 -23 A1.5 1.5 0 1 0 11.5 -23 A1.5 1.5 0 1 0 8.5 -23 Z" fill="#5B3B3A"/>
+<path d="M-7 -13 Q0 -8 4 -13" fill="none" stroke="#D9C4A8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

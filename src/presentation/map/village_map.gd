@@ -19,6 +19,7 @@ const SCREE_COLUMNS := 3
 @export var water_ripple_texture: Texture2D
 @export var river_wall_texture: Texture2D
 @export var shore_fringe_texture: Texture2D
+@export var road_styles: Array[RoadStyle] = []
 @export var mountain_rock_texture: Texture2D
 @export var mountain_ledges_texture: Texture2D
 @export var mountain_scree_texture: Texture2D
@@ -68,6 +69,7 @@ const SCREE_COLUMNS := 3
 @export_range(0.0, 1.0) var young_tree_from_ratio := 0.5
 @export var season_blend_seconds := 3.0
 @export var reveal_zoom := 1.3
+@export var merge_layers_zoom := 0.35
 
 var catalog: GameCatalog
 
@@ -93,12 +95,14 @@ var _selected_building := NOTHING
 var _buildings: Array[BuildingState] = []
 var _spot_views: Dictionary[int, SpotView] = {}
 var _spot_cells: Dictionary[Vector2i, int] = {}
+var _open_cells: Array[Vector2i] = []
 
 @onready var _ground: TileLayer = %Ground
 @onready var _ocean: Polygon2D = %Ocean
 @onready var _underlay: Polygon2D = %Underlay
 @onready var _beach: RiverLayer = %Beach
 @onready var _beach_grass: RiverLayer = %BeachGrass
+@onready var _roads: RoadLayer = %Roads
 @onready var _sea: RiverLayer = %Sea
 @onready var _surf: RiverLayer = %Surf
 @onready var _sea_ripples: RippleLayer = %SeaRipples
@@ -254,8 +258,8 @@ func set_water_cells(cells: Array[Vector2i]) -> void:
 	open.assign(dry.filter(func(cell: Vector2i) -> bool: return not _touches(cell, wet_ground)))
 	_ground.show_tiles(all_cells, ground_texture, ground_color, tile_overlap, ground_variant_textures)
 	_show_underlay(Rect2(Vector2.ZERO, size).grow(surround_cells))
-	_patches.show_scatter(open, ground_patch_texture)
-	_decor.show_scatter(open.filter(area.has_point), ground_decor_texture)
+	_open_cells = open
+	_scatter_ground()
 	_river_water.show_river(_river, water_texture, river_wall_texture, water_color)
 	_river_grass.show_river(_river, shore_fringe_texture)
 	for layer in _ripples:
@@ -266,6 +270,30 @@ func set_water_cells(cells: Array[Vector2i]) -> void:
 	open_sea.assign(sea.keys())
 	_sea_ripples.show_ripples(open_sea, water_ripple_texture)
 	_grow_surroundings()
+
+
+func set_roads(cells: Dictionary[Vector2i, StringName]) -> void:
+	var area := Rect2i(Vector2i.ZERO, catalog.map.size)
+	var within: Dictionary[Vector2i, StringName] = {}
+	for cell in cells:
+		if area.has_point(cell):
+			within[cell] = cells[cell]
+	_roads.show_roads(within, road_styles)
+	_scatter_ground()
+
+
+func get_road_kind(cell: Vector2i) -> StringName:
+	return _roads.kind_at(cell)
+
+
+func _scatter_ground() -> void:
+	var area := Rect2i(Vector2i.ZERO, catalog.map.size)
+	var unpaved: Array[Vector2i] = []
+	unpaved.assign(_open_cells.filter(
+		func(cell: Vector2i) -> bool: return not _roads.has_road(cell)
+	))
+	_patches.show_scatter(unpaved, ground_patch_texture)
+	_decor.show_scatter(unpaved.filter(area.has_point), ground_decor_texture)
 
 
 func set_mountain_cells(cells: Array[Vector2i]) -> void:
@@ -316,6 +344,12 @@ func sync(state: VillageState) -> void:
 func set_view_zoom(zoom: float) -> void:
 	_view_zoom = zoom
 	_apply_reveal()
+	for id in _building_views:
+		_building_views[id].set_distant(_is_distant_view())
+
+
+func _is_distant_view() -> bool:
+	return _view_zoom < merge_layers_zoom
 
 
 func set_selected_building(building_id: int) -> void:
@@ -549,6 +583,7 @@ func _dress_layers(
 		view.show_layers(null, null, Rect2())
 		view.show_scaffold(false, _is_snowy)
 		view.show_fence([], _is_snowy)
+		view.show_animals([])
 		return
 	var is_building := building.is_under_construction()
 	if is_building and building.level == 0:
@@ -562,9 +597,11 @@ func _dress_layers(
 			view.show_stage("frame" if stage == "walls" else stage, _is_snowy)
 		view.show_scaffold(false, _is_snowy)
 		view.show_fence([], _is_snowy)
+		view.show_animals([])
 		return
 	view.show_layers(art.back, art.front, art.front_rect)
 	view.show_fence(BuildingArt.fences_of(building.definition_id, number, footprint), _is_snowy)
+	view.show_animals(BuildingArt.animals_of(building.definition_id, number, footprint))
 	view.show_scaffold(is_building, _is_snowy)
 
 
@@ -605,6 +642,7 @@ func _update_building(
 		view.fallback_color = building_color
 		view.art_offset = building_art_offset
 		view.art_scale = art_scale
+		view.is_distant = _is_distant_view()
 		view.stage_count = maxi(catalog.balance.construction_stages, 1) if catalog.balance else 1
 		_building_views[building.id] = view
 	var is_unchanged := (
@@ -767,6 +805,7 @@ func _apply_tint() -> void:
 	_river_grass.self_modulate = _tint.ground
 	_beach_grass.self_modulate = _tint.ground
 	_foot_grass.self_modulate = _tint.ground
+	_roads.set_edge_tint(_tint.ground)
 	for id in _tree_views:
 		_tint_tree(_tree_views[id])
 	for layer in _surroundings:
@@ -790,6 +829,7 @@ func _set_snowy(is_snowy: bool) -> void:
 		return
 	_is_snowy = is_snowy
 	_decor.visible = not is_snowy
+	_roads.set_snowy(is_snowy)
 	for cell in _mountain_tiles:
 		_mountain_tiles[cell].is_snowy = is_snowy
 		_mountain_tiles[cell].queue_redraw()

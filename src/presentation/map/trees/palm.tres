@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="TreeStyle" format=3]
 
 [ext_resource type="Script" path="res://src/presentation/map/tree_style.gd" id="script"]
-[ext_resource type="Texture2D" path="res://assets/world/tree_trunk_palm.svg" id="trunk"]
-[ext_resource type="Texture2D" path="res://assets/world/tree_canopy_palm.svg" id="canopy"]
-[ext_resource type="Texture2D" path="res://assets/world/snow_tree_palm.svg" id="snow"]
-[ext_resource type="Texture2D" path="res://assets/world/sapling_palm.svg" id="sapling"]
+[ext_resource type="Texture2D" path="res://assets/world/atlas/tree_trunk_palm.tres" id="trunk"]
+[ext_resource type="Texture2D" path="res://assets/world/atlas/tree_canopy_palm.tres" id="canopy"]
+[ext_resource type="Texture2D" path="res://assets/world/atlas/snow_tree_palm.tres" id="snow"]
+[ext_resource type="Texture2D" path="res://assets/world/atlas/sapling_palm.tres" id="sapling"]
 
 [resource]
 script = ExtResource("script")

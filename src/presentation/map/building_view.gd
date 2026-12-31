@@ -22,6 +22,7 @@ var waterfront_texture: Texture2D
 var front_opacity := 1.0
 var is_revealed := false
 var art_suffix := ""
+var is_distant := false
 
 var _back_texture: Texture2D
 var _front_texture: Texture2D
@@ -34,6 +35,8 @@ var _stage := ""
 var _scaffold_key := ""
 var _fence_parts: Array[Sprite2D] = []
 var _fence_key := ""
+var _animal_key := ""
+var _animals: Array[Sprite2D] = []
 
 
 func _ready() -> void:
@@ -54,18 +57,34 @@ func show_layers(back: Texture2D, front: Texture2D, front_rect: Rect2) -> void:
 	_back_texture = back
 	_front_texture = front
 	_front_rect = front_rect
+	_slice()
+	_apply_opacity()
+	queue_redraw()
+
+
+func set_distant(distant: bool) -> void:
+	if is_distant == distant:
+		return
+	is_distant = distant
+	_slice()
+	_apply_opacity()
+
+
+func get_back_strips() -> Array[Sprite2D]:
+	return _back_strips
+
+
+func _slice() -> void:
 	for strip in _back_strips + _front_strips:
 		remove_child(strip)
 		strip.queue_free()
 	_back_strips.clear()
 	_front_strips.clear()
 	y_sort_enabled = is_layered()
-	if back != null:
-		_back_strips = _add_strips(back, Rect2(Vector2.ZERO, footprint), false)
-	if front != null:
-		_front_strips = _add_strips(front, front_rect, true)
-	_apply_opacity()
-	queue_redraw()
+	if _back_texture != null:
+		_back_strips = _add_strips(_back_texture, Rect2(Vector2.ZERO, footprint), false)
+	if _front_texture != null:
+		_front_strips = _add_strips(_front_texture, _front_rect, true)
 
 
 func show_stage(stage: String, winter: bool) -> void:
@@ -94,6 +113,27 @@ func show_fence(runs: Array[Vector4], winter: bool) -> void:
 	_clear_parts(_fence_parts)
 	if not key.is_empty():
 		_fence_parts = _add_parts(StagePlan.fence(runs, winter))
+
+
+func show_animals(animals: Array[Array]) -> void:
+	var key := str(animals) if is_layered() and not animals.is_empty() else ""
+	if key == _animal_key:
+		return
+	_animal_key = key
+	_clear_parts(_animals)
+	if key.is_empty():
+		return
+	var centre := GridProjection.grid_to_screen(Vector2(footprint) / 2.0)
+	for index in animals.size():
+		var animal := PastureAnimal.new()
+		var spot := GridProjection.grid_to_screen(animals[index][0]) - centre
+		animal.setup(animals[index][1], spot, index % 2 == 1, index * 1.7)
+		add_child(animal)
+		_animals.append(animal)
+
+
+func get_animals() -> Array[Sprite2D]:
+	return _animals
 
 
 func get_fence_parts() -> Array[Sprite2D]:
@@ -162,7 +202,8 @@ func contains_point(world_position: Vector2) -> bool:
 
 func _add_strips(layer: Texture2D, rect: Rect2, is_front: bool) -> Array[Sprite2D]:
 	var strips := LayerStrips.build(
-		layer, get_art_rect(), LayerStrips.corners(rect, footprint), is_front
+		layer, get_art_rect(), LayerStrips.corners(rect, footprint), is_front,
+		INF if is_distant else LayerStrips.STRIP_WIDTH
 	)
 	for strip in strips:
 		add_child(strip)

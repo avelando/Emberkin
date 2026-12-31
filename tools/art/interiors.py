@@ -14,7 +14,7 @@ from kit import block, walls, stone_base, crate, lantern, post, plank_stack, sto
 
 LAYER_SCALE = 1.25
 DOOR_HEIGHT = 98
-HEIGHTS = {3: 640, 4: 720, 6: 720}
+HEIGHTS = {1: 320, 2: 400, 3: 640, 4: 720, 6: 720}
 WALL = 116
 FLOOR_WOOD = "#C6935F"
 BLANKETS = ("#C8505A", "#4F93A0", "#8E6BA8", "#D99A3E")
@@ -38,7 +38,7 @@ def grid(size, u, v):
 	return [round(size - u, 3), round(size - v, 3)]
 
 
-def record(building, level, size, plan, door, work=(), rest=(), fences=()):
+def record(building, level, size, plan, door, work=(), rest=(), fences=(), animals=()):
 	u0, u1, v0, v1 = plan
 	records.setdefault(building, {})[str(level)] = {
 		"footprint": [size, size],
@@ -48,6 +48,8 @@ def record(building, level, size, plan, door, work=(), rest=(), fences=()):
 		"rest_points": [{"point": grid(size, u, v), "height": height, "feet": list(FEET[axis])} for u, v, height, axis in rest],
 		"fences": [grid(size, *start) + grid(size, *end) for start, end in fences],
 	}
+	if animals:
+		records[building][str(level)]["animals"] = [[*grid(size, u, v), kind] for kind, u, v in animals]
 
 
 def plank_floor(svg, rng, plan, color=FLOOR_WOOD, step=0.23):

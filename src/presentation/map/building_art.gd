@@ -120,6 +120,15 @@ static func gate_of(building_id: StringName, number: int, footprint: Vector2i) -
 	return Vector2.ZERO
 
 
+static func animals_of(
+	building_id: StringName, number: int, footprint: Vector2i
+) -> Array[Array]:
+	var animals: Array[Array] = []
+	for entry: Array in _entry_of(building_id, number, footprint).get("animals", []):
+		animals.append([Vector2(entry[0], entry[1]), StringName(entry[2])])
+	return animals
+
+
 static func _entry_of(building_id: StringName, number: int, footprint: Vector2i) -> Dictionary:
 	if _data.is_empty() and FileAccess.file_exists(DATA_PATH):
 		_data = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))

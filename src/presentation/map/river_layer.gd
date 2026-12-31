@@ -43,6 +43,10 @@ func show_river(
 	queue_redraw()
 
 
+func get_texture() -> Texture2D:
+	return _texture
+
+
 static func to_screen(points: PackedVector2Array) -> PackedVector2Array:
 	var screen := PackedVector2Array()
 	for point in points:
