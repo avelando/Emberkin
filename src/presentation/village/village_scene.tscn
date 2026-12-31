@@ -23,10 +23,6 @@
 [ext_resource type="Texture2D" path="res://assets/world/mountain_scree.svg" id="mountain_scree"]
 [ext_resource type="Texture2D" path="res://assets/world/mountain_scree_winter.svg" id="mountain_scree_winter"]
 [ext_resource type="Texture2D" path="res://assets/world/bush.svg" id="bush"]
-[ext_resource type="Texture2D" path="res://assets/world/tree_canopy_b.svg" id="tree_canopy_b"]
-[ext_resource type="Texture2D" path="res://assets/world/tree_canopy_c.svg" id="tree_canopy_c"]
-[ext_resource type="Texture2D" path="res://assets/world/snow_tree_b.svg" id="snow_tree_b"]
-[ext_resource type="Texture2D" path="res://assets/world/snow_tree_c.svg" id="snow_tree_c"]
 [ext_resource type="Texture2D" path="res://assets/world/jetty_front.svg" id="jetty_front"]
 [ext_resource type="Texture2D" path="res://assets/world/jetty_front_winter.svg" id="jetty_front_winter"]
 [ext_resource type="Texture2D" path="res://assets/world/jetty_back.svg" id="jetty_back"]
@@ -72,12 +68,6 @@ stump_texture = ExtResource("stump")
 tree_trunk_texture = ExtResource("trunk")
 tree_canopy_texture = ExtResource("canopy")
 tree_snow_texture = ExtResource("snow_tree")
-tree_canopy_variants = Array[Texture2D]([ExtResource("tree_canopy_b"), ExtResource("tree_canopy_c")])
-tree_snow_variants = Array[Texture2D]([ExtResource("snow_tree_b"), ExtResource("snow_tree_c")])
-building_snow_paths = Dictionary[String, String]({
-"house_2": "res://assets/world/snow_house.svg",
-"house_3": "res://assets/world/snow_house_level_3.svg"
-})
 art_scale = 0.5
 tree_layer_scale = 1.3333334
 tree_styles = Array[TreeStyle]([ExtResource("style_oak"), ExtResource("style_pine"), ExtResource("style_birch"), ExtResource("style_maple"), ExtResource("style_willow"), ExtResource("style_palm")])

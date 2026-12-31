@@ -12,6 +12,10 @@ const EXTRA_HOUSE_LEVELS := 3
 const BYTES_PER_MB := 1048576.0
 const ENGINE_COUNTER_FACTOR := 4.0 / 3.0
 const CARD_WIDTH := 192
+const RETIRED_WORLD_ART: Array[String] = [
+	"snow_house.svg", "snow_house_level_3.svg", "tree_canopy_b.svg", "snow_tree_b.svg",
+]
+const SCENE_PATH := "res://src/presentation/village/village_scene.tscn"
 
 
 func test_every_drawn_level_stays_within_its_footprint_budget() -> void:
@@ -85,7 +89,7 @@ func _stored_mb(texture: Texture2D) -> float:
 func _folder_mb(path: String) -> float:
 	var total := 0.0
 	for file in DirAccess.get_files_at(path):
-		if file.ends_with(".svg.import"):
+		if file.ends_with(".svg.import") and not RETIRED_WORLD_ART.has(file.trim_suffix(".import")):
 			total += _stored_mb(load(path.path_join(file.trim_suffix(".import"))))
 	for folder in DirAccess.get_directories_at(path):
 		total += _folder_mb(path.path_join(folder))
@@ -105,3 +109,9 @@ func _assert_mipmaps(path: String) -> void:
 			assert_true(settings.get_value("params", "mipmaps/generate", false), file + " has mipmaps")
 	for folder in DirAccess.get_directories_at(path):
 		_assert_mipmaps(path.path_join(folder))
+
+
+func test_retired_world_art_is_not_loaded_by_the_village() -> void:
+	var scene := FileAccess.get_file_as_string(SCENE_PATH)
+	for file in RETIRED_WORLD_ART:
+		assert_false(scene.contains("/" + file), file + " stays unloaded")
